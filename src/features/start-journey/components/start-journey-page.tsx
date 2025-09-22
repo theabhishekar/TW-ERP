@@ -8,8 +8,7 @@ import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
-import ValidationForm from './validation-form';
-import ProductionReadyForm from './production-ready-form';
+import FabProForm from './fab-pro-form';
 
 type JourneyType = 'PD' | 'FAB_PRO' | null;
 type PDStageType =
@@ -25,13 +24,14 @@ export default function StartJourneyPage() {
   const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
   const [showIdeationForm, setShowIdeationForm] = useState(false);
   const [showPOCForm, setShowPOCForm] = useState(false);
-  const [showValidationForm, setShowValidationForm] = useState(false);
-  const [showProductionReadyForm, setShowProductionReadyForm] = useState(false);
+  const [showFabProForm, setShowFabProForm] = useState(false);
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
     setSelectedJourney(journey);
     if (journey === 'PD') {
       setShowPDStages(true);
+    } else if (journey === 'FAB_PRO') {
+      setShowFabProForm(true);
     }
     console.log(`Selected journey: ${journey}`);
   };
@@ -56,8 +56,7 @@ export default function StartJourneyPage() {
     setSelectedPDStage(null);
     setShowIdeationForm(false);
     setShowPOCForm(false);
-    setShowValidationForm(false);
-    setShowProductionReadyForm(false);
+    setShowFabProForm(false);
   };
 
   const handleBackToPDStages = () => {
@@ -82,17 +81,10 @@ export default function StartJourneyPage() {
     // You could redirect to a success page or show a success message
   };
 
-  const handleValidationFormSubmit = (data: any) => {
-    console.log('Validation form submitted:', data);
+  const handleFabProFormSubmit = (data: any) => {
+    console.log('FAB & PRO form submitted:', data);
     // Here you would typically send the data to your backend
-    alert('Validation form submitted successfully!');
-    // You could redirect to a success page or show a success message
-  };
-
-  const handleProductionReadyFormSubmit = (data: any) => {
-    console.log('Production Ready form submitted:', data);
-    // Here you would typically send the data to your backend
-    alert('Production Ready form submitted successfully!');
+    alert('FAB & PRO form submitted successfully!');
     // You could redirect to a success page or show a success message
   };
 
@@ -182,26 +174,11 @@ export default function StartJourneyPage() {
     );
   }
 
-  // Show validation form if selected
-  if (showValidationForm) {
+  // Show FAB & PRO form if selected
+  if (showFabProForm) {
     return (
       <PageContainer>
-        <ValidationForm
-          onBack={handleBackToPDStages}
-          onSubmit={handleValidationFormSubmit}
-        />
-      </PageContainer>
-    );
-  }
-
-  // Show production ready form if selected
-  if (showProductionReadyForm) {
-    return (
-      <PageContainer>
-        <ProductionReadyForm
-          onBack={handleBackToPDStages}
-          onSubmit={handleProductionReadyFormSubmit}
-        />
+        <FabProForm onBack={handleBackToJourneys} onSubmit={handleFabProFormSubmit} />
       </PageContainer>
     );
   }
