@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import IdeationForm from './ideation-form';
+import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
 import ValidationForm from './validation-form';
 import ProductionReadyForm from './production-ready-form';
@@ -27,6 +28,7 @@ export default function StartJourneyPage() {
   const [showPDStages, setShowPDStages] = useState(false);
   const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
   const [showIdeationForm, setShowIdeationForm] = useState(false);
+  const [showPOCForm, setShowPOCForm] = useState(false);
 
   const [showFabProForm, setShowFabProForm] = useState(false);
   const [showValidationForm, setShowValidationForm] = useState(false);
@@ -60,7 +62,7 @@ export default function StartJourneyPage() {
     if (stage === 'idea_concept') {
       setShowIdeationForm(true);
     } else if (stage === 'validated_poc') {
-      alert('POC form coming soon!');
+      setShowPOCForm(true);
     } else if (stage === 'validated_mvp') {
       setShowValidationForm(true);
     } else if (stage === 'production_ready') {
@@ -76,6 +78,7 @@ export default function StartJourneyPage() {
     setSelectedPDStage(null);
     setSelectedFabProStage(null);
     setShowIdeationForm(false);
+    setShowPOCForm(false);
     setShowFabProForm(false);
     setShowValidationForm(false);
     setShowProductionReadyForm(false);
@@ -84,6 +87,7 @@ export default function StartJourneyPage() {
 
   const handleBackToPDStages = () => {
     setShowIdeationForm(false);
+    setShowPOCForm(false);
     setShowValidationForm(false);
     setShowProductionReadyForm(false);
     setSelectedPDStage(null);
@@ -190,6 +194,17 @@ export default function StartJourneyPage() {
             onBack={handleBackToPDStages}
             onSubmit={handlePDFormSubmit}
           />
+        </div>
+      </PageContainer>
+    );
+  }
+
+  // Show POC form if selected
+  if (showPOCForm) {
+    return (
+      <PageContainer>
+        <div className='mx-auto max-w-4xl'>
+          <POCForm onBack={handleBackToPDStages} onSubmit={handlePDFormSubmit} />
         </div>
       </PageContainer>
     );
