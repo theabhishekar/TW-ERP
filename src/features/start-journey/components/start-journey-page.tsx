@@ -8,6 +8,8 @@ import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
+import ValidationForm from './validation-form';
+import ProductionReadyForm from './production-ready-form';
 
 type JourneyType = 'PD' | 'FAB_PRO' | null;
 type PDStageType =
@@ -23,6 +25,8 @@ export default function StartJourneyPage() {
   const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
   const [showIdeationForm, setShowIdeationForm] = useState(false);
   const [showPOCForm, setShowPOCForm] = useState(false);
+  const [showValidationForm, setShowValidationForm] = useState(false);
+  const [showProductionReadyForm, setShowProductionReadyForm] = useState(false);
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
     setSelectedJourney(journey);
@@ -38,6 +42,10 @@ export default function StartJourneyPage() {
       setShowIdeationForm(true);
     } else if (stage === 'validated_poc') {
       setShowPOCForm(true);
+    } else if (stage === 'validated_mvp') {
+      setShowValidationForm(true);
+    } else if (stage === 'production_ready') {
+      setShowProductionReadyForm(true);
     }
     console.log(`Selected PD stage: ${stage}`);
   };
@@ -48,11 +56,15 @@ export default function StartJourneyPage() {
     setSelectedPDStage(null);
     setShowIdeationForm(false);
     setShowPOCForm(false);
+    setShowValidationForm(false);
+    setShowProductionReadyForm(false);
   };
 
   const handleBackToPDStages = () => {
     setShowIdeationForm(false);
     setShowPOCForm(false);
+    setShowValidationForm(false);
+    setShowProductionReadyForm(false);
     setSelectedPDStage(null);
   };
 
@@ -67,6 +79,20 @@ export default function StartJourneyPage() {
     console.log('POC form submitted:', data);
     // Here you would typically send the data to your backend
     alert('POC form submitted successfully!');
+    // You could redirect to a success page or show a success message
+  };
+
+  const handleValidationFormSubmit = (data: any) => {
+    console.log('Validation form submitted:', data);
+    // Here you would typically send the data to your backend
+    alert('Validation form submitted successfully!');
+    // You could redirect to a success page or show a success message
+  };
+
+  const handleProductionReadyFormSubmit = (data: any) => {
+    console.log('Production Ready form submitted:', data);
+    // Here you would typically send the data to your backend
+    alert('Production Ready form submitted successfully!');
     // You could redirect to a success page or show a success message
   };
 
@@ -152,6 +178,30 @@ export default function StartJourneyPage() {
     return (
       <PageContainer>
         <POCForm onBack={handleBackToPDStages} onSubmit={handlePOCFormSubmit} />
+      </PageContainer>
+    );
+  }
+
+  // Show validation form if selected
+  if (showValidationForm) {
+    return (
+      <PageContainer>
+        <ValidationForm
+          onBack={handleBackToPDStages}
+          onSubmit={handleValidationFormSubmit}
+        />
+      </PageContainer>
+    );
+  }
+
+  // Show production ready form if selected
+  if (showProductionReadyForm) {
+    return (
+      <PageContainer>
+        <ProductionReadyForm
+          onBack={handleBackToPDStages}
+          onSubmit={handleProductionReadyFormSubmit}
+        />
       </PageContainer>
     );
   }
