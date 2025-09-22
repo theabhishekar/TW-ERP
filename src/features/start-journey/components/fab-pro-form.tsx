@@ -18,7 +18,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Upload } from 'lucide-react';
 
 interface FabProFormData {
-  partName: string;
   quantity: string;
   materialType: string;
   materialGrade: string;
@@ -36,7 +35,6 @@ interface FabProFormProps {
 
 export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [formData, setFormData] = useState<FabProFormData>({
-    partName: '',
     quantity: '',
     materialType: '',
     materialGrade: '',
@@ -83,7 +81,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // Basic validation
     if (
-      !formData.partName ||
       !formData.quantity ||
       !formData.materialType ||
       !formData.requiresQC
@@ -142,7 +139,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               <Input
                 id='partName'
                 value={formData.partName}
-                onChange={(e) => handleInputChange('partName', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange('partName', e.target.value)
+                }
                 placeholder='Enter part name'
                 required
               />
