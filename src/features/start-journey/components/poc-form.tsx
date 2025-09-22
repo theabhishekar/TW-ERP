@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload } from 'lucide-react';
+import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
 
 interface POCFormData {
   projectTitle: string;
@@ -47,6 +47,7 @@ interface POCFormProps {
 }
 
 export default function POCForm({ onBack, onSubmit }: POCFormProps) {
+  const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [formData, setFormData] = useState<POCFormData>({
     projectTitle: '',
     briefOverview: '',
@@ -134,7 +135,16 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
       return;
     }
 
+    // Move to review step instead of immediate submission
+    setCurrentStep('review');
+  };
+
+  const handleFinalSubmit = () => {
     onSubmit(formData);
+  };
+
+  const handleBackToEdit = () => {
+    setCurrentStep('form');
   };
 
   const wordCount = (text: string) =>
@@ -152,8 +162,235 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     'Other'
   ];
 
-  return (
+  // Helper functions for display
+  const getExperienceDisplay = (value: string) => {
+    const experienceMap: Record<string, string> = {
+      'beginner': 'Beginner / Hobbyist',
+      'student': 'Student',
+      'professional-less': 'Professional (less than 5 years)',
+      'professional-more': 'Professional (5+ years)'
+    };
+    return experienceMap[value] || value;
+  };
+
+  const getFundingDisplay = (value: string) => {
+    const fundingMap: Record<string, string> = {
+      'self-funded': 'Self-funded',
+      'investors': 'Investors',
+      'grants': 'Grants',
+      'other': 'Other'
+    };
+    return fundingMap[value] || value;
+  };
+
+  const getPrototypeDisplay = (value: string) => {
+    const prototypeMap: Record<string, string> = {
+      'working-prototype': 'Yes, a working prototype',
+      'basic-proof': 'Yes, basic proof of concept',
+      'design-concepts': 'Design concepts only',
+      'other': 'Other'
+    };
+    return prototypeMap[value] || value;
+  };
+
+  // Review Component
+  const ReviewPage = () => (
     <div className='mx-auto max-w-4xl space-y-6'>
+      {/* Header */}
+      <div className='mb-6 flex items-center space-x-4'>
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={handleBackToEdit}
+          className='flex items-center space-x-2'
+        >
+          <Edit3 className='h-4 w-4' />
+          <span>Back to Edit</span>
+        </Button>
+        <div>
+          <h1 className='text-3xl font-bold'>Review Your POC Submission</h1>
+          <p className='text-muted-foreground'>
+            Please review your answers before final submission
+          </p>
+        </div>
+      </div>
+
+      <div className='space-y-6'>
+        {/* Project Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Project Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Title / Name</Label>
+                <p className='mt-1 text-sm'>{formData.projectTitle || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Brief Overview ({wordCount(formData.briefOverview)}/150 words)</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.briefOverview || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Idea Description</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.ideaDescription || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Application / Use Case</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.applicationUseCase || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Team & Experience Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Team & Experience</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Organization / Team Name</Label>
+                <p className='mt-1 text-sm'>{formData.organizationName || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Experience Level</Label>
+                <p className='mt-1 text-sm'>{getExperienceDisplay(formData.experience) || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Part of Larger Project</Label>
+                <p className='mt-1 text-sm'>{formData.isPartOfLargerProject ? (formData.isPartOfLargerProject === 'yes' ? 'Yes' : 'No') : 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Duration</Label>
+                <p className='mt-1 text-sm'>{formData.projectDuration || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Domain</Label>
+                <p className='mt-1 text-sm'>{formData.projectDomain || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Product & Prototype Details Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Product & Prototype Details</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Prototype Status</Label>
+                <p className='mt-1 text-sm'>
+                  {getPrototypeDisplay(formData.hasPrototype) || 'Not provided'}
+                  {formData.hasPrototype === 'other' && formData.otherPrototype && ` - ${formData.otherPrototype}`}
+                </p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Intended Users</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.intendedUsers || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Testing Needs</Label>
+                <p className='mt-1 text-sm'>
+                  {formData.testingNeeds.length > 0 ? formData.testingNeeds.join(', ') : 'Not provided'}
+                  {formData.testingNeeds.includes('Other') && formData.otherTesting && ` - ${formData.otherTesting}`}
+                </p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Testing Usage</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.testingUsage || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Performance Benchmarks</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.performanceBenchmarks || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Technical Challenges</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.technicalChallenges || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Parallel Products</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.parallelProducts || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Background Work</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.backgroundWork || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* File Uploads & Additional Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>File Uploads & Additional Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>POC Reference Document</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.pocReference ? `${selectedFiles.pocReference.name} (${(selectedFiles.pocReference.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Features List Document</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.featuresList ? `${selectedFiles.featuresList.name} (${(selectedFiles.featuresList.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Additional Files</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.additional ? `${selectedFiles.additional.name} (${(selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Funding Source</Label>
+                <p className='mt-1 text-sm'>
+                  {formData.fundingSource ? getFundingDisplay(formData.fundingSource) : 'Not provided'}
+                  {formData.fundingSource === 'other' && formData.otherFunding && ` - ${formData.otherFunding}`}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className='flex justify-between pt-6'>
+          <Button variant='outline' onClick={handleBackToEdit} className='flex items-center space-x-2'>
+            <Edit3 className='h-4 w-4' />
+            <span>Back to Edit</span>
+          </Button>
+          <div className='space-x-4'>
+            <Button variant='outline' onClick={onBack}>
+              Cancel
+            </Button>
+            <Button onClick={handleFinalSubmit} size='lg' className='flex items-center space-x-2'>
+              <CheckCircle className='h-4 w-4' />
+              <span>Submit Final POC Application</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {currentStep === 'review' ? (
+        <ReviewPage />
+      ) : (
+        <div className='mx-auto max-w-4xl space-y-6'>
       {/* Header */}
       <div className='mb-6 flex items-center space-x-4'>
         <Button
@@ -789,5 +1026,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
         </div>
       </form>
     </div>
+      )}
+    </>
   );
 }

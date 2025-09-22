@@ -324,9 +324,10 @@ export default function StartJourneyPage() {
 
         {/* Main Journey Selection */}
         {!showPDStages && !showFabProStages && (
-          <div className='mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2'>
-            {/* PD Box */}
-            <Card
+          <div className='flex justify-center items-center min-h-[60vh] w-full'>
+            <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
+              {/* PD Box */}
+              <Card
               className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
                 selectedJourney === 'PD' ? 'shadow-lg ring-2 ring-blue-500' : ''
               }`}
@@ -379,6 +380,7 @@ export default function StartJourneyPage() {
               </CardContent>
             </Card>
           </div>
+        </div>
         )}
 
         {/* PD Stages Selection */}

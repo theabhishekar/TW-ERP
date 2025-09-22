@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload } from 'lucide-react';
+import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
 
 interface ProductionReadyFormData {
   projectTitle: string;
@@ -51,6 +51,7 @@ export default function ProductionReadyForm({
   onBack,
   onSubmit
 }: ProductionReadyFormProps) {
+  const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [formData, setFormData] = useState<ProductionReadyFormData>({
     projectTitle: '',
     briefOverview: '',
@@ -139,8 +140,17 @@ export default function ProductionReadyForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isFormValid()) {
-      onSubmit(formData);
+      // Move to review step instead of immediate submission
+      setCurrentStep('review');
     }
+  };
+
+  const handleFinalSubmit = () => {
+    onSubmit(formData);
+  };
+
+  const handleBackToEdit = () => {
+    setCurrentStep('form');
   };
 
   const wordCount = (text: string) =>
@@ -163,8 +173,254 @@ export default function ProductionReadyForm({
     'put in large scale production'
   ];
 
-  return (
+  // Helper functions for display
+  const getExperienceDisplay = (value: string) => {
+    const experienceMap: Record<string, string> = {
+      'beginner': 'Beginner / Hobbyist',
+      'student': 'Student',
+      'professional-less': 'Professional (less than 5 years)',
+      'professional-more': 'Professional (5+ years)'
+    };
+    return experienceMap[value] || value;
+  };
+
+  const getFundingDisplay = (value: string) => {
+    const fundingMap: Record<string, string> = {
+      'self-funded': 'Self-funded',
+      'investors': 'Investors',
+      'grants': 'Grants',
+      'other': 'Other'
+    };
+    return fundingMap[value] || value;
+  };
+
+  const getProductionTypeDisplay = (value: string) => {
+    const typeMap: Record<string, string> = {
+      'job': 'Job',
+      'batch': 'Batch',
+      'mass': 'Mass'
+    };
+    return typeMap[value] || value;
+  };
+
+  // Review Component maintaining exact question order
+  const ReviewPage = () => (
     <div className='mx-auto max-w-4xl space-y-6'>
+      {/* Header */}
+      <div className='mb-6 flex items-center space-x-4'>
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={handleBackToEdit}
+          className='flex items-center space-x-2'
+        >
+          <Edit3 className='h-4 w-4' />
+          <span>Back to Edit</span>
+        </Button>
+        <div>
+          <h1 className='text-3xl font-bold'>Review Your Production Ready Submission</h1>
+          <p className='text-muted-foreground'>
+            Please review your answers before final submission
+          </p>
+        </div>
+      </div>
+
+      <div className='space-y-6'>
+        {/* 1. Project Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Project Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Title / Name *</Label>
+                <p className='mt-1 text-sm'>{formData.projectTitle || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Brief Overview 150 words only * ({wordCount(formData.briefOverview)}/150 words)</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.briefOverview || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Application / Use Case *</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.applicationUseCase || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 2. Team & Experience Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Team & Experience</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Organization / Team Name (including No) (if any)</Label>
+                <p className='mt-1 text-sm'>{formData.organizationName || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Experience related to this project *</Label>
+                <p className='mt-1 text-sm'>{getExperienceDisplay(formData.experience) || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Is this part of a larger ongoing project? *</Label>
+                <p className='mt-1 text-sm'>{formData.isPartOfLargerProject ? (formData.isPartOfLargerProject === 'yes' ? 'Yes' : 'No') : 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>How long have you been working on this project?</Label>
+                <p className='mt-1 text-sm'>{formData.projectDuration || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Domain/Industry:</Label>
+                <p className='mt-1 text-sm'>{formData.projectDomain || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 3. Production Support & Requirements Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Production Support & Requirements</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>what are the key areas of support you need; *</Label>
+                <p className='mt-1 text-sm'>
+                  {formData.supportAreas.length > 0 ? (
+                    <>
+                      {formData.supportAreas.filter(s => s !== 'Other').join(', ')}
+                      {formData.supportAreas.includes('Other') && formData.supportAreasOther && 
+                        `, Other: ${formData.supportAreasOther}`}
+                    </>
+                  ) : 'Not provided'}
+                </p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>What type of production are you targeting? (Single choice) *</Label>
+                <p className='mt-1 text-sm'>{getProductionTypeDisplay(formData.productionType) || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you have any limitations on manufacturing methods?</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.manufacturingLimitations || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you have any limitations on materials</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.materialLimitations || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Upload BOM</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.bom ? `${selectedFiles.bom.name} (${(selectedFiles.bom.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 4. Supply Chain & Quality Control Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Supply Chain & Quality Control</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you have existing suppliers for key components and materials? (Yes/No) *</Label>
+                <p className='mt-1 text-sm'>{formData.hasExistingSuppliers === 'yes' ? 'Yes' : formData.hasExistingSuppliers === 'no' ? 'No' : 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you need a quality control plan for production? (Yes/No) *</Label>
+                <p className='mt-1 text-sm'>{formData.needsQualityControl === 'yes' ? 'Yes' : formData.needsQualityControl === 'no' ? 'No' : 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Are there specific industry certifications or compliance standards your product must meet? (Short text)</Label>
+                <p className='mt-1 text-sm'>{formData.certificationStandards || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Will you require environmental testing, batch testing or pre-shipment, Quality control frame work? (Yes/No) *</Label>
+                <p className='mt-1 text-sm'>{formData.requiresEnvironmentalTesting === 'yes' ? 'Yes' : formData.requiresEnvironmentalTesting === 'no' ? 'No' : 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 5. Additional Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Additional Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Any technical challenges you foresee?/ (Long text)</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.technicalChallenges || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Have you encountered any parallel product that your idea is also solving?</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.parallelProducts || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>What has been your background work towards this project so far?</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.backgroundWork || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you wish share any addition files</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.additional ? `${selectedFiles.additional.name} (${(selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Funding source: *</Label>
+                <p className='mt-1 text-sm'>
+                  {formData.fundingSource ? getFundingDisplay(formData.fundingSource) : 'Not provided'}
+                  {formData.fundingSource === 'other' && formData.otherFunding && ` - ${formData.otherFunding}`}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className='flex justify-between pt-6'>
+          <Button variant='outline' onClick={handleBackToEdit} className='flex items-center space-x-2'>
+            <Edit3 className='h-4 w-4' />
+            <span>Back to Edit</span>
+          </Button>
+          <div className='space-x-4'>
+            <Button variant='outline' onClick={onBack}>
+              Cancel
+            </Button>
+            <Button onClick={handleFinalSubmit} size='lg' className='flex items-center space-x-2 bg-purple-600 hover:bg-purple-700'>
+              <CheckCircle className='h-4 w-4' />
+              <span>Submit Final Production Ready Application</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {currentStep === 'review' ? (
+        <ReviewPage />
+      ) : (
+        <div className='mx-auto max-w-4xl space-y-6'>
       {/* Header */}
       <div className='mb-6 flex items-center space-x-4'>
         <Button
@@ -790,5 +1046,7 @@ export default function ProductionReadyForm({
         </div>
       </form>
     </div>
+      )}
+    </>
   );
 }
