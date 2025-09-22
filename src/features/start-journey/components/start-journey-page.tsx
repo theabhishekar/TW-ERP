@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
@@ -24,6 +25,8 @@ type PDStageType =
 type FabProType = 'part' | 'assembly' | null;
 
 export default function StartJourneyPage() {
+  const { submitPDProject, submitFabProOrder } = useFormIntegration();
+
   const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
   const [showPDStages, setShowPDStages] = useState(false);
   const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
@@ -34,7 +37,8 @@ export default function StartJourneyPage() {
   const [showValidationForm, setShowValidationForm] = useState(false);
   const [showProductionReadyForm, setShowProductionReadyForm] = useState(false);
   const [showFabProStages, setShowFabProStages] = useState(false);
-  const [selectedFabProStage, setSelectedFabProStage] = useState<FabProType>(null);
+  const [selectedFabProStage, setSelectedFabProStage] =
+    useState<FabProType>(null);
   const [showAssemblyForm, setShowAssemblyForm] = useState(false);
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
@@ -101,24 +105,57 @@ export default function StartJourneyPage() {
 
   const handlePDFormSubmit = (data: any) => {
     console.log('PD form submitted:', data);
-    // Individual forms now handle their own acknowledgment
+
+    // Add to dashboard
+    submitPDProject({
+      projectTitle: data.projectTitle || 'Untitled Project',
+      organizationName:
+        data.organizationName || data.companyName || 'Unknown Organization',
+      projectDuration: data.projectDuration || data.timeline || '6 months',
+      briefOverview: data.briefOverview || data.description,
+      applicationUseCase: data.applicationUseCase || data.useCase
+    });
+
+    alert('PD Project submitted successfully and added to dashboard!');
+    // Navigate back to main page
+    handleBackToJourneys();
   };
 
   const handleFabProFormSubmit = (data: any) => {
     console.log('FAB & PRO form submitted:', data);
-    // Here you would typically send the data to your backend
-    alert('FAB & PRO form submitted successfully!');
-    // You could redirect to a success page or show a success message
+
+    // Add to dashboard
+    submitFabProOrder(
+      {
+        quantity: data.quantity || '1',
+        materialType: data.materialType || 'Custom Material',
+        processFlow: data.processFlow || 'Custom Process'
+      },
+      `${data.materialType || 'Custom'} Manufacturing Order`
+    );
+
+    alert('FAB & PRO order submitted successfully and added to dashboard!');
+    // Navigate back to main page
+    handleBackToJourneys();
   };
 
   const handleAssemblyFormSubmit = (data: any) => {
     console.log('Assembly form submitted:', data);
-    // Here you would typically send the data to your backend
-    alert('Assembly form submitted successfully!');
-    // You could redirect to a success page or show a success message
+
+    // Add to dashboard as Fab Pro order
+    submitFabProOrder(
+      {
+        quantity: data.quantity || '1',
+        materialType: 'Assembly Components',
+        processFlow: 'Assembly Process'
+      },
+      `Assembly Order - ${data.assemblyType || 'Custom Assembly'}`
+    );
+
+    alert('Assembly order submitted successfully and added to dashboard!');
+    // Navigate back to main page
+    handleBackToJourneys();
   };
-
-
 
   const pdStages = [
     {
@@ -204,13 +241,14 @@ export default function StartJourneyPage() {
     return (
       <PageContainer>
         <div className='mx-auto max-w-4xl'>
-          <POCForm onBack={handleBackToPDStages} onSubmit={handlePDFormSubmit} />
+          <POCForm
+            onBack={handleBackToPDStages}
+            onSubmit={handlePDFormSubmit}
+          />
         </div>
       </PageContainer>
     );
   }
-
-
 
   // Show FAB & PRO form if selected
   if (showFabProForm) {
@@ -287,18 +325,18 @@ export default function StartJourneyPage() {
             )}
             <Heading
               title={
-                showPDStages 
-                  ? 'Product Development Journey' 
-                  : showFabProStages 
-                  ? 'Fabrication & Production Journey'
-                  : 'Start Journey'
+                showPDStages
+                  ? 'Product Development Journey'
+                  : showFabProStages
+                    ? 'Fabrication & Production Journey'
+                    : 'Start Journey'
               }
               description={
                 showPDStages
                   ? 'Select your Technology Readiness Level (TRL) stage'
                   : showFabProStages
-                  ? 'Choose between Part or Assembly fabrication'
-                  : 'Choose your path to begin your journey'
+                    ? 'Choose between Part or Assembly fabrication'
+                    : 'Choose your path to begin your journey'
               }
             />
           </div>
@@ -306,63 +344,65 @@ export default function StartJourneyPage() {
 
         {/* Main Journey Selection */}
         {!showPDStages && !showFabProStages && (
-          <div className='flex justify-center items-center min-h-[60vh] w-full'>
+          <div className='flex min-h-[60vh] w-full items-center justify-center'>
             <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
               {/* PD Box */}
               <Card
-              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                selectedJourney === 'PD' ? 'shadow-lg ring-2 ring-blue-500' : ''
-              }`}
-              onClick={() => handleJourneySelect('PD')}
-            >
-              <CardContent className='flex items-center justify-center p-16'>
-                <div className='space-y-4 text-center'>
-                  <div className='text-6xl font-bold text-blue-600'>PD</div>
-                  <div className='text-muted-foreground text-lg'>
-                    Product Development
+                className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                  selectedJourney === 'PD'
+                    ? 'shadow-lg ring-2 ring-blue-500'
+                    : ''
+                }`}
+                onClick={() => handleJourneySelect('PD')}
+              >
+                <CardContent className='flex items-center justify-center p-16'>
+                  <div className='space-y-4 text-center'>
+                    <div className='text-6xl font-bold text-blue-600'>PD</div>
+                    <div className='text-muted-foreground text-lg'>
+                      Product Development
+                    </div>
+                    <Button
+                      variant={selectedJourney === 'PD' ? 'default' : 'outline'}
+                      size='lg'
+                      className='mt-4'
+                    >
+                      Start PD Journey
+                    </Button>
                   </div>
-                  <Button
-                    variant={selectedJourney === 'PD' ? 'default' : 'outline'}
-                    size='lg'
-                    className='mt-4'
-                  >
-                    Start PD Journey
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            {/* FAB and PRO Box */}
-            <Card
-              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                selectedJourney === 'FAB_PRO'
-                  ? 'shadow-lg ring-2 ring-green-500'
-                  : ''
-              }`}
-              onClick={() => handleJourneySelect('FAB_PRO')}
-            >
-              <CardContent className='flex items-center justify-center p-16'>
-                <div className='space-y-4 text-center'>
-                  <div className='text-4xl font-bold text-green-600'>
-                    FAB & PRO
+              {/* FAB and PRO Box */}
+              <Card
+                className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                  selectedJourney === 'FAB_PRO'
+                    ? 'shadow-lg ring-2 ring-green-500'
+                    : ''
+                }`}
+                onClick={() => handleJourneySelect('FAB_PRO')}
+              >
+                <CardContent className='flex items-center justify-center p-16'>
+                  <div className='space-y-4 text-center'>
+                    <div className='text-4xl font-bold text-green-600'>
+                      FAB & PRO
+                    </div>
+                    <div className='text-muted-foreground text-lg'>
+                      Fabrication & Production
+                    </div>
+                    <Button
+                      variant={
+                        selectedJourney === 'FAB_PRO' ? 'default' : 'outline'
+                      }
+                      size='lg'
+                      className='mt-4'
+                    >
+                      Start FAB & PRO Journey
+                    </Button>
                   </div>
-                  <div className='text-muted-foreground text-lg'>
-                    Fabrication & Production
-                  </div>
-                  <Button
-                    variant={
-                      selectedJourney === 'FAB_PRO' ? 'default' : 'outline'
-                    }
-                    size='lg'
-                    className='mt-4'
-                  >
-                    Start FAB & PRO Journey
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </div>
         )}
 
         {/* PD Stages Selection */}
@@ -412,7 +452,9 @@ export default function StartJourneyPage() {
             {/* Part Box */}
             <Card
               className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                selectedFabProStage === 'part' ? 'shadow-lg ring-2 ring-blue-500' : ''
+                selectedFabProStage === 'part'
+                  ? 'shadow-lg ring-2 ring-blue-500'
+                  : ''
               }`}
               onClick={() => handleFabProStageSelect('part')}
             >
@@ -423,7 +465,9 @@ export default function StartJourneyPage() {
                     Individual Component Fabrication
                   </div>
                   <Button
-                    variant={selectedFabProStage === 'part' ? 'default' : 'outline'}
+                    variant={
+                      selectedFabProStage === 'part' ? 'default' : 'outline'
+                    }
                     size='default'
                     className='mt-3'
                   >
@@ -436,18 +480,24 @@ export default function StartJourneyPage() {
             {/* Assembly Box */}
             <Card
               className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                selectedFabProStage === 'assembly' ? 'shadow-lg ring-2 ring-green-500' : ''
+                selectedFabProStage === 'assembly'
+                  ? 'shadow-lg ring-2 ring-green-500'
+                  : ''
               }`}
               onClick={() => handleFabProStageSelect('assembly')}
             >
               <CardContent className='flex items-center justify-center p-12'>
                 <div className='space-y-3 text-center'>
-                  <div className='text-4xl font-bold text-green-600'>ASSEMBLY</div>
+                  <div className='text-4xl font-bold text-green-600'>
+                    ASSEMBLY
+                  </div>
                   <div className='text-muted-foreground text-base'>
                     Multi-Component Assembly
                   </div>
                   <Button
-                    variant={selectedFabProStage === 'assembly' ? 'default' : 'outline'}
+                    variant={
+                      selectedFabProStage === 'assembly' ? 'default' : 'outline'
+                    }
                     size='default'
                     className='mt-3'
                   >
