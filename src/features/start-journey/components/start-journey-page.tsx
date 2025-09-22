@@ -11,6 +11,7 @@ import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
 import ValidationForm from './validation-form';
 import ProductionReadyForm from './production-ready-form';
+import AssemblyForm from './assembly-form';
 
 type JourneyType = 'PD' | 'FAB_PRO' | null;
 type PDStageType =
@@ -33,6 +34,7 @@ export default function StartJourneyPage() {
   const [showProductionReadyForm, setShowProductionReadyForm] = useState(false);
   const [showFabProStages, setShowFabProStages] = useState(false);
   const [selectedFabProStage, setSelectedFabProStage] = useState<FabProType>(null);
+  const [showAssemblyForm, setShowAssemblyForm] = useState(false);
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
     setSelectedJourney(journey);
@@ -48,8 +50,9 @@ export default function StartJourneyPage() {
     setSelectedFabProStage(stage);
     if (stage === 'part') {
       setShowFabProForm(true);
+    } else if (stage === 'assembly') {
+      setShowAssemblyForm(true);
     }
-    // Add logic for assembly when needed
     console.log(`Selected FAB & PRO stage: ${stage}`);
   };
 
@@ -78,6 +81,7 @@ export default function StartJourneyPage() {
     setShowFabProForm(false);
     setShowValidationForm(false);
     setShowProductionReadyForm(false);
+    setShowAssemblyForm(false);
   };
 
   const handleBackToPDStages = () => {
@@ -90,6 +94,7 @@ export default function StartJourneyPage() {
 
   const handleBackToFabProStages = () => {
     setShowFabProForm(false);
+    setShowAssemblyForm(false);
     setSelectedFabProStage(null);
   };
 
@@ -125,6 +130,13 @@ export default function StartJourneyPage() {
     console.log('Production Ready form submitted:', data);
     // Here you would typically send the data to your backend
     alert('Production Ready form submitted successfully!');
+    // You could redirect to a success page or show a success message
+  };
+
+  const handleAssemblyFormSubmit = (data: any) => {
+    console.log('Assembly form submitted:', data);
+    // Here you would typically send the data to your backend
+    alert('Assembly form submitted successfully!');
     // You could redirect to a success page or show a success message
   };
 
@@ -197,10 +209,12 @@ export default function StartJourneyPage() {
   if (showIdeationForm) {
     return (
       <PageContainer>
-        <IdeationForm
-          onBack={handleBackToPDStages}
-          onSubmit={handleIdeationFormSubmit}
-        />
+        <div className='mx-auto max-w-4xl'>
+          <IdeationForm
+            onBack={handleBackToPDStages}
+            onSubmit={handleIdeationFormSubmit}
+          />
+        </div>
       </PageContainer>
     );
   }
@@ -209,7 +223,9 @@ export default function StartJourneyPage() {
   if (showPOCForm) {
     return (
       <PageContainer>
-        <POCForm onBack={handleBackToPDStages} onSubmit={handlePOCFormSubmit} />
+        <div className='mx-auto max-w-4xl'>
+          <POCForm onBack={handleBackToPDStages} onSubmit={handlePOCFormSubmit} />
+        </div>
       </PageContainer>
     );
   }
@@ -218,10 +234,12 @@ export default function StartJourneyPage() {
   if (showFabProForm) {
     return (
       <PageContainer>
-        <FabProForm
-          onBack={handleBackToFabProStages}
-          onSubmit={handleFabProFormSubmit}
-        />
+        <div className='mx-auto max-w-4xl'>
+          <FabProForm
+            onBack={handleBackToFabProStages}
+            onSubmit={handleFabProFormSubmit}
+          />
+        </div>
       </PageContainer>
     );
   }
@@ -230,10 +248,12 @@ export default function StartJourneyPage() {
   if (showValidationForm) {
     return (
       <PageContainer>
-        <ValidationForm
-          onBack={handleBackToPDStages}
-          onSubmit={handleValidationFormSubmit}
-        />
+        <div className='mx-auto max-w-4xl'>
+          <ValidationForm
+            onBack={handleBackToPDStages}
+            onSubmit={handleValidationFormSubmit}
+          />
+        </div>
       </PageContainer>
     );
   }
@@ -242,10 +262,26 @@ export default function StartJourneyPage() {
   if (showProductionReadyForm) {
     return (
       <PageContainer>
-        <ProductionReadyForm
-          onBack={handleBackToPDStages}
-          onSubmit={handleProductionReadyFormSubmit}
-        />
+        <div className='mx-auto max-w-4xl'>
+          <ProductionReadyForm
+            onBack={handleBackToPDStages}
+            onSubmit={handleProductionReadyFormSubmit}
+          />
+        </div>
+      </PageContainer>
+    );
+  }
+
+  // Show Assembly form if selected
+  if (showAssemblyForm) {
+    return (
+      <PageContainer>
+        <div className='mx-auto max-w-4xl'>
+          <AssemblyForm
+            onBack={handleBackToFabProStages}
+            onSubmit={handleAssemblyFormSubmit}
+          />
+        </div>
       </PageContainer>
     );
   }
