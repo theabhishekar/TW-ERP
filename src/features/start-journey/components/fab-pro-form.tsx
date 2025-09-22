@@ -130,21 +130,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             <CardTitle>Basic Information</CardTitle>
           </CardHeader>
           <CardContent className='space-y-4'>
-            {/* Part Name */}
-            <div className='space-y-2'>
-              <Label htmlFor='partName'>Part Name *</Label>
-              <Input
-                id='partName'
-                value={formData.partName}
-                onChange={(e) => handleInputChange('partName', e.target.value)}
-                placeholder='Enter part name'
-                required
-              />
-              <p className='text-muted-foreground text-xs'>
-                This is a required question
-              </p>
-            </div>
-
             {/* Quantity Required */}
             <div className='space-y-2'>
               <Label htmlFor='quantity'>Quantity required (units) *</Label>
