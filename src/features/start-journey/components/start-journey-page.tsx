@@ -9,6 +9,8 @@ import { ArrowLeft } from 'lucide-react';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
+import ValidationForm from './validation-form';
+import ProductionReadyForm from './production-ready-form';
 
 type JourneyType = 'PD' | 'FAB_PRO' | null;
 type PDStageType =
@@ -25,6 +27,8 @@ export default function StartJourneyPage() {
   const [showIdeationForm, setShowIdeationForm] = useState(false);
   const [showPOCForm, setShowPOCForm] = useState(false);
   const [showFabProForm, setShowFabProForm] = useState(false);
+  const [showValidationForm, setShowValidationForm] = useState(false);
+  const [showProductionReadyForm, setShowProductionReadyForm] = useState(false);
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
     setSelectedJourney(journey);
@@ -57,6 +61,8 @@ export default function StartJourneyPage() {
     setShowIdeationForm(false);
     setShowPOCForm(false);
     setShowFabProForm(false);
+    setShowValidationForm(false);
+    setShowProductionReadyForm(false);
   };
 
   const handleBackToPDStages = () => {
@@ -85,6 +91,20 @@ export default function StartJourneyPage() {
     console.log('FAB & PRO form submitted:', data);
     // Here you would typically send the data to your backend
     alert('FAB & PRO form submitted successfully!');
+    // You could redirect to a success page or show a success message
+  };
+
+  const handleValidationFormSubmit = (data: any) => {
+    console.log('Validation form submitted:', data);
+    // Here you would typically send the data to your backend
+    alert('Validation form submitted successfully!');
+    // You could redirect to a success page or show a success message
+  };
+
+  const handleProductionReadyFormSubmit = (data: any) => {
+    console.log('Production Ready form submitted:', data);
+    // Here you would typically send the data to your backend
+    alert('Production Ready form submitted successfully!');
     // You could redirect to a success page or show a success message
   };
 
@@ -178,7 +198,34 @@ export default function StartJourneyPage() {
   if (showFabProForm) {
     return (
       <PageContainer>
-        <FabProForm onBack={handleBackToJourneys} onSubmit={handleFabProFormSubmit} />
+        <FabProForm
+          onBack={handleBackToJourneys}
+          onSubmit={handleFabProFormSubmit}
+        />
+      </PageContainer>
+    );
+  }
+
+  // Show Validation form if selected
+  if (showValidationForm) {
+    return (
+      <PageContainer>
+        <ValidationForm
+          onBack={handleBackToPDStages}
+          onSubmit={handleValidationFormSubmit}
+        />
+      </PageContainer>
+    );
+  }
+
+  // Show Production Ready form if selected
+  if (showProductionReadyForm) {
+    return (
+      <PageContainer>
+        <ProductionReadyForm
+          onBack={handleBackToPDStages}
+          onSubmit={handleProductionReadyFormSubmit}
+        />
       </PageContainer>
     );
   }
