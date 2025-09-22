@@ -1,2 +1,1 @@
-echo "Skipping build check for now"
-# pnpm run build
+pnpm run build
