@@ -1,0 +1,316 @@
+'use client';
+
+import PageContainer from '@/components/layout/page-container';
+import { Heading } from '@/components/ui/heading';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import IdeationForm from './ideation-form';
+import POCForm from './poc-form';
+
+type JourneyType = 'PD' | 'FAB_PRO' | null;
+type PDStageType =
+  | 'idea_concept'
+  | 'validated_poc'
+  | 'validated_mvp'
+  | 'production_ready'
+  | null;
+
+export default function StartJourneyPage() {
+  const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
+  const [showPDStages, setShowPDStages] = useState(false);
+  const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
+  const [showIdeationForm, setShowIdeationForm] = useState(false);
+  const [showPOCForm, setShowPOCForm] = useState(false);
+
+  const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
+    setSelectedJourney(journey);
+    if (journey === 'PD') {
+      setShowPDStages(true);
+    }
+    console.log(`Selected journey: ${journey}`);
+  };
+
+  const handlePDStageSelect = (stage: PDStageType) => {
+    setSelectedPDStage(stage);
+    if (stage === 'idea_concept') {
+      setShowIdeationForm(true);
+    } else if (stage === 'validated_poc') {
+      setShowPOCForm(true);
+    }
+    console.log(`Selected PD stage: ${stage}`);
+  };
+
+  const handleBackToJourneys = () => {
+    setShowPDStages(false);
+    setSelectedJourney(null);
+    setSelectedPDStage(null);
+    setShowIdeationForm(false);
+    setShowPOCForm(false);
+  };
+
+  const handleBackToPDStages = () => {
+    setShowIdeationForm(false);
+    setShowPOCForm(false);
+    setSelectedPDStage(null);
+  };
+
+  const handleIdeationFormSubmit = (data: any) => {
+    console.log('Ideation form submitted:', data);
+    // Here you would typically send the data to your backend
+    alert('Ideation form submitted successfully!');
+    // You could redirect to a success page or show a success message
+  };
+
+  const handlePOCFormSubmit = (data: any) => {
+    console.log('POC form submitted:', data);
+    // Here you would typically send the data to your backend
+    alert('POC form submitted successfully!');
+    // You could redirect to a success page or show a success message
+  };
+
+  const pdStages = [
+    {
+      id: 'idea_concept' as PDStageType,
+      title: 'Idea / Concept',
+      subtitle: 'Validated (TRL 0-3)',
+      description: 'Basic principles observed and reported',
+      color: 'blue'
+    },
+    {
+      id: 'validated_poc' as PDStageType,
+      title: 'Validated Proof Of Concept',
+      subtitle: '(TRL 4-6)',
+      description: 'Technology validated in lab environment',
+      color: 'green'
+    },
+    {
+      id: 'validated_mvp' as PDStageType,
+      title: 'Validated MVP',
+      subtitle: '(TRL 7-8)',
+      description: 'Technology demonstrated in operational environment',
+      color: 'orange'
+    },
+    {
+      id: 'production_ready' as PDStageType,
+      title: 'Production Ready Prototype',
+      subtitle: '(TRL 9-10)',
+      description: 'Technology proven in operational environment',
+      color: 'purple'
+    }
+  ];
+
+  const getColorClasses = (color: string, isSelected: boolean) => {
+    const baseClasses =
+      'cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-105';
+    const selectedClasses = isSelected ? 'ring-2 shadow-lg' : '';
+
+    switch (color) {
+      case 'blue':
+        return `${baseClasses} ${selectedClasses} ${isSelected ? 'ring-blue-500' : ''}`;
+      case 'green':
+        return `${baseClasses} ${selectedClasses} ${isSelected ? 'ring-green-500' : ''}`;
+      case 'orange':
+        return `${baseClasses} ${selectedClasses} ${isSelected ? 'ring-orange-500' : ''}`;
+      case 'purple':
+        return `${baseClasses} ${selectedClasses} ${isSelected ? 'ring-purple-500' : ''}`;
+      default:
+        return baseClasses;
+    }
+  };
+
+  const getTextColorClasses = (color: string) => {
+    switch (color) {
+      case 'blue':
+        return 'text-blue-600';
+      case 'green':
+        return 'text-green-600';
+      case 'orange':
+        return 'text-orange-600';
+      case 'purple':
+        return 'text-purple-600';
+      default:
+        return 'text-gray-600';
+    }
+  };
+
+  // Show ideation form if selected
+  if (showIdeationForm) {
+    return (
+      <PageContainer>
+        <IdeationForm
+          onBack={handleBackToPDStages}
+          onSubmit={handleIdeationFormSubmit}
+        />
+      </PageContainer>
+    );
+  }
+
+  // Show POC form if selected
+  if (showPOCForm) {
+    return (
+      <PageContainer>
+        <POCForm onBack={handleBackToPDStages} onSubmit={handlePOCFormSubmit} />
+      </PageContainer>
+    );
+  }
+
+  return (
+    <PageContainer>
+      <div className='space-y-6'>
+        {/* Header with Back Button */}
+        <div className='flex items-start justify-between'>
+          <div className='flex items-center space-x-4'>
+            {showPDStages && (
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={handleBackToJourneys}
+                className='flex items-center space-x-2'
+              >
+                <ArrowLeft className='h-4 w-4' />
+                <span>Back</span>
+              </Button>
+            )}
+            <Heading
+              title={
+                showPDStages ? 'Product Development Journey' : 'Start Journey'
+              }
+              description={
+                showPDStages
+                  ? 'Select your Technology Readiness Level (TRL) stage'
+                  : 'Choose your path to begin your journey'
+              }
+            />
+          </div>
+        </div>
+
+        {/* Main Journey Selection */}
+        {!showPDStages && (
+          <div className='mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2'>
+            {/* PD Box */}
+            <Card
+              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                selectedJourney === 'PD' ? 'shadow-lg ring-2 ring-blue-500' : ''
+              }`}
+              onClick={() => handleJourneySelect('PD')}
+            >
+              <CardContent className='flex items-center justify-center p-16'>
+                <div className='space-y-4 text-center'>
+                  <div className='text-6xl font-bold text-blue-600'>PD</div>
+                  <div className='text-muted-foreground text-lg'>
+                    Product Development
+                  </div>
+                  <Button
+                    variant={selectedJourney === 'PD' ? 'default' : 'outline'}
+                    size='lg'
+                    className='mt-4'
+                  >
+                    Start PD Journey
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* FAB and PRO Box */}
+            <Card
+              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                selectedJourney === 'FAB_PRO'
+                  ? 'shadow-lg ring-2 ring-green-500'
+                  : ''
+              }`}
+              onClick={() => handleJourneySelect('FAB_PRO')}
+            >
+              <CardContent className='flex items-center justify-center p-16'>
+                <div className='space-y-4 text-center'>
+                  <div className='text-4xl font-bold text-green-600'>
+                    FAB & PRO
+                  </div>
+                  <div className='text-muted-foreground text-lg'>
+                    Fabrication & Production
+                  </div>
+                  <Button
+                    variant={
+                      selectedJourney === 'FAB_PRO' ? 'default' : 'outline'
+                    }
+                    size='lg'
+                    className='mt-4'
+                  >
+                    Start FAB & PRO Journey
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* PD Stages Selection */}
+        {showPDStages && (
+          <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2'>
+            {pdStages.map((stage) => (
+              <Card
+                key={stage.id}
+                className={getColorClasses(
+                  stage.color,
+                  selectedPDStage === stage.id
+                )}
+                onClick={() => handlePDStageSelect(stage.id)}
+              >
+                <CardContent className='p-8'>
+                  <div className='space-y-4 text-center'>
+                    <div
+                      className={`text-2xl font-bold ${getTextColorClasses(stage.color)}`}
+                    >
+                      {stage.title}
+                    </div>
+                    <div className='text-muted-foreground text-lg font-semibold'>
+                      {stage.subtitle}
+                    </div>
+                    <div className='text-muted-foreground text-sm'>
+                      {stage.description}
+                    </div>
+                    <Button
+                      variant={
+                        selectedPDStage === stage.id ? 'default' : 'outline'
+                      }
+                      size='lg'
+                      className='mt-4'
+                    >
+                      Select Stage
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Selection Feedback */}
+        {selectedJourney && !showPDStages && (
+          <div className='mt-8 text-center'>
+            <p className='text-muted-foreground text-lg'>
+              You selected:{' '}
+              <span className='text-foreground font-semibold'>
+                {selectedJourney === 'PD'
+                  ? 'Product Development'
+                  : 'Fabrication & Production'}
+              </span>
+            </p>
+          </div>
+        )}
+
+        {selectedPDStage && showPDStages && (
+          <div className='mt-8 text-center'>
+            <p className='text-muted-foreground text-lg'>
+              Selected TRL Stage:{' '}
+              <span className='text-foreground font-semibold'>
+                {pdStages.find((stage) => stage.id === selectedPDStage)?.title}
+              </span>
+            </p>
+          </div>
+        )}
+      </div>
+    </PageContainer>
+  );
+}
