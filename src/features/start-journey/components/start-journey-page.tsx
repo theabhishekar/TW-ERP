@@ -408,7 +408,7 @@ export default function StartJourneyPage() {
 
         {/* FAB & PRO Stages Selection */}
         {showFabProStages && (
-          <div className='mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2'>
+          <div className='mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2'>
             {/* Part Box */}
             <Card
               className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
@@ -416,16 +416,16 @@ export default function StartJourneyPage() {
               }`}
               onClick={() => handleFabProStageSelect('part')}
             >
-              <CardContent className='flex items-center justify-center p-16'>
-                <div className='space-y-4 text-center'>
-                  <div className='text-6xl font-bold text-blue-600'>PART</div>
-                  <div className='text-muted-foreground text-lg'>
+              <CardContent className='flex items-center justify-center p-12'>
+                <div className='space-y-3 text-center'>
+                  <div className='text-4xl font-bold text-blue-600'>PART</div>
+                  <div className='text-muted-foreground text-base'>
                     Individual Component Fabrication
                   </div>
                   <Button
                     variant={selectedFabProStage === 'part' ? 'default' : 'outline'}
-                    size='lg'
-                    className='mt-4'
+                    size='default'
+                    className='mt-3'
                   >
                     Select Part
                   </Button>
@@ -440,16 +440,16 @@ export default function StartJourneyPage() {
               }`}
               onClick={() => handleFabProStageSelect('assembly')}
             >
-              <CardContent className='flex items-center justify-center p-16'>
-                <div className='space-y-4 text-center'>
+              <CardContent className='flex items-center justify-center p-12'>
+                <div className='space-y-3 text-center'>
                   <div className='text-4xl font-bold text-green-600'>ASSEMBLY</div>
-                  <div className='text-muted-foreground text-lg'>
+                  <div className='text-muted-foreground text-base'>
                     Multi-Component Assembly
                   </div>
                   <Button
                     variant={selectedFabProStage === 'assembly' ? 'default' : 'outline'}
-                    size='lg'
-                    className='mt-4'
+                    size='default'
+                    className='mt-3'
                   >
                     Select Assembly
                   </Button>
