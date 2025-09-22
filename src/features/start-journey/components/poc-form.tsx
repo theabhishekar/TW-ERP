@@ -21,7 +21,6 @@ import { useRouter } from 'next/navigation';
 interface POCFormData {
   projectTitle: string;
   briefOverview: string;
-  ideaDescription: string;
   applicationUseCase: string;
   organizationName: string;
   experience: string;
@@ -54,7 +53,6 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
   const [formData, setFormData] = useState<POCFormData>({
     projectTitle: '',
     briefOverview: '',
-    ideaDescription: '',
     applicationUseCase: '',
     organizationName: '',
     experience: '',
@@ -127,12 +125,21 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     if (
       !formData.projectTitle ||
       !formData.briefOverview ||
-      !formData.ideaDescription ||
       !formData.applicationUseCase ||
+      !formData.organizationName ||
       !formData.experience ||
       !formData.isPartOfLargerProject ||
+      !formData.projectDuration ||
+      !formData.projectDomain ||
       !formData.hasPrototype ||
-      !formData.testingUsage
+      !formData.intendedUsers ||
+      formData.testingNeeds.length === 0 ||
+      !formData.testingUsage ||
+      !formData.performanceBenchmarks ||
+      !formData.technicalChallenges ||
+      !formData.parallelProducts ||
+      !formData.backgroundWork ||
+      !formData.fundingSource
     ) {
       alert('Please fill in all required fields.');
       return;
@@ -283,10 +290,6 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.briefOverview || 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Idea Description</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.ideaDescription || 'Not provided'}</p>
-              </div>
-              <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Application / Use Case</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.applicationUseCase || 'Not provided'}</p>
               </div>
@@ -328,12 +331,12 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
           </CardContent>
         </Card>
 
-        {/* Product & Prototype Details Review */}
+        {/* Proof of Concept Details Review */}
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center space-x-2'>
               <CheckCircle className='h-5 w-5 text-green-500' />
-              <span>Product & Prototype Details</span>
+              <span>Proof of Concept Details</span>
             </CardTitle>
           </CardHeader>
           <CardContent className='space-y-4'>
@@ -346,9 +349,31 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 </p>
               </div>
               <div>
+                <Label className='text-sm font-medium text-muted-foreground'>POC Reference Document</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.pocReference ? `${selectedFiles.pocReference.name} (${(selectedFiles.pocReference.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Features List Document</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.featuresList ? `${selectedFiles.featuresList.name} (${(selectedFiles.featuresList.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+              <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Intended Users</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.intendedUsers || 'Not provided'}</p>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Testing Requirements Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Testing Requirements</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Testing Needs</Label>
                 <p className='mt-1 text-sm'>
@@ -364,6 +389,20 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 <Label className='text-sm font-medium text-muted-foreground'>Performance Benchmarks</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.performanceBenchmarks || 'Not provided'}</p>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Additional Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Additional Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Technical Challenges</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.technicalChallenges || 'Not provided'}</p>
@@ -375,28 +414,6 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Background Work</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.backgroundWork || 'Not provided'}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* File Uploads & Additional Information Review */}
-        <Card>
-          <CardHeader>
-            <CardTitle className='flex items-center space-x-2'>
-              <CheckCircle className='h-5 w-5 text-green-500' />
-              <span>File Uploads & Additional Information</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            <div className='grid grid-cols-1 gap-4'>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>POC Reference Document</Label>
-                <p className='mt-1 text-sm'>{selectedFiles.pocReference ? `${selectedFiles.pocReference.name} (${(selectedFiles.pocReference.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
-              </div>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Features List Document</Label>
-                <p className='mt-1 text-sm'>{selectedFiles.featuresList ? `${selectedFiles.featuresList.name} (${(selectedFiles.featuresList.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
               </div>
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Additional Files</Label>
@@ -506,23 +523,6 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
               />
             </div>
 
-            {/* Idea Description */}
-            <div className='space-y-2'>
-              <Label htmlFor='ideaDescription'>
-                Please describe your idea in your own words *
-              </Label>
-              <Textarea
-                id='ideaDescription'
-                value={formData.ideaDescription}
-                onChange={(e) =>
-                  handleInputChange('ideaDescription', e.target.value)
-                }
-                placeholder='Describe your idea in detail'
-                rows={4}
-                required
-              />
-            </div>
-
             {/* Application/Use Case */}
             <div className='space-y-2'>
               <Label htmlFor='applicationUseCase'>
@@ -550,7 +550,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             {/* Organization/Team Name */}
             <div className='space-y-2'>
               <Label htmlFor='organizationName'>
-                Organization / Team Name (including No) (if any)
+                Organization / Team Name (including No) (if any) *
               </Label>
               <Input
                 id='organizationName'
@@ -559,6 +559,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   handleInputChange('organizationName', e.target.value)
                 }
                 placeholder='Enter organization or team name'
+                required
               />
             </div>
 
@@ -623,7 +624,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             {/* Project Duration */}
             <div className='space-y-2'>
               <Label htmlFor='projectDuration'>
-                How long have you been working on this project?
+                How long have you been working on this project? *
               </Label>
               <Input
                 id='projectDuration'
@@ -632,12 +633,13 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   handleInputChange('projectDuration', e.target.value)
                 }
                 placeholder='e.g., 6 months, 1 year, just started'
+                required
               />
             </div>
 
             {/* Project Domain */}
             <div className='space-y-2'>
-              <Label htmlFor='projectDomain'>Project Domain/Industry</Label>
+              <Label htmlFor='projectDomain'>Project Domain/Industry *</Label>
               <Select
                 value={formData.projectDomain}
                 onValueChange={(value) =>
@@ -723,7 +725,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             <div className='space-y-3'>
               <Label>
                 Do you already have a prototype that confirms your Proof of
-                Concept (POC)?
+                Concept (POC)? *
               </Label>
               <RadioGroup
                 value={formData.hasPrototype}
@@ -844,7 +846,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             {/* Intended Users */}
             <div className='space-y-2'>
               <Label htmlFor='intendedUsers'>
-                Who are the intended users of your product/solution?
+                Who are the intended users of your product/solution? *
               </Label>
               <Textarea
                 id='intendedUsers'
@@ -854,6 +856,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 }
                 placeholder='Describe your target users'
                 rows={3}
+                required
               />
             </div>
           </CardContent>
@@ -866,7 +869,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
           <CardContent className='space-y-4'>
             {/* Testing Needs */}
             <div className='space-y-3'>
-              <Label>Do you need testing for: (Multiple choice)</Label>
+              <Label>Do you need testing for: (Multiple choice) *</Label>
               <div className='space-y-2'>
                 {testingOptions.map((option) => (
                   <div key={option} className='flex items-center space-x-2'>
@@ -925,7 +928,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             <div className='space-y-2'>
               <Label htmlFor='performanceBenchmarks'>
                 Are there specific performance benchmarks, certifications,
-                standards to meet?
+                standards to meet? *
               </Label>
               <Input
                 id='performanceBenchmarks'
@@ -934,6 +937,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   handleInputChange('performanceBenchmarks', e.target.value)
                 }
                 placeholder='Describe specific benchmarks or standards'
+                required
               />
             </div>
           </CardContent>
@@ -947,7 +951,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             {/* Technical Challenges */}
             <div className='space-y-2'>
               <Label htmlFor='technicalChallenges'>
-                Any technical challenges you foresee?
+                Any technical challenges you foresee? *
               </Label>
               <Textarea
                 id='technicalChallenges'
@@ -957,6 +961,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 }
                 placeholder='Describe any technical challenges you anticipate'
                 rows={4}
+                required
               />
             </div>
 
@@ -964,7 +969,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             <div className='space-y-2'>
               <Label htmlFor='parallelProducts'>
                 Have you encountered any parallel product that your idea is also
-                solving?
+                solving? *
               </Label>
               <Textarea
                 id='parallelProducts'
@@ -974,13 +979,14 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 }
                 placeholder='Describe any similar products or solutions'
                 rows={3}
+                required
               />
             </div>
 
             {/* Background Work */}
             <div className='space-y-2'>
               <Label htmlFor='backgroundWork'>
-                What has been your background work towards this project so far?
+                What has been your background work towards this project so far? *
               </Label>
               <Textarea
                 id='backgroundWork'
@@ -990,6 +996,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 }
                 placeholder='Describe your previous work on this project'
                 rows={4}
+                required
               />
             </div>
 
@@ -1029,7 +1036,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
             {/* Funding Source */}
             <div className='space-y-3'>
-              <Label>Funding source:</Label>
+              <Label>Funding source: *</Label>
               <RadioGroup
                 value={formData.fundingSource}
                 onValueChange={(value) =>

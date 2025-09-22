@@ -28,7 +28,7 @@ interface ValidationFormData {
   projectDomain: string;
   hasValidatedMVP: string;
   validatedMVPOther: string;
-  servicesRequired: string[];
+  servicesRequired: string;
   servicesRequiredOther: string;
   expectedDeliverables: string;
   hasConductedTrials: string;
@@ -67,7 +67,7 @@ export default function ValidationForm({
     projectDomain: '',
     hasValidatedMVP: '',
     validatedMVPOther: '',
-    servicesRequired: [],
+    servicesRequired: '',
     servicesRequiredOther: '',
     expectedDeliverables: '',
     hasConductedTrials: '',
@@ -99,15 +99,24 @@ export default function ValidationForm({
       formData.projectTitle.trim() !== '' &&
       formData.briefOverview.trim() !== '' &&
       formData.applicationUseCase.trim() !== '' &&
+      formData.organizationName.trim() !== '' &&
       formData.experience !== '' &&
       formData.isPartOfLargerProject !== '' &&
+      formData.projectDuration.trim() !== '' &&
       formData.projectDomain !== '' &&
       formData.hasValidatedMVP !== '' &&
-      formData.servicesRequired.length > 0 &&
+      formData.servicesRequired !== '' &&
+      formData.expectedDeliverables.trim() !== '' &&
       formData.hasConductedTrials !== '' &&
+      (formData.hasConductedTrials !== 'yes' || formData.feedbackResults.trim() !== '') &&
       formData.aimingMassProduction !== '' &&
+      (formData.aimingMassProduction !== 'yes' || formData.firstBatchVolume.trim() !== '') &&
+      (formData.aimingMassProduction !== 'yes' || formData.yearlyProductionVolume.trim() !== '') &&
       formData.requirePackaging !== '' &&
-      formData.ongoingSupport !== '' &&
+      formData.ongoingSupport.trim() !== '' &&
+      formData.technicalChallenges.trim() !== '' &&
+      formData.parallelProducts.trim() !== '' &&
+      formData.backgroundWork.trim() !== '' &&
       formData.fundingSource !== ''
     );
   };
@@ -116,15 +125,6 @@ export default function ValidationForm({
     setFormData((prev) => ({
       ...prev,
       [field]: value
-    }));
-  };
-
-  const handleServicesChange = (service: string, checked: boolean) => {
-    setFormData((prev) => ({
-      ...prev,
-      servicesRequired: checked
-        ? [...prev.servicesRequired, service]
-        : prev.servicesRequired.filter((s) => s !== service)
     }));
   };
 
@@ -316,12 +316,10 @@ export default function ValidationForm({
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>What are the services / support required:</Label>
                 <p className='mt-1 text-sm'>
-                  {formData.servicesRequired.length > 0 ? (
-                    <>
-                      {formData.servicesRequired.filter(s => s !== 'Other').join(', ')}
-                      {formData.servicesRequired.includes('Other') && formData.servicesRequiredOther && 
-                        `, Other: ${formData.servicesRequiredOther}`}
-                    </>
+                  {formData.servicesRequired ? (
+                    formData.servicesRequired === 'Other' && formData.servicesRequiredOther 
+                      ? `Other: ${formData.servicesRequiredOther}`
+                      : formData.servicesRequired
                   ) : 'Not provided'}
                 </p>
               </div>
@@ -537,7 +535,7 @@ export default function ValidationForm({
             {/* Organization/Team Name */}
             <div className='space-y-2'>
               <Label htmlFor='organizationName'>
-                Organization / Team Name {'(including No)'} (if any)
+                Organization / Team Name {'(including No)'} (if any) *
               </Label>
               <Input
                 id='organizationName'
@@ -546,6 +544,7 @@ export default function ValidationForm({
                   handleInputChange('organizationName', e.target.value)
                 }
                 placeholder='Enter organization or team name'
+                required
               />
             </div>
 
@@ -610,7 +609,7 @@ export default function ValidationForm({
             {/* Project Duration */}
             <div className='space-y-2'>
               <Label htmlFor='projectDuration'>
-                How long have you been working on this project?
+                How long have you been working on this project? *
               </Label>
               <Input
                 id='projectDuration'
@@ -619,6 +618,7 @@ export default function ValidationForm({
                   handleInputChange('projectDuration', e.target.value)
                 }
                 placeholder='e.g., 6 months, 1 year, just started'
+                required
               />
             </div>
 
@@ -789,38 +789,32 @@ export default function ValidationForm({
           <CardContent className='space-y-4'>
             {/* Services Required */}
             <div className='space-y-3'>
-              <Label>What are the services / support required:</Label>
-              <div className='space-y-2'>
+              <Label>What are the services / support required: *</Label>
+              <RadioGroup
+                value={formData.servicesRequired}
+                onValueChange={(value) =>
+                  handleInputChange('servicesRequired', value)
+                }
+              >
                 {servicesOptions.map((service) => (
                   <div key={service} className='flex items-center space-x-2'>
-                    <Checkbox
-                      id={`services-${service}`}
-                      checked={formData.servicesRequired.includes(service)}
-                      onCheckedChange={(checked) =>
-                        handleServicesChange(service, !!checked)
-                      }
-                    />
+                    <RadioGroupItem value={service} id={`services-${service}`} />
                     <Label htmlFor={`services-${service}`}>{service}</Label>
                   </div>
                 ))}
                 <div className='flex items-center space-x-2'>
-                  <Checkbox
-                    id='services-other'
-                    checked={formData.servicesRequired.includes('Other')}
-                    onCheckedChange={(checked) =>
-                      handleServicesChange('Other', !!checked)
-                    }
-                  />
+                  <RadioGroupItem value='Other' id='services-other' />
                   <Label htmlFor='services-other'>Other</Label>
                 </div>
-              </div>
-              {formData.servicesRequired.includes('Other') && (
+              </RadioGroup>
+              {formData.servicesRequired === 'Other' && (
                 <Input
                   value={formData.servicesRequiredOther}
                   onChange={(e) =>
                     handleInputChange('servicesRequiredOther', e.target.value)
                   }
                   placeholder='Please specify other services'
+                  required
                 />
               )}
             </div>
@@ -829,7 +823,7 @@ export default function ValidationForm({
             <div className='space-y-2'>
               <Label htmlFor='expectedDeliverables'>
                 Provide a brief of expected deliverables from the above chosen
-                services
+                services *
               </Label>
               <Textarea
                 id='expectedDeliverables'
@@ -839,6 +833,7 @@ export default function ValidationForm({
                 }
                 placeholder='Describe the expected deliverables'
                 rows={3}
+                required
               />
             </div>
           </CardContent>
@@ -889,7 +884,7 @@ export default function ValidationForm({
               <div className='space-y-2'>
                 <Label htmlFor='feedbackResults'>
                   If yes, what feedback or test results need to be addressed in
-                  the next iteration? (Long text)
+                  the next iteration? (Long text) *
                 </Label>
                 <Textarea
                   id='feedbackResults'
@@ -899,6 +894,7 @@ export default function ValidationForm({
                   }
                   placeholder='Provide detailed feedback and test results'
                   rows={4}
+                  required
                 />
               </div>
             )}
@@ -931,7 +927,7 @@ export default function ValidationForm({
               <div className='space-y-2'>
                 <Label htmlFor='firstBatchVolume'>
                   if yes, What volume are you looking to make for your first
-                  batch ?
+                  batch ? *
                 </Label>
                 <Input
                   id='firstBatchVolume'
@@ -940,6 +936,7 @@ export default function ValidationForm({
                     handleInputChange('firstBatchVolume', e.target.value)
                   }
                   placeholder='Enter first batch volume'
+                  required
                 />
               </div>
             )}
@@ -949,7 +946,7 @@ export default function ValidationForm({
               <div className='space-y-2'>
                 <Label htmlFor='yearlyProductionVolume'>
                   if yes, what is your estimated average yearly production
-                  volume
+                  volume *
                 </Label>
                 <Input
                   id='yearlyProductionVolume'
@@ -958,6 +955,7 @@ export default function ValidationForm({
                     handleInputChange('yearlyProductionVolume', e.target.value)
                   }
                   placeholder='Enter yearly production volume'
+                  required
                 />
               </div>
             )}
@@ -1016,7 +1014,7 @@ export default function ValidationForm({
             {/* Technical Challenges */}
             <div className='space-y-2'>
               <Label htmlFor='technicalChallenges'>
-                Any technical challenges you foresee?/ (Long text)
+                Any technical challenges you foresee?/ (Long text) *
               </Label>
               <Textarea
                 id='technicalChallenges'
@@ -1026,6 +1024,7 @@ export default function ValidationForm({
                 }
                 placeholder='Describe any technical challenges you anticipate'
                 rows={4}
+                required
               />
             </div>
 
@@ -1033,7 +1032,7 @@ export default function ValidationForm({
             <div className='space-y-2'>
               <Label htmlFor='parallelProducts'>
                 Have you encountered any parallel product that your idea is also
-                solving?
+                solving? *
               </Label>
               <Textarea
                 id='parallelProducts'
@@ -1043,13 +1042,14 @@ export default function ValidationForm({
                 }
                 placeholder='Describe any similar products or solutions'
                 rows={3}
+                required
               />
             </div>
 
             {/* Background Work */}
             <div className='space-y-2'>
               <Label htmlFor='backgroundWork'>
-                What has been your background work towards this project so far?
+                What has been your background work towards this project so far? *
               </Label>
               <Textarea
                 id='backgroundWork'
@@ -1059,6 +1059,7 @@ export default function ValidationForm({
                 }
                 placeholder='Describe your background work and progress'
                 rows={4}
+                required
               />
             </div>
 

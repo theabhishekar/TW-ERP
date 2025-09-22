@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload } from 'lucide-react';
+import { ArrowLeft, Upload, CheckCircle } from 'lucide-react';
 
 interface FabProFormData {
   quantity: string;
@@ -34,6 +34,7 @@ interface FabProFormProps {
 }
 
 export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
+  const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [formData, setFormData] = useState<FabProFormData>({
     quantity: '',
     materialType: '',
@@ -100,11 +101,185 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       }
     }
 
+    // Move to review step instead of immediate submission
+    setCurrentStep('review');
+  };
+
+  const handleFinalSubmit = () => {
     onSubmit(formData);
   };
 
-  return (
+  // Helper functions for display formatting
+  const getMaterialTypeDisplay = (value: string) => {
+    const materials = {
+      'steel': 'Steel',
+      'aluminum': 'Aluminum',
+      'plastic': 'Plastic',
+      'copper': 'Copper',
+      'brass': 'Brass',
+      'titanium': 'Titanium',
+      'carbon-fiber': 'Carbon Fiber',
+      'wood': 'Wood',
+      'ceramic': 'Ceramic',
+      'composite': 'Composite',
+      'other': 'Other'
+    };
+    return materials[value as keyof typeof materials] || value;
+  };
+
+  const getProcessFlowDisplay = (value: string) => {
+    const processes = {
+      'cnc-machining': 'CNC Machining',
+      'casting': 'Casting',
+      'sheet-metal': 'Sheet Metal Forming',
+      'injection-molding': 'Injection Molding',
+      '3d-printing': 'Additive Manufacturing (3D Printing)',
+      'forging': 'Forging',
+      'welding': 'Welding',
+      'other': 'Other'
+    };
+    return processes[value as keyof typeof processes] || value;
+  };
+
+  const getSubProcessDisplay = (value: string) => {
+    const subProcesses = {
+      'fdm-abs': 'FDM - ABS',
+      'fdm-petg': 'FDM - PETG',
+      'fdm-pla': 'FDM - PLA',
+      'sla-resin': 'SLA - Resin',
+      'sls-nylon': 'SLS - Nylon',
+      '3-axis': '3-Axis CNC',
+      '4-axis': '4-Axis CNC',
+      '5-axis': '5-Axis CNC',
+      'lathe': 'CNC Lathe',
+      'sand-casting': 'Sand Casting',
+      'investment-casting': 'Investment Casting',
+      'die-casting': 'Die Casting',
+      'laser-cutting': 'Laser Cutting',
+      'punching': 'Punching',
+      'bending': 'Bending',
+      'stamping': 'Stamping',
+      'other': 'Other'
+    };
+    return subProcesses[value as keyof typeof subProcesses] || value;
+  };
+
+  // Review Component maintaining exact question order
+  const ReviewPage = () => (
     <div className='mx-auto max-w-4xl space-y-6'>
+      {/* Header */}
+      <div className='mb-6'>
+        <div>
+          <h1 className='text-3xl font-bold'>Review Your FAB & PRO Submission</h1>
+          <p className='text-muted-foreground'>
+            Please review your answers before final submission
+          </p>
+        </div>
+      </div>
+
+      <div className='space-y-6'>
+        {/* Basic Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Basic Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Quantity required (units) *</Label>
+                <p className='mt-1 text-sm'>{formData.quantity || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Material Type *</Label>
+                <p className='mt-1 text-sm'>{getMaterialTypeDisplay(formData.materialType) || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Desired Material Grade / Specification</Label>
+                <p className='mt-1 text-sm'>{formData.materialGrade || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you require QC verification? *</Label>
+                <p className='mt-1 text-sm'>{formData.requiresQC === 'yes' ? 'Yes' : formData.requiresQC === 'no' ? 'No' : 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Process & Requirements Review (only if QC is required) */}
+        {formData.requiresQC === 'yes' && (
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center space-x-2'>
+                <CheckCircle className='h-5 w-5 text-green-500' />
+                <span>Process & Requirements</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-4'>
+              <div className='space-y-4'>
+                <div>
+                  <Label className='text-sm font-medium text-muted-foreground'>Recommended Process flow for fabrication *</Label>
+                  <p className='mt-1 text-sm'>{getProcessFlowDisplay(formData.processFlow) || 'Not provided'}</p>
+                </div>
+                {formData.subProcess && (
+                  <div>
+                    <Label className='text-sm font-medium text-muted-foreground'>Sub Process / Machine Type</Label>
+                    <p className='mt-1 text-sm'>{getSubProcessDisplay(formData.subProcess)}</p>
+                  </div>
+                )}
+                <div>
+                  <Label className='text-sm font-medium text-muted-foreground'>Post Processing Requirements</Label>
+                  <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.postProcessing || 'Not provided'}</p>
+                </div>
+                <div>
+                  <Label className='text-sm font-medium text-muted-foreground'>QC Notes & Remarks</Label>
+                  <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.qcNotes || 'Not provided'}</p>
+                </div>
+                <div>
+                  <Label className='text-sm font-medium text-muted-foreground'>Upload Advanced Documentation *</Label>
+                  <p className='mt-1 text-sm'>{selectedFiles.advanced ? `${selectedFiles.advanced.name} (${(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+                </div>
+                <div>
+                  <Label className='text-sm font-medium text-muted-foreground'>Attach 2D File *</Label>
+                  <p className='mt-1 text-sm'>{selectedFiles.drawing2d ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className='flex justify-between pt-6'>
+        <Button 
+          type='button' 
+          variant='outline' 
+          onClick={() => setCurrentStep('form')}
+          className='flex items-center space-x-2'
+        >
+          <ArrowLeft className='h-4 w-4' />
+          <span>Back to Edit</span>
+        </Button>
+        <div className='space-x-4'>
+          <Button type='button' variant='outline' onClick={onBack}>
+            Cancel
+          </Button>
+          <Button onClick={handleFinalSubmit} size='lg'>
+            Submit FAB & PRO Form
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {currentStep === 'review' ? (
+        <ReviewPage />
+      ) : (
+        <div className='mx-auto max-w-4xl space-y-6'>
       {/* Header */}
       <div className='mb-6 flex items-center space-x-4'>
         <Button
@@ -421,5 +596,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
         </div>
       </form>
     </div>
+      )}
+    </>
   );
 }

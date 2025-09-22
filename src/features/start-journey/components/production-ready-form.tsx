@@ -91,14 +91,25 @@ export default function ProductionReadyForm({
       formData.projectTitle.trim() !== '' &&
       formData.briefOverview.trim() !== '' &&
       formData.applicationUseCase.trim() !== '' &&
+      formData.organizationName.trim() !== '' &&
       formData.experience !== '' &&
       formData.isPartOfLargerProject !== '' &&
+      formData.projectDuration.trim() !== '' &&
+      formData.projectDomain !== '' &&
       formData.supportAreas.length > 0 &&
+      (formData.supportAreas.includes('Other') ? formData.supportAreasOther.trim() !== '' : true) &&
       formData.productionType !== '' &&
+      formData.manufacturingLimitations.trim() !== '' &&
+      formData.materialLimitations.trim() !== '' &&
       formData.hasExistingSuppliers !== '' &&
       formData.needsQualityControl !== '' &&
+      formData.certificationStandards.trim() !== '' &&
       formData.requiresEnvironmentalTesting !== '' &&
-      formData.fundingSource !== ''
+      formData.technicalChallenges.trim() !== '' &&
+      formData.parallelProducts.trim() !== '' &&
+      formData.backgroundWork.trim() !== '' &&
+      formData.fundingSource !== '' &&
+      (formData.fundingSource === 'other' ? formData.otherFunding.trim() !== '' : true)
     );
   };
 
@@ -263,7 +274,7 @@ export default function ProductionReadyForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Organization / Team Name (including No) (if any)</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>Organization / Team Name (including No) (if any) *</Label>
                 <p className='mt-1 text-sm'>{formData.organizationName || 'Not provided'}</p>
               </div>
               <div>
@@ -275,11 +286,11 @@ export default function ProductionReadyForm({
                 <p className='mt-1 text-sm'>{formData.isPartOfLargerProject ? (formData.isPartOfLargerProject === 'yes' ? 'Yes' : 'No') : 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>How long have you been working on this project?</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>How long have you been working on this project? *</Label>
                 <p className='mt-1 text-sm'>{formData.projectDuration || 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Project Domain/Industry:</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Domain/Industry: *</Label>
                 <p className='mt-1 text-sm'>{formData.projectDomain || 'Not provided'}</p>
               </div>
             </div>
@@ -313,11 +324,11 @@ export default function ProductionReadyForm({
                 <p className='mt-1 text-sm'>{getProductionTypeDisplay(formData.productionType) || 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Do you have any limitations on manufacturing methods?</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you have any limitations on manufacturing methods? *</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.manufacturingLimitations || 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Do you have any limitations on materials</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>Do you have any limitations on materials *</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.materialLimitations || 'Not provided'}</p>
               </div>
               <div>
@@ -347,7 +358,7 @@ export default function ProductionReadyForm({
                 <p className='mt-1 text-sm'>{formData.needsQualityControl === 'yes' ? 'Yes' : formData.needsQualityControl === 'no' ? 'No' : 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Are there specific industry certifications or compliance standards your product must meet? (Short text)</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>Are there specific industry certifications or compliance standards your product must meet? (Short text) *</Label>
                 <p className='mt-1 text-sm'>{formData.certificationStandards || 'Not provided'}</p>
               </div>
               <div>
@@ -369,15 +380,15 @@ export default function ProductionReadyForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Any technical challenges you foresee?/ (Long text)</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>Any technical challenges you foresee?/ (Long text) *</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.technicalChallenges || 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Have you encountered any parallel product that your idea is also solving?</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>Have you encountered any parallel product that your idea is also solving? *</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.parallelProducts || 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>What has been your background work towards this project so far?</Label>
+                <Label className='text-sm font-medium text-muted-foreground'>What has been your background work towards this project so far? *</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.backgroundWork || 'Not provided'}</p>
               </div>
               <div>
@@ -512,7 +523,7 @@ export default function ProductionReadyForm({
             {/* Organization/Team Name */}
             <div className='space-y-2'>
               <Label htmlFor='organizationName'>
-                Organization / Team Name {'(including No)'} (if any)
+                Organization / Team Name {'(including No)'} (if any) *
               </Label>
               <Input
                 id='organizationName'
@@ -521,6 +532,7 @@ export default function ProductionReadyForm({
                   handleInputChange('organizationName', e.target.value)
                 }
                 placeholder='Enter organization or team name'
+                required
               />
             </div>
 
@@ -585,7 +597,7 @@ export default function ProductionReadyForm({
             {/* Project Duration */}
             <div className='space-y-2'>
               <Label htmlFor='projectDuration'>
-                How long have you been working on this project?
+                How long have you been working on this project? *
               </Label>
               <Input
                 id='projectDuration'
@@ -594,12 +606,13 @@ export default function ProductionReadyForm({
                   handleInputChange('projectDuration', e.target.value)
                 }
                 placeholder='e.g., 6 months, 1 year, just started'
+                required
               />
             </div>
 
             {/* Project Domain */}
             <div className='space-y-2'>
-              <Label htmlFor='projectDomain'>Project Domain/industry:</Label>
+              <Label htmlFor='projectDomain'>Project Domain/industry: *</Label>
               <Select
                 value={formData.projectDomain}
                 onValueChange={(value) =>
@@ -748,7 +761,7 @@ export default function ProductionReadyForm({
             {/* Manufacturing Limitations */}
             <div className='space-y-2'>
               <Label htmlFor='manufacturingLimitations'>
-                Do you have any limitations on manufacturing methods?
+                Do you have any limitations on manufacturing methods? *
               </Label>
               <Textarea
                 id='manufacturingLimitations'
@@ -758,13 +771,14 @@ export default function ProductionReadyForm({
                 }
                 placeholder='Describe any manufacturing method limitations'
                 rows={3}
+                required
               />
             </div>
 
             {/* Material Limitations */}
             <div className='space-y-2'>
               <Label htmlFor='materialLimitations'>
-                Do you have any limitations on materials
+                Do you have any limitations on materials *
               </Label>
               <Textarea
                 id='materialLimitations'
@@ -774,6 +788,7 @@ export default function ProductionReadyForm({
                 }
                 placeholder='Describe any material limitations'
                 rows={3}
+                required
               />
             </div>
 
@@ -865,7 +880,7 @@ export default function ProductionReadyForm({
             <div className='space-y-2'>
               <Label htmlFor='certificationStandards'>
                 Are there specific industry certifications or compliance
-                standards your product must meet? (Short text)
+                standards your product must meet? (Short text) *
               </Label>
               <Input
                 id='certificationStandards'
@@ -874,6 +889,7 @@ export default function ProductionReadyForm({
                   handleInputChange('certificationStandards', e.target.value)
                 }
                 placeholder='e.g., ISO 9001, CE, FDA, etc.'
+                required
               />
             </div>
 
@@ -910,7 +926,7 @@ export default function ProductionReadyForm({
             {/* Technical Challenges */}
             <div className='space-y-2'>
               <Label htmlFor='technicalChallenges'>
-                Any technical challenges you foresee?/ (Long text)
+                Any technical challenges you foresee?/ (Long text) *
               </Label>
               <Textarea
                 id='technicalChallenges'
@@ -920,6 +936,7 @@ export default function ProductionReadyForm({
                 }
                 placeholder='Describe any technical challenges you anticipate'
                 rows={4}
+                required
               />
             </div>
 
@@ -927,7 +944,7 @@ export default function ProductionReadyForm({
             <div className='space-y-2'>
               <Label htmlFor='parallelProducts'>
                 Have you encountered any parallel product that your idea is also
-                solving?
+                solving? *
               </Label>
               <Textarea
                 id='parallelProducts'
@@ -937,13 +954,14 @@ export default function ProductionReadyForm({
                 }
                 placeholder='Describe any similar products or solutions'
                 rows={3}
+                required
               />
             </div>
 
             {/* Background Work */}
             <div className='space-y-2'>
               <Label htmlFor='backgroundWork'>
-                What has been your background work towards this project so far?
+                What has been your background work towards this project so far? *
               </Label>
               <Textarea
                 id='backgroundWork'
@@ -953,6 +971,7 @@ export default function ProductionReadyForm({
                 }
                 placeholder='Describe your background work and progress'
                 rows={4}
+                required
               />
             </div>
 
