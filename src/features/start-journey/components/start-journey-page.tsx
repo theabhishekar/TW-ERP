@@ -321,7 +321,7 @@ export default function StartJourneyPage() {
 
         {/* PD Stages Selection */}
         {showPDStages && (
-          <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2'>
+          <div className='mx-auto flex max-w-4xl flex-col gap-4'>
             {pdStages.map((stage) => (
               <Card
                 key={stage.id}
@@ -331,28 +331,33 @@ export default function StartJourneyPage() {
                 )}
                 onClick={() => handlePDStageSelect(stage.id)}
               >
-                <CardContent className='p-8'>
-                  <div className='space-y-4 text-center'>
-                    <div
-                      className={`text-2xl font-bold ${getTextColorClasses(stage.color)}`}
-                    >
-                      {stage.title}
+                <CardContent className='px-8 py-4'>
+                  <div className='flex items-center justify-between'>
+                    <div className='flex-1'>
+                      <div className='flex items-center gap-4'>
+                        <div
+                          className={`text-lg font-bold ${getTextColorClasses(stage.color)}`}
+                        >
+                          {stage.title}
+                        </div>
+                        <div className='text-muted-foreground text-sm font-semibold'>
+                          {stage.subtitle}
+                        </div>
+                      </div>
+                      <div className='text-muted-foreground text-xs mt-1'>
+                        {stage.description}
+                      </div>
                     </div>
-                    <div className='text-muted-foreground text-lg font-semibold'>
-                      {stage.subtitle}
+                    <div className='ml-6'>
+                      <Button
+                        variant={
+                          selectedPDStage === stage.id ? 'default' : 'outline'
+                        }
+                        size='sm'
+                      >
+                        Select
+                      </Button>
                     </div>
-                    <div className='text-muted-foreground text-sm'>
-                      {stage.description}
-                    </div>
-                    <Button
-                      variant={
-                        selectedPDStage === stage.id ? 'default' : 'outline'
-                      }
-                      size='lg'
-                      className='mt-4'
-                    >
-                      Select Stage
-                    </Button>
                   </div>
                 </CardContent>
               </Card>
