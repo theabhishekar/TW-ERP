@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import IdeationForm from './ideation-form';
-import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
 import ValidationForm from './validation-form';
 import ProductionReadyForm from './production-ready-form';
@@ -28,7 +27,7 @@ export default function StartJourneyPage() {
   const [showPDStages, setShowPDStages] = useState(false);
   const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
   const [showIdeationForm, setShowIdeationForm] = useState(false);
-  const [showPOCForm, setShowPOCForm] = useState(false);
+
   const [showFabProForm, setShowFabProForm] = useState(false);
   const [showValidationForm, setShowValidationForm] = useState(false);
   const [showProductionReadyForm, setShowProductionReadyForm] = useState(false);
@@ -61,7 +60,7 @@ export default function StartJourneyPage() {
     if (stage === 'idea_concept') {
       setShowIdeationForm(true);
     } else if (stage === 'validated_poc') {
-      setShowPOCForm(true);
+      alert('POC form coming soon!');
     } else if (stage === 'validated_mvp') {
       setShowValidationForm(true);
     } else if (stage === 'production_ready') {
@@ -77,7 +76,6 @@ export default function StartJourneyPage() {
     setSelectedPDStage(null);
     setSelectedFabProStage(null);
     setShowIdeationForm(false);
-    setShowPOCForm(false);
     setShowFabProForm(false);
     setShowValidationForm(false);
     setShowProductionReadyForm(false);
@@ -86,7 +84,6 @@ export default function StartJourneyPage() {
 
   const handleBackToPDStages = () => {
     setShowIdeationForm(false);
-    setShowPOCForm(false);
     setShowValidationForm(false);
     setShowProductionReadyForm(false);
     setSelectedPDStage(null);
@@ -98,18 +95,9 @@ export default function StartJourneyPage() {
     setSelectedFabProStage(null);
   };
 
-  const handleIdeationFormSubmit = (data: any) => {
-    console.log('Ideation form submitted:', data);
-    // Here you would typically send the data to your backend
-    alert('Ideation form submitted successfully!');
-    // You could redirect to a success page or show a success message
-  };
-
-  const handlePOCFormSubmit = (data: any) => {
-    console.log('POC form submitted:', data);
-    // Here you would typically send the data to your backend
-    alert('POC form submitted successfully!');
-    // You could redirect to a success page or show a success message
+  const handlePDFormSubmit = (data: any) => {
+    console.log('PD form submitted:', data);
+    // Individual forms now handle their own acknowledgment
   };
 
   const handleFabProFormSubmit = (data: any) => {
@@ -119,26 +107,14 @@ export default function StartJourneyPage() {
     // You could redirect to a success page or show a success message
   };
 
-  const handleValidationFormSubmit = (data: any) => {
-    console.log('Validation form submitted:', data);
-    // Here you would typically send the data to your backend
-    alert('Validation form submitted successfully!');
-    // You could redirect to a success page or show a success message
-  };
-
-  const handleProductionReadyFormSubmit = (data: any) => {
-    console.log('Production Ready form submitted:', data);
-    // Here you would typically send the data to your backend
-    alert('Production Ready form submitted successfully!');
-    // You could redirect to a success page or show a success message
-  };
-
   const handleAssemblyFormSubmit = (data: any) => {
     console.log('Assembly form submitted:', data);
     // Here you would typically send the data to your backend
     alert('Assembly form submitted successfully!');
     // You could redirect to a success page or show a success message
   };
+
+
 
   const pdStages = [
     {
@@ -212,23 +188,14 @@ export default function StartJourneyPage() {
         <div className='mx-auto max-w-4xl'>
           <IdeationForm
             onBack={handleBackToPDStages}
-            onSubmit={handleIdeationFormSubmit}
+            onSubmit={handlePDFormSubmit}
           />
         </div>
       </PageContainer>
     );
   }
 
-  // Show POC form if selected
-  if (showPOCForm) {
-    return (
-      <PageContainer>
-        <div className='mx-auto max-w-4xl'>
-          <POCForm onBack={handleBackToPDStages} onSubmit={handlePOCFormSubmit} />
-        </div>
-      </PageContainer>
-    );
-  }
+
 
   // Show FAB & PRO form if selected
   if (showFabProForm) {
@@ -251,7 +218,7 @@ export default function StartJourneyPage() {
         <div className='mx-auto max-w-4xl'>
           <ValidationForm
             onBack={handleBackToPDStages}
-            onSubmit={handleValidationFormSubmit}
+            onSubmit={handlePDFormSubmit}
           />
         </div>
       </PageContainer>
@@ -265,7 +232,7 @@ export default function StartJourneyPage() {
         <div className='mx-auto max-w-4xl'>
           <ProductionReadyForm
             onBack={handleBackToPDStages}
-            onSubmit={handleProductionReadyFormSubmit}
+            onSubmit={handlePDFormSubmit}
           />
         </div>
       </PageContainer>
