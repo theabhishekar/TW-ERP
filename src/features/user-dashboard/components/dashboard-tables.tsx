@@ -37,7 +37,7 @@ export default function DashboardTables() {
   const currentStats = isPDView ? pdStats : fabProStats;
 
   return (
-    <div className='space-y-6'>
+    <div className='w-full space-y-6'>
       {/* Toggle Buttons */}
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-2'>
@@ -102,7 +102,7 @@ export default function DashboardTables() {
       </div>
 
       {/* Data Table */}
-      <Card>
+      <Card className='w-full'>
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             {isPDView ? (
