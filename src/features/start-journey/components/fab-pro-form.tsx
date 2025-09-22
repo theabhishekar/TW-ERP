@@ -53,7 +53,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     drawing2d: null
   });
 
-  const handleInputChange = (field: keyof FabProFormData, value: string) => {
+  const handleInputChange = (
+    field: keyof FabProFormData,
+    value: string
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value
@@ -91,14 +94,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // If QC is required, additional fields and files are mandatory
     if (formData.requiresQC === 'yes') {
-      if (
-        !formData.processFlow ||
-        !selectedFiles.advanced ||
-        !selectedFiles.drawing2d
-      ) {
-        alert(
-          'QC verification requires process flow, advanced documentation, and 2D file upload.'
-        );
+      if (!formData.processFlow || !selectedFiles.advanced || !selectedFiles.drawing2d) {
+        alert('QC verification requires process flow, advanced documentation, and 2D file upload.');
         return;
       }
     }
@@ -139,9 +136,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               <Input
                 id='partName'
                 value={formData.partName}
-                onChange={(e) =>
-                  handleInputChange('partName', e.target.value)
-                }
+                onChange={(e) => handleInputChange('partName', e.target.value)}
                 placeholder='Enter part name'
                 required
               />
@@ -157,7 +152,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 id='quantity'
                 type='number'
                 value={formData.quantity}
-                onChange={(e) => handleInputChange('quantity', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange('quantity', e.target.value)
+                }
                 placeholder='Enter quantity in units'
                 required
               />
@@ -256,27 +253,18 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       <SelectValue placeholder='Select fabrication process' />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value='cnc-machining'>
-                        CNC Machining
-                      </SelectItem>
+                      <SelectItem value='cnc-machining'>CNC Machining</SelectItem>
                       <SelectItem value='casting'>Casting</SelectItem>
-                      <SelectItem value='sheet-metal'>
-                        Sheet Metal Forming
-                      </SelectItem>
-                      <SelectItem value='injection-molding'>
-                        Injection Molding
-                      </SelectItem>
-                      <SelectItem value='3d-printing'>
-                        Additive Manufacturing (3D Printing)
-                      </SelectItem>
+                      <SelectItem value='sheet-metal'>Sheet Metal Forming</SelectItem>
+                      <SelectItem value='injection-molding'>Injection Molding</SelectItem>
+                      <SelectItem value='3d-printing'>Additive Manufacturing (3D Printing)</SelectItem>
                       <SelectItem value='forging'>Forging</SelectItem>
                       <SelectItem value='welding'>Welding</SelectItem>
                       <SelectItem value='other'>Other</SelectItem>
                     </SelectContent>
                   </Select>
                   <p className='text-muted-foreground text-xs'>
-                    Step by step process of how you would like to proceed with
-                    fabrication
+                    Step by step process of how you would like to proceed with fabrication
                   </p>
                 </div>
 
@@ -301,12 +289,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                             <SelectItem value='fdm-abs'>FDM - ABS</SelectItem>
                             <SelectItem value='fdm-petg'>FDM - PETG</SelectItem>
                             <SelectItem value='fdm-pla'>FDM - PLA</SelectItem>
-                            <SelectItem value='sla-resin'>
-                              SLA - Resin
-                            </SelectItem>
-                            <SelectItem value='sls-nylon'>
-                              SLS - Nylon
-                            </SelectItem>
+                            <SelectItem value='sla-resin'>SLA - Resin</SelectItem>
+                            <SelectItem value='sls-nylon'>SLS - Nylon</SelectItem>
                           </>
                         )}
                         {formData.processFlow === 'cnc-machining' && (
@@ -319,22 +303,14 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         )}
                         {formData.processFlow === 'casting' && (
                           <>
-                            <SelectItem value='sand-casting'>
-                              Sand Casting
-                            </SelectItem>
-                            <SelectItem value='investment-casting'>
-                              Investment Casting
-                            </SelectItem>
-                            <SelectItem value='die-casting'>
-                              Die Casting
-                            </SelectItem>
+                            <SelectItem value='sand-casting'>Sand Casting</SelectItem>
+                            <SelectItem value='investment-casting'>Investment Casting</SelectItem>
+                            <SelectItem value='die-casting'>Die Casting</SelectItem>
                           </>
                         )}
                         {formData.processFlow === 'sheet-metal' && (
                           <>
-                            <SelectItem value='laser-cutting'>
-                              Laser Cutting
-                            </SelectItem>
+                            <SelectItem value='laser-cutting'>Laser Cutting</SelectItem>
                             <SelectItem value='punching'>Punching</SelectItem>
                             <SelectItem value='bending'>Bending</SelectItem>
                             <SelectItem value='stamping'>Stamping</SelectItem>
@@ -364,7 +340,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
                 {/* QC Notes */}
                 <div className='space-y-2'>
-                  <Label htmlFor='qcNotes'>QC Notes & Remarks</Label>
+                  <Label htmlFor='qcNotes'>
+                    QC Notes & Remarks
+                  </Label>
                   <Textarea
                     id='qcNotes'
                     value={formData.qcNotes}
@@ -392,9 +370,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <Button
                       type='button'
                       variant='outline'
-                      onClick={() =>
-                        document.getElementById('advancedUpload')?.click()
-                      }
+                      onClick={() => document.getElementById('advancedUpload')?.click()}
                       className='flex items-center space-x-2'
                     >
                       <Upload className='h-4 w-4' />
@@ -403,8 +379,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     {selectedFiles.advanced && (
                       <span className='text-muted-foreground text-sm'>
                         {selectedFiles.advanced.name} (
-                        {(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)}{' '}
-                        MB)
+                        {(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)
                       </span>
                     )}
                   </div>
@@ -415,7 +390,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
                 {/* 2D File Upload */}
                 <div className='space-y-2'>
-                  <Label htmlFor='drawing2dUpload'>Attach 2D File *</Label>
+                  <Label htmlFor='drawing2dUpload'>
+                    Attach 2D File *
+                  </Label>
                   <div className='flex items-center space-x-2'>
                     <Input
                       id='drawing2dUpload'
@@ -427,9 +404,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <Button
                       type='button'
                       variant='outline'
-                      onClick={() =>
-                        document.getElementById('drawing2dUpload')?.click()
-                      }
+                      onClick={() => document.getElementById('drawing2dUpload')?.click()}
                       className='flex items-center space-x-2'
                     >
                       <Upload className='h-4 w-4' />
@@ -438,10 +413,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     {selectedFiles.drawing2d && (
                       <span className='text-muted-foreground text-sm'>
                         {selectedFiles.drawing2d.name} (
-                        {(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(
-                          2
-                        )}{' '}
-                        MB)
+                        {(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)
                       </span>
                     )}
                   </div>
