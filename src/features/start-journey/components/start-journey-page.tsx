@@ -7,6 +7,10 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
+import { useProfileStore } from '@/stores/profile-store';
+import ProfileCompletionModal, {
+  ProfileData
+} from '@/components/modal/profile-completion-modal';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
@@ -26,6 +30,7 @@ type FabProType = 'part' | 'assembly' | null;
 
 export default function StartJourneyPage() {
   const { submitPDProject, submitFabProOrder } = useFormIntegration();
+  const { profile, isProfileComplete, setProfile } = useProfileStore();
 
   const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
   const [showPDStages, setShowPDStages] = useState(false);
@@ -41,7 +46,25 @@ export default function StartJourneyPage() {
     useState<FabProType>(null);
   const [showAssemblyForm, setShowAssemblyForm] = useState(false);
 
+  // Profile completion modal state - updated role names
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [pendingJourney, setPendingJourney] = useState<'PD' | 'FAB_PRO' | null>(
+    null
+  );
+
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
+    // Check if profile is complete
+    if (!isProfileComplete) {
+      setPendingJourney(journey);
+      setShowProfileModal(true);
+      return;
+    }
+
+    // Profile is complete, proceed with journey
+    proceedWithJourney(journey);
+  };
+
+  const proceedWithJourney = (journey: 'PD' | 'FAB_PRO') => {
     setSelectedJourney(journey);
     if (journey === 'PD') {
       setShowPDStages(true);
@@ -49,6 +72,22 @@ export default function StartJourneyPage() {
       setShowFabProStages(true);
     }
     console.log(`Selected journey: ${journey}`);
+  };
+
+  const handleProfileComplete = (profileData: ProfileData) => {
+    setProfile(profileData);
+    setShowProfileModal(false);
+
+    // Proceed with the pending journey
+    if (pendingJourney) {
+      proceedWithJourney(pendingJourney);
+      setPendingJourney(null);
+    }
+  };
+
+  const handleProfileModalClose = () => {
+    setShowProfileModal(false);
+    setPendingJourney(null);
   };
 
   const handleFabProStageSelect = (stage: FabProType) => {
@@ -106,11 +145,14 @@ export default function StartJourneyPage() {
   const handlePDFormSubmit = (data: any) => {
     console.log('PD form submitted:', data);
 
-    // Add to dashboard
+    // Add to dashboard with profile information
     submitPDProject({
       projectTitle: data.projectTitle || 'Untitled Project',
       organizationName:
-        data.organizationName || data.companyName || 'Unknown Organization',
+        profile?.organizationName ||
+        data.organizationName ||
+        data.companyName ||
+        'Unknown Organization',
       projectDuration: data.projectDuration || data.timeline || '6 months',
       briefOverview: data.briefOverview || data.description,
       applicationUseCase: data.applicationUseCase || data.useCase
@@ -534,6 +576,14 @@ export default function StartJourneyPage() {
           </div>
         )}
       </div>
+
+      {/* Profile Completion Modal */}
+      <ProfileCompletionModal
+        isOpen={showProfileModal}
+        onClose={handleProfileModalClose}
+        onComplete={handleProfileComplete}
+        journeyType={pendingJourney || 'PD'}
+      />
     </PageContainer>
   );
 }
