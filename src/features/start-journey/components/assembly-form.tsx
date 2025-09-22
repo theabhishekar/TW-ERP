@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ interface AssemblyFormData {
   assemblyInstructions: string;
   assemblyFiles: File[];
   postAssemblyFinish: string;
+  specialCertificationFiles: File[];
+  packagingRequirementFiles: File[];
   termsAccepted: boolean;
 }
 
@@ -31,9 +33,12 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
     assemblyInstructions: '',
     assemblyFiles: [],
     postAssemblyFinish: '',
+    specialCertificationFiles: [],
+    packagingRequirementFiles: [],
     termsAccepted: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showAdvanceRequirements, setShowAdvanceRequirements] = useState(false);
 
   const handleFileChange = (field: keyof AssemblyFormData, files: FileList | null) => {
     if (files) {
@@ -215,6 +220,73 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                 e.g. Painted, Powder Coated, Assembled & Tested etc.
               </p>
             </div>
+
+            {/* Advance Requirements Section */}
+            <div className='space-y-2'>
+              <div className='flex items-center space-x-2'>
+                <Label className='text-base font-medium'>Advance Requirements</Label>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  onClick={() => setShowAdvanceRequirements(!showAdvanceRequirements)}
+                  className='p-1 h-6 w-6 hover:bg-gray-100'
+                >
+                  {showAdvanceRequirements ? (
+                    <ChevronUp className='h-3 w-3' />
+                  ) : (
+                    <ChevronDown className='h-3 w-3' />
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {/* Advance Requirements Questions (shown when expanded) */}
+            {showAdvanceRequirements && (
+              <>
+                {/* Special Certifications */}
+                <div className='space-y-2'>
+                  <Label htmlFor='specialCertificationFiles'>Special Certifications / Standards</Label>
+                  <Input
+                    id='specialCertificationFiles'
+                    type='file'
+                    multiple
+                    accept='.step,.stp,.pdf'
+                    onChange={(e) => handleFileChange('specialCertificationFiles', e.target.files)}
+                    className='cursor-pointer'
+                  />
+                  <p className='text-sm text-muted-foreground'>
+                    Upload STEP files or PDF documents for certifications (ISO, RoHS, UL, etc.)
+                  </p>
+                  {formData.specialCertificationFiles.length > 0 && (
+                    <div className='text-sm text-muted-foreground'>
+                      Selected files: {formData.specialCertificationFiles.map(file => file.name).join(', ')}
+                    </div>
+                  )}
+                </div>
+
+                {/* Packaging Requirements */}
+                <div className='space-y-2'>
+                  <Label htmlFor='packagingRequirementFiles'>Packaging Requirements</Label>
+                  <Input
+                    id='packagingRequirementFiles'
+                    type='file'
+                    multiple
+                    accept='.step,.stp,.pdf'
+                    onChange={(e) => handleFileChange('packagingRequirementFiles', e.target.files)}
+                    className='cursor-pointer'
+                  />
+                  <p className='text-sm text-muted-foreground'>
+                    Upload STEP files or PDF documents for packaging specifications (Standard, Custom protective packaging, Labeling etc.)
+                  </p>
+                  {formData.packagingRequirementFiles.length > 0 && (
+                    <div className='text-sm text-muted-foreground'>
+                      Selected files: {formData.packagingRequirementFiles.map(file => file.name).join(', ')}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
 
             {/* Terms & Conditions */}
             <div className='space-y-4 rounded-lg border p-4 bg-muted/50'>
