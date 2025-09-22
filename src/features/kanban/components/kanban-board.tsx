@@ -40,7 +40,11 @@ const defaultCols = [
 
 export type ColumnId = (typeof defaultCols)[number]['id'];
 
-export function KanbanBoard() {
+interface KanbanBoardProps {
+  viewType: 'PD' | 'FAB_PRO';
+}
+
+export function KanbanBoard({ viewType }: KanbanBoardProps) {
   // const [columns, setColumns] = useState<Column[]>(defaultCols);
   const columns = useTaskStore((state) => state.columns);
   const setColumns = useTaskStore((state) => state.setCols);
@@ -50,8 +54,15 @@ export function KanbanBoard() {
   const columnsId = useMemo(() => columns.map((col) => col.id), [columns]);
 
   // const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const tasks = useTaskStore((state) => state.tasks);
+  const allTasks = useTaskStore((state) => state.tasks);
   const setTasks = useTaskStore((state) => state.setTasks);
+  
+  // Filter tasks based on viewType
+  const tasks = allTasks.filter((task) => {
+    // Assuming tasks have a 'category' or 'type' field to distinguish PD vs FAB_PRO
+    // You may need to adjust this based on your actual task structure
+    return task.category === viewType || !task.category; // Show all if no category
+  });
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
   const [isMounted, setIsMounted] = useState<Boolean>(false);
 

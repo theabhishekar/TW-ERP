@@ -10,6 +10,14 @@ const defaultCols = [
   {
     id: 'TODO' as const,
     title: 'Todo'
+  },
+  {
+    id: 'IN_PROGRESS' as const,
+    title: 'In Progress'
+  },
+  {
+    id: 'DONE' as const,
+    title: 'Done'
   }
 ] satisfies Column[];
 
@@ -20,6 +28,7 @@ export type Task = {
   title: string;
   description?: string;
   status: Status;
+  category?: 'PD' | 'FAB_PRO';
 };
 
 export type State = {
@@ -32,17 +41,31 @@ const initialTasks: Task[] = [
   {
     id: 'task1',
     status: 'TODO',
-    title: 'Project initiation and planning'
+    title: 'Project initiation and planning',
+    category: 'PD'
   },
   {
     id: 'task2',
     status: 'TODO',
-    title: 'Gather requirements from stakeholders'
+    title: 'Gather requirements from stakeholders',
+    category: 'PD'
+  },
+  {
+    id: 'task3',
+    status: 'TODO',
+    title: 'Part fabrication planning',
+    category: 'FAB_PRO'
+  },
+  {
+    id: 'task4',
+    status: 'IN_PROGRESS',
+    title: 'Assembly process design',
+    category: 'FAB_PRO'
   }
 ];
 
 export type Actions = {
-  addTask: (title: string, description?: string) => void;
+  addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO') => void;
   addCol: (title: string) => void;
   dragTask: (id: string | null) => void;
   removeTask: (title: string) => void;
@@ -58,11 +81,11 @@ export const useTaskStore = create<State & Actions>()(
       tasks: initialTasks,
       columns: defaultCols,
       draggedTask: null,
-      addTask: (title: string, description?: string) =>
+      addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO') =>
         set((state) => ({
           tasks: [
             ...state.tasks,
-            { id: uuid(), title, description, status: 'TODO' }
+            { id: uuid(), title, description, status: 'TODO', category }
           ]
         })),
       updateCol: (id: UniqueIdentifier, newName: string) =>
