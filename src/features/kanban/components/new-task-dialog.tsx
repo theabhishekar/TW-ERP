@@ -15,7 +15,11 @@ import { Textarea } from '@/components/ui/textarea';
 
 import { useTaskStore } from '../utils/store';
 
-export default function NewTaskDialog() {
+interface NewTaskDialogProps {
+  viewType?: 'PD' | 'FAB_PRO';
+}
+
+export default function NewTaskDialog({ viewType = 'PD' }: NewTaskDialogProps) {
   const addTask = useTaskStore((state) => state.addTask);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -26,7 +30,7 @@ export default function NewTaskDialog() {
     const { title, description } = Object.fromEntries(formData);
 
     if (typeof title !== 'string' || typeof description !== 'string') return;
-    addTask(title, description);
+    addTask(title, description, viewType);
   };
 
   return (
