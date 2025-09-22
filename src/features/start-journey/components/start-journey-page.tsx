@@ -20,6 +20,8 @@ type PDStageType =
   | 'production_ready'
   | null;
 
+type FabProType = 'part' | 'assembly' | null;
+
 export default function StartJourneyPage() {
   const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
   const [showPDStages, setShowPDStages] = useState(false);
@@ -29,15 +31,26 @@ export default function StartJourneyPage() {
   const [showFabProForm, setShowFabProForm] = useState(false);
   const [showValidationForm, setShowValidationForm] = useState(false);
   const [showProductionReadyForm, setShowProductionReadyForm] = useState(false);
+  const [showFabProStages, setShowFabProStages] = useState(false);
+  const [selectedFabProStage, setSelectedFabProStage] = useState<FabProType>(null);
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
     setSelectedJourney(journey);
     if (journey === 'PD') {
       setShowPDStages(true);
     } else if (journey === 'FAB_PRO') {
-      setShowFabProForm(true);
+      setShowFabProStages(true);
     }
     console.log(`Selected journey: ${journey}`);
+  };
+
+  const handleFabProStageSelect = (stage: FabProType) => {
+    setSelectedFabProStage(stage);
+    if (stage === 'part') {
+      setShowFabProForm(true);
+    }
+    // Add logic for assembly when needed
+    console.log(`Selected FAB & PRO stage: ${stage}`);
   };
 
   const handlePDStageSelect = (stage: PDStageType) => {
@@ -56,8 +69,10 @@ export default function StartJourneyPage() {
 
   const handleBackToJourneys = () => {
     setShowPDStages(false);
+    setShowFabProStages(false);
     setSelectedJourney(null);
     setSelectedPDStage(null);
+    setSelectedFabProStage(null);
     setShowIdeationForm(false);
     setShowPOCForm(false);
     setShowFabProForm(false);
@@ -71,6 +86,11 @@ export default function StartJourneyPage() {
     setShowValidationForm(false);
     setShowProductionReadyForm(false);
     setSelectedPDStage(null);
+  };
+
+  const handleBackToFabProStages = () => {
+    setShowFabProForm(false);
+    setSelectedFabProStage(null);
   };
 
   const handleIdeationFormSubmit = (data: any) => {
@@ -199,7 +219,7 @@ export default function StartJourneyPage() {
     return (
       <PageContainer>
         <FabProForm
-          onBack={handleBackToJourneys}
+          onBack={handleBackToFabProStages}
           onSubmit={handleFabProFormSubmit}
         />
       </PageContainer>
@@ -236,7 +256,7 @@ export default function StartJourneyPage() {
         {/* Header with Back Button */}
         <div className='flex items-start justify-between'>
           <div className='flex items-center space-x-4'>
-            {showPDStages && (
+            {(showPDStages || showFabProStages) && (
               <Button
                 variant='outline'
                 size='sm'
@@ -249,11 +269,17 @@ export default function StartJourneyPage() {
             )}
             <Heading
               title={
-                showPDStages ? 'Product Development Journey' : 'Start Journey'
+                showPDStages 
+                  ? 'Product Development Journey' 
+                  : showFabProStages 
+                  ? 'Fabrication & Production Journey'
+                  : 'Start Journey'
               }
               description={
                 showPDStages
                   ? 'Select your Technology Readiness Level (TRL) stage'
+                  : showFabProStages
+                  ? 'Choose between Part or Assembly fabrication'
                   : 'Choose your path to begin your journey'
               }
             />
@@ -261,7 +287,7 @@ export default function StartJourneyPage() {
         </div>
 
         {/* Main Journey Selection */}
-        {!showPDStages && (
+        {!showPDStages && !showFabProStages && (
           <div className='mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2'>
             {/* PD Box */}
             <Card
@@ -365,8 +391,61 @@ export default function StartJourneyPage() {
           </div>
         )}
 
+        {/* FAB & PRO Stages Selection */}
+        {showFabProStages && (
+          <div className='mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2'>
+            {/* Part Box */}
+            <Card
+              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                selectedFabProStage === 'part' ? 'shadow-lg ring-2 ring-blue-500' : ''
+              }`}
+              onClick={() => handleFabProStageSelect('part')}
+            >
+              <CardContent className='flex items-center justify-center p-16'>
+                <div className='space-y-4 text-center'>
+                  <div className='text-6xl font-bold text-blue-600'>PART</div>
+                  <div className='text-muted-foreground text-lg'>
+                    Individual Component Fabrication
+                  </div>
+                  <Button
+                    variant={selectedFabProStage === 'part' ? 'default' : 'outline'}
+                    size='lg'
+                    className='mt-4'
+                  >
+                    Select Part
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Assembly Box */}
+            <Card
+              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                selectedFabProStage === 'assembly' ? 'shadow-lg ring-2 ring-green-500' : ''
+              }`}
+              onClick={() => handleFabProStageSelect('assembly')}
+            >
+              <CardContent className='flex items-center justify-center p-16'>
+                <div className='space-y-4 text-center'>
+                  <div className='text-4xl font-bold text-green-600'>ASSEMBLY</div>
+                  <div className='text-muted-foreground text-lg'>
+                    Multi-Component Assembly
+                  </div>
+                  <Button
+                    variant={selectedFabProStage === 'assembly' ? 'default' : 'outline'}
+                    size='lg'
+                    className='mt-4'
+                  >
+                    Select Assembly
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
         {/* Selection Feedback */}
-        {selectedJourney && !showPDStages && (
+        {selectedJourney && !showPDStages && !showFabProStages && (
           <div className='mt-8 text-center'>
             <p className='text-muted-foreground text-lg'>
               You selected:{' '}
