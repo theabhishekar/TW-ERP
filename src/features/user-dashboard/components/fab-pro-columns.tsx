@@ -2,10 +2,14 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
+import { Button } from '@/components/ui/button';
+import { Eye } from 'lucide-react';
 import { FabProOrder } from '@/types/dashboard';
 import { formatDate } from '@/lib/format';
 
-export const fabProColumns: ColumnDef<FabProOrder>[] = [
+export const createFabProColumns = (
+  onViewForm: (order: FabProOrder) => void
+): ColumnDef<FabProOrder>[] => [
   {
     accessorKey: 'orderId',
     header: ({ column }) => (
@@ -56,5 +60,30 @@ export const fabProColumns: ColumnDef<FabProOrder>[] = [
       const date = row.getValue('dueDate') as string;
       return <div>{formatDate(date)}</div>;
     }
+  },
+  {
+    id: 'formView',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Form View' />
+    ),
+    cell: ({ row }) => {
+      const order = row.original;
+      return (
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={() => onViewForm(order)}
+          className='flex items-center gap-2'
+        >
+          <Eye className='h-4 w-4' />
+          View
+        </Button>
+      );
+    },
+    enableSorting: false,
+    enableHiding: false
   }
 ];
+
+// Keep the old export for backward compatibility
+export const fabProColumns = createFabProColumns(() => {});

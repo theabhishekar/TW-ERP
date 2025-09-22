@@ -6,6 +6,11 @@ export interface PDProject {
   startDate: string;
   dueDate: string;
   createdAt: string;
+  // Form submission data
+  briefOverview?: string;
+  applicationUseCase?: string;
+  projectDuration?: string;
+  organizationName?: string;
 }
 
 export interface FabProOrder {
@@ -16,6 +21,10 @@ export interface FabProOrder {
   startDate: string;
   dueDate: string;
   createdAt: string;
+  // Form submission data
+  quantity?: string;
+  materialType?: string;
+  processFlow?: string;
 }
 
 export type DashboardDataType = 'pd' | 'fab-pro';

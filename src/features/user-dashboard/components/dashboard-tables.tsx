@@ -1,14 +1,16 @@
 'use client';
 
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { FileText, Package, BarChart3 } from 'lucide-react';
 import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
-import { pdColumns } from './pd-columns';
-import { fabProColumns } from './fab-pro-columns';
-import { DashboardDataType } from '@/types/dashboard';
+import { createPDColumns } from './pd-columns';
+import { createFabProColumns } from './fab-pro-columns';
+import FormSubmissionModal from '@/components/modal/form-submission-modal';
+import { DashboardDataType, PDProject, FabProOrder } from '@/types/dashboard';
 
 export default function DashboardTables() {
   const {
@@ -19,11 +21,43 @@ export default function DashboardTables() {
     clearPersistentData
   } = useDashboardStore();
 
+  // Modal state
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [selectedFormData, setSelectedFormData] = useState<
+    PDProject | FabProOrder | null
+  >(null);
+  const [modalType, setModalType] = useState<'PD' | 'FAB_PRO'>('PD');
+
   const handleViewChange = (view: DashboardDataType) => {
     setCurrentView(view);
   };
 
+  const handleViewForm = (
+    data: PDProject | FabProOrder,
+    type: 'PD' | 'FAB_PRO'
+  ) => {
+    setSelectedFormData(data);
+    setModalType(type);
+    setShowFormModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowFormModal(false);
+    setSelectedFormData(null);
+  };
+
   const isPDView = currentView === 'pd';
+
+  // Memoize columns with handlers
+  const pdColumnsWithHandlers = useMemo(
+    () => createPDColumns((project) => handleViewForm(project, 'PD')),
+    []
+  );
+
+  const fabProColumnsWithHandlers = useMemo(
+    () => createFabProColumns((order) => handleViewForm(order, 'FAB_PRO')),
+    []
+  );
 
   // Calculate stats
   const pdStats = {
@@ -121,14 +155,14 @@ export default function DashboardTables() {
         <CardContent>
           {isPDView ? (
             <DataTable
-              columns={pdColumns}
+              columns={pdColumnsWithHandlers}
               data={pdProjects}
               searchKey='projectName'
               searchPlaceholder='Search projects...'
             />
           ) : (
             <DataTable
-              columns={fabProColumns}
+              columns={fabProColumnsWithHandlers}
               data={fabProOrders}
               searchKey='orderName'
               searchPlaceholder='Search orders...'
@@ -136,6 +170,14 @@ export default function DashboardTables() {
           )}
         </CardContent>
       </Card>
+
+      {/* Form Submission Modal */}
+      <FormSubmissionModal
+        isOpen={showFormModal}
+        onClose={handleCloseModal}
+        data={selectedFormData}
+        type={modalType}
+      />
     </div>
   );
 }
