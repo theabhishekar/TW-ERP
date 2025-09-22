@@ -21,7 +21,6 @@ import { useRouter } from 'next/navigation';
 interface IdeationFormData {
   projectTitle: string;
   briefOverview: string;
-  ideaDescription: string;
   applicationUseCase: string;
   organizationName: string;
   experience: string;
@@ -51,7 +50,6 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
   const [formData, setFormData] = useState<IdeationFormData>({
     projectTitle: '',
     briefOverview: '',
-    ideaDescription: '',
     applicationUseCase: '',
     organizationName: '',
     experience: '',
@@ -98,10 +96,19 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
     if (
       !formData.projectTitle ||
       !formData.briefOverview ||
-      !formData.ideaDescription ||
       !formData.applicationUseCase ||
+      !formData.organizationName ||
       !formData.experience ||
       !formData.isPartOfLargerProject ||
+      !formData.projectDuration ||
+      !formData.valueProposition ||
+      !formData.threeFunctions ||
+      !formData.coreFeatures ||
+      !formData.technicalChallenges ||
+      !formData.parallelProducts ||
+      !formData.backgroundWork ||
+      !formData.fundingSource ||
+      !formData.projectDomain ||
       !formData.agreeToDisclaimer
     ) {
       alert('Please fill in all required fields and agree to the disclaimer.');
@@ -232,10 +239,6 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Brief Overview ({wordCount(formData.briefOverview)}/150 words)</Label>
                 <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.briefOverview || 'Not provided'}</p>
-              </div>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Idea Description</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.ideaDescription || 'Not provided'}</p>
               </div>
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Application / Use Case</Label>
@@ -429,24 +432,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 onChange={(e) =>
                   handleInputChange('briefOverview', e.target.value)
                 }
-                placeholder='Provide a brief overview of your project'
-                rows={4}
-                required
-              />
-            </div>
-
-            {/* Idea Description */}
-            <div className='space-y-2'>
-              <Label htmlFor='ideaDescription'>
-                Please describe your idea in your own words *
-              </Label>
-              <Textarea
-                id='ideaDescription'
-                value={formData.ideaDescription}
-                onChange={(e) =>
-                  handleInputChange('ideaDescription', e.target.value)
-                }
-                placeholder='Describe your idea in detail'
+                placeholder='Please describe your idea in your own words'
                 rows={4}
                 required
               />
@@ -479,7 +465,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             {/* Organization/Team Name */}
             <div className='space-y-2'>
               <Label htmlFor='organizationName'>
-                Organization / Team Name (including No) (if any)
+                Organization / Team Name (including No) (if any) *
               </Label>
               <Input
                 id='organizationName'
@@ -488,6 +474,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                   handleInputChange('organizationName', e.target.value)
                 }
                 placeholder='Enter organization or team name'
+                required
               />
             </div>
 
@@ -552,7 +539,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             {/* Project Duration */}
             <div className='space-y-2'>
               <Label htmlFor='projectDuration'>
-                How long have you been working on this project?
+                How long have you been working on this project? *
               </Label>
               <Input
                 id='projectDuration'
@@ -561,17 +548,19 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                   handleInputChange('projectDuration', e.target.value)
                 }
                 placeholder='e.g., 6 months, 1 year, just started'
+                required
               />
             </div>
 
             {/* Project Domain */}
             <div className='space-y-2'>
-              <Label htmlFor='projectDomain'>Project Domain/Industry</Label>
+              <Label htmlFor='projectDomain'>Project Domain/Industry *</Label>
               <Select
                 value={formData.projectDomain}
                 onValueChange={(value) =>
                   handleInputChange('projectDomain', value)
                 }
+                required
               >
                 <SelectTrigger>
                   <SelectValue placeholder='Select project domain' />
@@ -651,7 +640,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             {/* Value Proposition */}
             <div className='space-y-2'>
               <Label htmlFor='valueProposition'>
-                Value proposition of your product (150 words)
+                Value proposition of your product (150 words) *
                 <span className='text-muted-foreground ml-2 text-sm'>
                   ({wordCount(formData.valueProposition)}/150 words)
                 </span>
@@ -664,13 +653,14 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 }
                 placeholder='Describe the value your product brings'
                 rows={4}
+                required
               />
             </div>
 
             {/* Three Functions */}
             <div className='space-y-2'>
               <Label htmlFor='threeFunctions'>
-                What are the 3 Functions your idea needs to validate?
+                What are the 3 Functions your idea needs to validate? *
               </Label>
               <Textarea
                 id='threeFunctions'
@@ -680,6 +670,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 }
                 placeholder='List the 3 key functions that need validation'
                 rows={3}
+                required
               />
             </div>
 
@@ -687,7 +678,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             <div className='space-y-2'>
               <Label htmlFor='coreFeatures'>
                 What is the core Features that your idea needs to validate? (150
-                words)
+                words) *
                 <span className='text-muted-foreground ml-2 text-sm'>
                   ({wordCount(formData.coreFeatures)}/150 words)
                 </span>
@@ -700,13 +691,14 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 }
                 placeholder='Describe the core features for validation'
                 rows={4}
+                required
               />
             </div>
 
             {/* Technical Challenges */}
             <div className='space-y-2'>
               <Label htmlFor='technicalChallenges'>
-                Any technical challenges you foresee?
+                Any technical challenges you foresee? *
               </Label>
               <Textarea
                 id='technicalChallenges'
@@ -716,6 +708,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 }
                 placeholder='Describe any technical challenges you anticipate'
                 rows={4}
+                required
               />
             </div>
 
@@ -723,7 +716,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             <div className='space-y-2'>
               <Label htmlFor='parallelProducts'>
                 Have you encountered any parallel product that your idea is also
-                solving?
+                solving? *
               </Label>
               <Textarea
                 id='parallelProducts'
@@ -733,13 +726,14 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 }
                 placeholder='Describe any similar products or solutions'
                 rows={3}
+                required
               />
             </div>
 
             {/* Background Work */}
             <div className='space-y-2'>
               <Label htmlFor='backgroundWork'>
-                What has been your background work towards this project so far?
+                What has been your background work towards this project so far? *
               </Label>
               <Textarea
                 id='backgroundWork'
@@ -749,6 +743,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 }
                 placeholder='Describe your previous work on this project'
                 rows={4}
+                required
               />
             </div>
           </CardContent>
@@ -762,7 +757,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             {/* File Upload */}
             <div className='space-y-2'>
               <Label htmlFor='fileUpload'>
-                Do you wish to share any additional files?
+                Do you wish to share any additional files? 
               </Label>
               <div className='flex items-center space-x-2'>
                 <Input
@@ -795,7 +790,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
 
             {/* Funding Source */}
             <div className='space-y-3'>
-              <Label>Funding source:</Label>
+              <Label>Funding source: *</Label>
               <RadioGroup
                 value={formData.fundingSource}
                 onValueChange={(value) =>

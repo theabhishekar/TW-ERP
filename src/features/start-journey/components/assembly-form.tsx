@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -27,6 +27,7 @@ interface AssemblyFormProps {
 }
 
 export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
+  const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [formData, setFormData] = useState<AssemblyFormData>({
     cadFiles: [],
     bomFiles: [],
@@ -95,12 +96,155 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
-      onSubmit(formData);
+      // Move to review step instead of immediate submission
+      setCurrentStep('review');
     }
   };
 
-  return (
+  const handleFinalSubmit = () => {
+    onSubmit(formData);
+  };
+
+  // Helper function to display file information
+  const displayFileInfo = (files: File[]) => {
+    if (files.length === 0) return 'No files uploaded';
+    if (files.length === 1) {
+      return `${files[0].name} (${(files[0].size / 1024 / 1024).toFixed(2)} MB)`;
+    }
+    return `${files.length} files uploaded: ${files.map(file => 
+      `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`
+    ).join(', ')}`;
+  };
+
+  // Review Component maintaining exact question order
+  const ReviewPage = () => (
     <div className='space-y-6'>
+      {/* Header */}
+      <div className='flex items-center space-x-4'>
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={() => setCurrentStep('form')}
+          className='flex items-center space-x-2'
+        >
+          <ArrowLeft className='h-4 w-4' />
+          <span>Back to Edit</span>
+        </Button>
+        <Heading
+          title='Review Your Assembly Submission'
+          description='Please review your answers before final submission'
+        />
+      </div>
+
+      <div className='space-y-6'>
+        {/* Assembly Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Assembly Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Upload 3D Files (CAD / Models of parts & assembly) *</Label>
+                <p className='mt-1 text-sm'>{displayFileInfo(formData.cadFiles)}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>BOM (Bill of Materials) *</Label>
+                <p className='mt-1 text-sm'>{displayFileInfo(formData.bomFiles)}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Assembly Instructions / Process Flow *</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.assemblyInstructions || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Assembly Instructions (File Upload)</Label>
+                <p className='mt-1 text-sm'>{displayFileInfo(formData.assemblyFiles)}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Post-assembly Finish / Treatment (if any)</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.postAssemblyFinish || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Advance Requirements Review (only if files are uploaded) */}
+        {(formData.specialCertificationFiles.length > 0 || formData.packagingRequirementFiles.length > 0) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center space-x-2'>
+                <CheckCircle className='h-5 w-5 text-green-500' />
+                <span>Advance Requirements</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-4'>
+              <div className='space-y-4'>
+                {formData.specialCertificationFiles.length > 0 && (
+                  <div>
+                    <Label className='text-sm font-medium text-muted-foreground'>Special Certifications / Standards</Label>
+                    <p className='mt-1 text-sm'>{displayFileInfo(formData.specialCertificationFiles)}</p>
+                  </div>
+                )}
+                {formData.packagingRequirementFiles.length > 0 && (
+                  <div>
+                    <Label className='text-sm font-medium text-muted-foreground'>Packaging Requirements</Label>
+                    <p className='mt-1 text-sm'>{displayFileInfo(formData.packagingRequirementFiles)}</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Terms & Conditions Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Terms & Conditions</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div>
+              <Label className='text-sm font-medium text-muted-foreground'>Terms & Conditions Agreement *</Label>
+              <p className='mt-1 text-sm'>{formData.termsAccepted ? 'Accepted' : 'Not accepted'}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className='flex justify-between pt-6'>
+        <Button 
+          type='button' 
+          variant='outline' 
+          onClick={() => setCurrentStep('form')}
+          className='flex items-center space-x-2'
+        >
+          <ArrowLeft className='h-4 w-4' />
+          <span>Back to Edit</span>
+        </Button>
+        <div className='space-x-4'>
+          <Button type='button' variant='outline' onClick={onBack}>
+            Cancel
+          </Button>
+          <Button onClick={handleFinalSubmit} size='lg'>
+            Submit Assembly Form
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {currentStep === 'review' ? (
+        <ReviewPage />
+      ) : (
+        <div className='space-y-6'>
       {/* Header with Back Button */}
       <div className='flex items-center space-x-4'>
         <Button
@@ -157,9 +301,8 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                 onChange={(e) => handleFileChange('bomFiles', e.target.files)}
                 className='cursor-pointer'
               />
-              <p className='text-sm text-muted-foreground'>
-                For each component: Part-Number, material, quantity, supplier/standard parts if any (with supplier SKU). 
-                Upload STEP files or Excel/PDF documents.
+              <p className='text-muted-foreground text-xs'>
+                Upload Bill of Materials. Max 10 MB.
               </p>
               {formData.bomFiles.length > 0 && (
                 <div className='text-sm text-muted-foreground'>
@@ -179,9 +322,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                 value={formData.assemblyInstructions}
                 onChange={(e) => handleInputChange('assemblyInstructions', e.target.value)}
               />
-              <p className='text-sm text-muted-foreground'>
-                Steps, sequence, tools required, jigs/fixtures, special handling
-              </p>
               {errors.assemblyInstructions && <p className='text-sm text-destructive'>{errors.assemblyInstructions}</p>}
             </div>
 
@@ -216,9 +356,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                 value={formData.postAssemblyFinish}
                 onChange={(e) => handleInputChange('postAssemblyFinish', e.target.value)}
               />
-              <p className='text-sm text-muted-foreground'>
-                e.g. Painted, Powder Coated, Assembled & Tested etc.
-              </p>
             </div>
 
             {/* Advance Requirements Section */}
@@ -331,5 +468,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
         </CardContent>
       </Card>
     </div>
+      )}
+    </>
   );
 }
