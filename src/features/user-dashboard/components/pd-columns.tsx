@@ -4,7 +4,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Eye, Settings } from 'lucide-react';
+import { Eye, Settings, MessageCircle } from 'lucide-react';
 import { PDProject, ProjectStatus } from '@/types/dashboard';
 import { formatDate } from '@/lib/format';
 
@@ -30,6 +30,7 @@ const getStatusColor = (status: ProjectStatus) => {
 export const createPDColumns = (
   onViewForm: (project: PDProject) => void,
   onStatusUpdate: (project: PDProject) => void,
+  onSupportRequest?: (project: PDProject) => void,
   userRole?: string
 ): ColumnDef<PDProject>[] => {
   const baseColumns: ColumnDef<PDProject>[] = [
@@ -103,6 +104,28 @@ export const createPDColumns = (
           >
             <Eye className='h-4 w-4' />
             View
+          </Button>
+        );
+      },
+      enableSorting: false,
+      enableHiding: false
+    },
+    {
+      id: 'support',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Support' />
+      ),
+      cell: ({ row }) => {
+        const project = row.original;
+        return (
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => onSupportRequest?.(project)}
+            className='flex items-center gap-2'
+          >
+            <MessageCircle className='h-4 w-4' />
+            Chat
           </Button>
         );
       },

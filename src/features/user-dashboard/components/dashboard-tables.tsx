@@ -11,6 +11,7 @@ import { createPDColumns } from './pd-columns';
 import { createFabProColumns } from './fab-pro-columns';
 import FormSubmissionModal from '@/components/modal/form-submission-modal';
 import StatusUpdateModal from '@/components/modal/status-update-modal';
+import { SupportDialog } from './support-dialog';
 import {
   DashboardDataType,
   PDProject,
@@ -64,6 +65,15 @@ export default function DashboardTables() {
     'PD'
   );
 
+  // Support dialog state
+  const [showSupportDialog, setShowSupportDialog] = useState(false);
+  const [selectedSupportItem, setSelectedSupportItem] = useState<
+    PDProject | FabProOrder | null
+  >(null);
+  const [supportDialogType, setSupportDialogType] = useState<
+    'project' | 'order'
+  >('project');
+
   const handleViewChange = (view: DashboardDataType) => {
     setCurrentView(view);
   };
@@ -106,6 +116,15 @@ export default function DashboardTables() {
     }
   };
 
+  const handleSupportRequest = (
+    data: PDProject | FabProOrder,
+    type: 'project' | 'order'
+  ) => {
+    setSelectedSupportItem(data);
+    setSupportDialogType(type);
+    setShowSupportDialog(true);
+  };
+
   const isPDView = currentView === 'pd';
 
   // Memoize columns with handlers
@@ -114,6 +133,7 @@ export default function DashboardTables() {
       createPDColumns(
         (project) => handleViewForm(project, 'PD'),
         (project) => handleStatusUpdate(project, 'PD'),
+        (project) => handleSupportRequest(project, 'project'),
         user?.role
       ),
     [user?.role]
@@ -124,6 +144,7 @@ export default function DashboardTables() {
       createFabProColumns(
         (order) => handleViewForm(order, 'FAB_PRO'),
         (order) => handleStatusUpdate(order, 'FAB_PRO'),
+        (order) => handleSupportRequest(order, 'order'),
         user?.role
       ),
     [user?.role]
@@ -261,6 +282,14 @@ export default function DashboardTables() {
             ? (selectedStatusItem as PDProject)?.projectName || 'Project'
             : (selectedStatusItem as FabProOrder)?.orderName || 'Order'
         }
+      />
+
+      {/* Support Dialog */}
+      <SupportDialog
+        open={showSupportDialog}
+        onOpenChange={setShowSupportDialog}
+        record={selectedSupportItem}
+        type={supportDialogType}
       />
     </div>
   );

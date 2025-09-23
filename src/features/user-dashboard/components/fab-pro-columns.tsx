@@ -4,7 +4,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Eye, Settings } from 'lucide-react';
+import { Eye, Settings, MessageCircle } from 'lucide-react';
 import { FabProOrder, ProjectStatus } from '@/types/dashboard';
 import { formatDate } from '@/lib/format';
 
@@ -30,6 +30,7 @@ const getStatusColor = (status: ProjectStatus) => {
 export const createFabProColumns = (
   onViewForm: (order: FabProOrder) => void,
   onStatusUpdate: (order: FabProOrder) => void,
+  onSupportRequest?: (order: FabProOrder) => void,
   userRole?: string
 ): ColumnDef<FabProOrder>[] => {
   const baseColumns: ColumnDef<FabProOrder>[] = [
@@ -103,6 +104,28 @@ export const createFabProColumns = (
           >
             <Eye className='h-4 w-4' />
             View
+          </Button>
+        );
+      },
+      enableSorting: false,
+      enableHiding: false
+    },
+    {
+      id: 'support',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Support' />
+      ),
+      cell: ({ row }) => {
+        const order = row.original;
+        return (
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => onSupportRequest?.(order)}
+            className='flex items-center gap-2'
+          >
+            <MessageCircle className='h-4 w-4' />
+            Chat
           </Button>
         );
       },
