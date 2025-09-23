@@ -111,10 +111,13 @@ export default function ValidationForm({
       formData.servicesRequired !== '' &&
       formData.expectedDeliverables.trim() !== '' &&
       formData.hasConductedTrials !== '' &&
-      (formData.hasConductedTrials !== 'yes' || formData.feedbackResults.trim() !== '') &&
+      (formData.hasConductedTrials !== 'yes' ||
+        formData.feedbackResults.trim() !== '') &&
       formData.aimingMassProduction !== '' &&
-      (formData.aimingMassProduction !== 'yes' || formData.firstBatchVolume.trim() !== '') &&
-      (formData.aimingMassProduction !== 'yes' || formData.yearlyProductionVolume.trim() !== '') &&
+      (formData.aimingMassProduction !== 'yes' ||
+        formData.firstBatchVolume.trim() !== '') &&
+      (formData.aimingMassProduction !== 'yes' ||
+        formData.yearlyProductionVolume.trim() !== '') &&
       formData.requirePackaging !== '' &&
       formData.ongoingSupport.trim() !== '' &&
       formData.technicalChallenges.trim() !== '' &&
@@ -173,22 +176,29 @@ export default function ValidationForm({
           <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
             <CheckCircle className='h-8 w-8 text-green-500' />
           </div>
-          <h2 className='mb-2 text-xl font-semibold text-gray-900'>Application Submitted Successfully!</h2>
+          <h2 className='mb-2 text-xl font-semibold text-gray-900'>
+            Application Submitted Successfully!
+          </h2>
           <p className='text-sm text-gray-600'>
-            Your validation application has been submitted. We'll review your application and get back to you soon.
+            Your validation application has been submitted. We&apos;ll review
+            your application and get back to you soon.
           </p>
         </div>
-        
+
         <div className='mb-6 space-y-3 rounded-lg bg-gray-50 p-4'>
           <h3 className='font-medium text-gray-900'>What happens next?</h3>
           <ul className='space-y-2 text-sm text-gray-600'>
             <li className='flex items-start space-x-2'>
               <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
-              <span>Our team will review your application within 2-3 business days</span>
+              <span>
+                Our team will review your application within 2-3 business days
+              </span>
             </li>
             <li className='flex items-start space-x-2'>
               <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
-              <span>You will receive an email notification with the review status</span>
+              <span>
+                You will receive an email notification with the review status
+              </span>
             </li>
             <li className='flex items-start space-x-2'>
               <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
@@ -196,8 +206,11 @@ export default function ValidationForm({
             </li>
           </ul>
         </div>
-        
-        <Button onClick={handleAcknowledgmentClose} className='w-full bg-orange-600 hover:bg-orange-700'>
+
+        <Button
+          onClick={handleAcknowledgmentClose}
+          className='w-full bg-orange-600 hover:bg-orange-700'
+        >
           Go to Dashboard
         </Button>
       </div>
@@ -224,8 +237,8 @@ export default function ValidationForm({
   // Helper functions for display
   const getExperienceDisplay = (value: string) => {
     const experienceMap: Record<string, string> = {
-      'beginner': 'Beginner / Hobbyist',
-      'student': 'Student',
+      beginner: 'Beginner / Hobbyist',
+      student: 'Student',
       'professional-less': 'Professional (less than 5 years)',
       'professional-more': 'Professional (5+ years)'
     };
@@ -235,9 +248,9 @@ export default function ValidationForm({
   const getFundingDisplay = (value: string) => {
     const fundingMap: Record<string, string> = {
       'self-funded': 'Self-funded',
-      'investors': 'Investors',
-      'grants': 'Grants',
-      'other': 'Other'
+      investors: 'Investors',
+      grants: 'Grants',
+      other: 'Other'
     };
     return fundingMap[value] || value;
   };
@@ -276,16 +289,29 @@ export default function ValidationForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Project Title / Name *</Label>
-                <p className='mt-1 text-sm'>{formData.projectTitle || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Project Title / Name *
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.projectTitle || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Brief Overview (150 words only) * ({wordCount(formData.briefOverview)}/150 words)</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.briefOverview || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Brief Overview (150 words only) * (
+                  {wordCount(formData.briefOverview)}/150 words)
+                </Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  {formData.briefOverview || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Application / Use Case *</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.applicationUseCase || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Application / Use Case *
+                </Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  {formData.applicationUseCase || 'Not provided'}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -302,24 +328,48 @@ export default function ValidationForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Organization / Team Name (including No) (if any)</Label>
-                <p className='mt-1 text-sm'>{formData.organizationName || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Organization / Team Name (including No) (if any)
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.organizationName || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Experience related to this project *</Label>
-                <p className='mt-1 text-sm'>{getExperienceDisplay(formData.experience) || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Experience related to this project *
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {getExperienceDisplay(formData.experience) || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Is this part of a larger ongoing project? *</Label>
-                <p className='mt-1 text-sm'>{formData.isPartOfLargerProject ? (formData.isPartOfLargerProject === 'yes' ? 'Yes' : 'No') : 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Is this part of a larger ongoing project? *
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.isPartOfLargerProject
+                    ? formData.isPartOfLargerProject === 'yes'
+                      ? 'Yes'
+                      : 'No'
+                    : 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>How long have you been working on this project?</Label>
-                <p className='mt-1 text-sm'>{formData.projectDuration || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  How long have you been working on this project?
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.projectDuration || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Project Domain/Industry:</Label>
-                <p className='mt-1 text-sm'>{formData.projectDomain || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Project Domain/Industry:
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.projectDomain || 'Not provided'}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -336,16 +386,29 @@ export default function ValidationForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Have you defined a validated MVP to move to production ready prototype</Label>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Have you defined a validated MVP to move to production ready
+                  prototype
+                </Label>
                 <p className='mt-1 text-sm'>
-                  {formData.hasValidatedMVP === 'yes' ? 'Yes' : 
-                   formData.hasValidatedMVP === 'no' ? 'No' : 
-                   formData.hasValidatedMVP === 'other' ? `Other: ${formData.validatedMVPOther}` : 'Not provided'}
+                  {formData.hasValidatedMVP === 'yes'
+                    ? 'Yes'
+                    : formData.hasValidatedMVP === 'no'
+                      ? 'No'
+                      : formData.hasValidatedMVP === 'other'
+                        ? `Other: ${formData.validatedMVPOther}`
+                        : 'Not provided'}
                 </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>MVP Reference Files</Label>
-                <p className='mt-1 text-sm'>{selectedFiles.mvpReference ? `${selectedFiles.mvpReference.name} (${(selectedFiles.mvpReference.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  MVP Reference Files
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {selectedFiles.mvpReference
+                    ? `${selectedFiles.mvpReference.name} (${(selectedFiles.mvpReference.size / 1024 / 1024).toFixed(2)} MB)`
+                    : 'No file uploaded'}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -362,18 +425,26 @@ export default function ValidationForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>What are the services / support required:</Label>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  What are the services / support required:
+                </Label>
                 <p className='mt-1 text-sm'>
-                  {formData.servicesRequired ? (
-                    formData.servicesRequired === 'Other' && formData.servicesRequiredOther 
+                  {formData.servicesRequired
+                    ? formData.servicesRequired === 'Other' &&
+                      formData.servicesRequiredOther
                       ? `Other: ${formData.servicesRequiredOther}`
                       : formData.servicesRequired
-                  ) : 'Not provided'}
+                    : 'Not provided'}
                 </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Provide a brief of expected deliverables from the above chosen services</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.expectedDeliverables || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Provide a brief of expected deliverables from the above chosen
+                  services
+                </Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  {formData.expectedDeliverables || 'Not provided'}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -390,42 +461,88 @@ export default function ValidationForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Have you already conducted trials or testing? (Yes/No)</Label>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Have you already conducted trials or testing? (Yes/No)
+                </Label>
                 <p className='mt-1 text-sm'>
-                  {formData.hasConductedTrials === 'yes' ? 'Yes' : 
-                   formData.hasConductedTrials === 'no' ? 'No' : 
-                   formData.hasConductedTrials === 'other' ? `Other: ${formData.trialsOther}` : 'Not provided'}
+                  {formData.hasConductedTrials === 'yes'
+                    ? 'Yes'
+                    : formData.hasConductedTrials === 'no'
+                      ? 'No'
+                      : formData.hasConductedTrials === 'other'
+                        ? `Other: ${formData.trialsOther}`
+                        : 'Not provided'}
                 </p>
               </div>
               {formData.hasConductedTrials === 'yes' && (
                 <div>
-                  <Label className='text-sm font-medium text-muted-foreground'>If yes, what feedback or test results need to be addressed in the next iteration?</Label>
-                  <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.feedbackResults || 'Not provided'}</p>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    If yes, what feedback or test results need to be addressed
+                    in the next iteration?
+                  </Label>
+                  <p className='mt-1 text-sm whitespace-pre-wrap'>
+                    {formData.feedbackResults || 'Not provided'}
+                  </p>
                 </div>
               )}
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Are you aiming to get the product ready for mass production after this stage? (Yes/No)</Label>
-                <p className='mt-1 text-sm'>{formData.aimingMassProduction === 'yes' ? 'Yes' : formData.aimingMassProduction === 'no' ? 'No' : 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Are you aiming to get the product ready for mass production
+                  after this stage? (Yes/No)
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.aimingMassProduction === 'yes'
+                    ? 'Yes'
+                    : formData.aimingMassProduction === 'no'
+                      ? 'No'
+                      : 'Not provided'}
+                </p>
               </div>
               {formData.aimingMassProduction === 'yes' && (
                 <>
                   <div>
-                    <Label className='text-sm font-medium text-muted-foreground'>If yes, What volume are you looking to make for your first batch?</Label>
-                    <p className='mt-1 text-sm'>{formData.firstBatchVolume || 'Not provided'}</p>
+                    <Label className='text-muted-foreground text-sm font-medium'>
+                      If yes, What volume are you looking to make for your first
+                      batch?
+                    </Label>
+                    <p className='mt-1 text-sm'>
+                      {formData.firstBatchVolume || 'Not provided'}
+                    </p>
                   </div>
                   <div>
-                    <Label className='text-sm font-medium text-muted-foreground'>If yes, what is your estimated average yearly production volume</Label>
-                    <p className='mt-1 text-sm'>{formData.yearlyProductionVolume || 'Not provided'}</p>
+                    <Label className='text-muted-foreground text-sm font-medium'>
+                      If yes, what is your estimated average yearly production
+                      volume
+                    </Label>
+                    <p className='mt-1 text-sm'>
+                      {formData.yearlyProductionVolume || 'Not provided'}
+                    </p>
                   </div>
                 </>
               )}
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Do you require packaging design and development? (Yes/No)</Label>
-                <p className='mt-1 text-sm'>{formData.requirePackaging === 'yes' ? 'Yes' : formData.requirePackaging === 'no' ? 'No' : 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Do you require packaging design and development? (Yes/No)
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.requirePackaging === 'yes'
+                    ? 'Yes'
+                    : formData.requirePackaging === 'no'
+                      ? 'No'
+                      : 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Do you want ongoing technical support after launch? (Yes/No)</Label>
-                <p className='mt-1 text-sm'>{formData.ongoingSupport === 'yes' ? 'Yes' : formData.ongoingSupport === 'no' ? 'No' : 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Do you want ongoing technical support after launch? (Yes/No)
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.ongoingSupport === 'yes'
+                    ? 'Yes'
+                    : formData.ongoingSupport === 'no'
+                      ? 'No'
+                      : 'Not provided'}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -442,26 +559,52 @@ export default function ValidationForm({
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Any technical challenges you foresee?</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.technicalChallenges || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Any technical challenges you foresee?
+                </Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  {formData.technicalChallenges || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Have you encountered any parallel product that your idea is also solving?</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.parallelProducts || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Have you encountered any parallel product that your idea is
+                  also solving?
+                </Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  {formData.parallelProducts || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>What has been your background work towards this project so far?</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.backgroundWork || 'Not provided'}</p>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  What has been your background work towards this project so
+                  far?
+                </Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  {formData.backgroundWork || 'Not provided'}
+                </p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Additional Files</Label>
-                <p className='mt-1 text-sm'>{selectedFiles.additional ? `${selectedFiles.additional.name} (${(selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
-              </div>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Funding source: *</Label>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Additional Files
+                </Label>
                 <p className='mt-1 text-sm'>
-                  {formData.fundingSource ? getFundingDisplay(formData.fundingSource) : 'Not provided'}
-                  {formData.fundingSource === 'other' && formData.otherFunding && ` - ${formData.otherFunding}`}
+                  {selectedFiles.additional
+                    ? `${selectedFiles.additional.name} (${(selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)`
+                    : 'No file uploaded'}
+                </p>
+              </div>
+              <div>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Funding source: *
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.fundingSource
+                    ? getFundingDisplay(formData.fundingSource)
+                    : 'Not provided'}
+                  {formData.fundingSource === 'other' &&
+                    formData.otherFunding &&
+                    ` - ${formData.otherFunding}`}
                 </p>
               </div>
             </div>
@@ -470,7 +613,11 @@ export default function ValidationForm({
 
         {/* Action Buttons */}
         <div className='flex justify-between pt-6'>
-          <Button variant='outline' onClick={handleBackToEdit} className='flex items-center space-x-2'>
+          <Button
+            variant='outline'
+            onClick={handleBackToEdit}
+            className='flex items-center space-x-2'
+          >
             <Edit3 className='h-4 w-4' />
             <span>Back to Edit</span>
           </Button>
@@ -478,7 +625,11 @@ export default function ValidationForm({
             <Button variant='outline' onClick={onBack}>
               Cancel
             </Button>
-            <Button onClick={handleFinalSubmit} size='lg' className='flex items-center space-x-2 bg-orange-600 hover:bg-orange-700'>
+            <Button
+              onClick={handleFinalSubmit}
+              size='lg'
+              className='flex items-center space-x-2 bg-orange-600 hover:bg-orange-700'
+            >
               <CheckCircle className='h-4 w-4' />
               <span>Submit Final MVP Application</span>
             </Button>
@@ -495,713 +646,740 @@ export default function ValidationForm({
         <ReviewPage />
       ) : (
         <div className='mx-auto max-w-4xl space-y-6'>
-      {/* Header */}
-      <div className='mb-6 flex items-center space-x-4'>
-        <Button
-          variant='outline'
-          size='sm'
-          onClick={onBack}
-          className='flex items-center space-x-2'
-        >
-          <ArrowLeft className='h-4 w-4' />
-          <span>Back</span>
-        </Button>
-        <div>
-          <h1 className='text-3xl font-bold'>Validated MVP Form</h1>
-          <p className='text-muted-foreground'>
-            TRL 7-8 - Technology demonstrated in operational environment
-          </p>
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} className='space-y-6'>
-        <Card>
-          <CardHeader>
-            <CardTitle>Project Information</CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            {/* Project Title */}
-            <div className='space-y-2'>
-              <Label htmlFor='projectTitle'>Project Title / Name *</Label>
-              <Input
-                id='projectTitle'
-                value={formData.projectTitle}
-                onChange={(e) =>
-                  handleInputChange('projectTitle', e.target.value)
-                }
-                placeholder='Enter your project title'
-                required
-              />
-              <p className='text-muted-foreground text-xs'>
-                This is a required question
+          {/* Header */}
+          <div className='mb-6 flex items-center space-x-4'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={onBack}
+              className='flex items-center space-x-2'
+            >
+              <ArrowLeft className='h-4 w-4' />
+              <span>Back</span>
+            </Button>
+            <div>
+              <h1 className='text-3xl font-bold'>Validated MVP Form</h1>
+              <p className='text-muted-foreground'>
+                TRL 7-8 - Technology demonstrated in operational environment
               </p>
             </div>
+          </div>
 
-            {/* Brief Overview */}
-            <div className='space-y-2'>
-              <Label htmlFor='briefOverview'>
-                Brief Overview 150 words only *
-                <span className='text-muted-foreground ml-2 text-sm'>
-                  ({wordCount(formData.briefOverview)}/150 words)
-                </span>
-              </Label>
-              <Textarea
-                id='briefOverview'
-                value={formData.briefOverview}
-                onChange={(e) =>
-                  handleInputChange('briefOverview', e.target.value)
-                }
-                placeholder='Please describe your idea in your own words'
-                rows={4}
-                required
-              />
-            </div>
-
-            {/* Application / Use Case */}
-            <div className='space-y-2'>
-              <Label htmlFor='applicationUseCase'>
-                Application / Use Case *
-              </Label>
-              <Textarea
-                id='applicationUseCase'
-                value={formData.applicationUseCase}
-                onChange={(e) =>
-                  handleInputChange('applicationUseCase', e.target.value)
-                }
-                placeholder='What problem does your idea solve, and who benefits from it?'
-                rows={3}
-                required
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Team & Experience</CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            {/* Organization/Team Name */}
-            <div className='space-y-2'>
-              <Label htmlFor='organizationName'>
-                Organization / Team Name {'(including No)'} (if any) *
-              </Label>
-              <Input
-                id='organizationName'
-                value={formData.organizationName}
-                onChange={(e) =>
-                  handleInputChange('organizationName', e.target.value)
-                }
-                placeholder='Enter organization or team name'
-                required
-              />
-            </div>
-
-            {/* Experience Level */}
-            <div className='space-y-3'>
-              <Label>Experience related to this project *</Label>
-              <RadioGroup
-                value={formData.experience}
-                onValueChange={(value) =>
-                  handleInputChange('experience', value)
-                }
-              >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='beginner' id='beginner' />
-                  <Label htmlFor='beginner'>Beginner / Hobbyist</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='student' id='student' />
-                  <Label htmlFor='student'>Student</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem
-                    value='professional-less'
-                    id='professional-less'
+          <form onSubmit={handleSubmit} className='space-y-6'>
+            <Card>
+              <CardHeader>
+                <CardTitle>Project Information</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {/* Project Title */}
+                <div className='space-y-2'>
+                  <Label htmlFor='projectTitle'>Project Title / Name *</Label>
+                  <Input
+                    id='projectTitle'
+                    value={formData.projectTitle}
+                    onChange={(e) =>
+                      handleInputChange('projectTitle', e.target.value)
+                    }
+                    placeholder='Enter your project title'
+                    required
                   />
-                  <Label htmlFor='professional-less'>
-                    Professional (less than 5 years)
-                  </Label>
+                  <p className='text-muted-foreground text-xs'>
+                    This is a required question
+                  </p>
                 </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem
-                    value='professional-more'
-                    id='professional-more'
+
+                {/* Brief Overview */}
+                <div className='space-y-2'>
+                  <Label htmlFor='briefOverview'>
+                    Brief Overview 150 words only *
+                    <span className='text-muted-foreground ml-2 text-sm'>
+                      ({wordCount(formData.briefOverview)}/150 words)
+                    </span>
+                  </Label>
+                  <Textarea
+                    id='briefOverview'
+                    value={formData.briefOverview}
+                    onChange={(e) =>
+                      handleInputChange('briefOverview', e.target.value)
+                    }
+                    placeholder='Please describe your idea in your own words'
+                    rows={4}
+                    required
                   />
-                  <Label htmlFor='professional-more'>
-                    Professional (5+ years)
+                </div>
+
+                {/* Application / Use Case */}
+                <div className='space-y-2'>
+                  <Label htmlFor='applicationUseCase'>
+                    Application / Use Case *
                   </Label>
+                  <Textarea
+                    id='applicationUseCase'
+                    value={formData.applicationUseCase}
+                    onChange={(e) =>
+                      handleInputChange('applicationUseCase', e.target.value)
+                    }
+                    placeholder='What problem does your idea solve, and who benefits from it?'
+                    rows={3}
+                    required
+                  />
                 </div>
-              </RadioGroup>
-            </div>
+              </CardContent>
+            </Card>
 
-            {/* Part of Larger Project */}
-            <div className='space-y-3'>
-              <Label>Is this part of a larger ongoing project? *</Label>
-              <RadioGroup
-                value={formData.isPartOfLargerProject}
-                onValueChange={(value) =>
-                  handleInputChange('isPartOfLargerProject', value)
-                }
-              >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='yes' id='larger-yes' />
-                  <Label htmlFor='larger-yes'>Yes</Label>
+            <Card>
+              <CardHeader>
+                <CardTitle>Team & Experience</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {/* Organization/Team Name */}
+                <div className='space-y-2'>
+                  <Label htmlFor='organizationName'>
+                    Organization / Team Name {'(including No)'} (if any) *
+                  </Label>
+                  <Input
+                    id='organizationName'
+                    value={formData.organizationName}
+                    onChange={(e) =>
+                      handleInputChange('organizationName', e.target.value)
+                    }
+                    placeholder='Enter organization or team name'
+                    required
+                  />
                 </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='no' id='larger-no' />
-                  <Label htmlFor='larger-no'>No</Label>
+
+                {/* Experience Level */}
+                <div className='space-y-3'>
+                  <Label>Experience related to this project *</Label>
+                  <RadioGroup
+                    value={formData.experience}
+                    onValueChange={(value) =>
+                      handleInputChange('experience', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='beginner' id='beginner' />
+                      <Label htmlFor='beginner'>Beginner / Hobbyist</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='student' id='student' />
+                      <Label htmlFor='student'>Student</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem
+                        value='professional-less'
+                        id='professional-less'
+                      />
+                      <Label htmlFor='professional-less'>
+                        Professional (less than 5 years)
+                      </Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem
+                        value='professional-more'
+                        id='professional-more'
+                      />
+                      <Label htmlFor='professional-more'>
+                        Professional (5+ years)
+                      </Label>
+                    </div>
+                  </RadioGroup>
                 </div>
-              </RadioGroup>
-            </div>
 
-            {/* Project Duration */}
-            <div className='space-y-2'>
-              <Label htmlFor='projectDuration'>
-                How long have you been working on this project? *
-              </Label>
-              <Input
-                id='projectDuration'
-                value={formData.projectDuration}
-                onChange={(e) =>
-                  handleInputChange('projectDuration', e.target.value)
-                }
-                placeholder='e.g., 6 months, 1 year, just started'
-                required
-              />
-            </div>
-
-            {/* Project Domain */}
-            <div className='space-y-2'>
-              <Label htmlFor='projectDomain'>Project Domain/industry:</Label>
-              <Select
-                value={formData.projectDomain}
-                onValueChange={(value) =>
-                  handleInputChange('projectDomain', value)
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder='Select project domain' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='agriculture'>Agriculture</SelectItem>
-                  <SelectItem value='aquaculture'>Aquaculture</SelectItem>
-                  <SelectItem value='animal-husbandry'>
-                    Animal Husbandry
-                  </SelectItem>
-                  <SelectItem value='assistive-technology'>
-                    Assistive Technology
-                  </SelectItem>
-                  <SelectItem value='automotive-auto-components'>
-                    Automotive & Auto Components
-                  </SelectItem>
-                  <SelectItem value='aviation'>Aviation</SelectItem>
-                  <SelectItem value='aerospace'>Aerospace</SelectItem>
-                  <SelectItem value='biotechnology'>Biotechnology</SelectItem>
-                  <SelectItem value='chemicals'>Chemicals</SelectItem>
-                  <SelectItem value='construction-infrastructure'>
-                    Construction & Infrastructure
-                  </SelectItem>
-                  <SelectItem value='defence'>Defence</SelectItem>
-                  <SelectItem value='drones-unmanned-vehicles'>
-                    Drones & Unmanned Vehicles
-                  </SelectItem>
-                  <SelectItem value='education'>Education</SelectItem>
-                  <SelectItem value='electronics-wearables'>
-                    Electronics & Wearables
-                  </SelectItem>
-                  <SelectItem value='energy-power'>Energy and Power</SelectItem>
-                  <SelectItem value='food-processing-dairy'>
-                    Food Processing & Dairy
-                  </SelectItem>
-                  <SelectItem value='furniture-consumer-products'>
-                    Furniture & Consumer Products
-                  </SelectItem>
-                  <SelectItem value='handicrafts-traditional-crafts'>
-                    Handicrafts and Traditional Crafts
-                  </SelectItem>
-                  <SelectItem value='healthcare-medical-devices'>
-                    Healthcare and Medical Devices
-                  </SelectItem>
-                  <SelectItem value='leather-footwear'>
-                    Leather & Footwear
-                  </SelectItem>
-                  <SelectItem value='manufacturing-special-purpose-machines'>
-                    Manufacturing & Special Purpose Machines
-                  </SelectItem>
-                  <SelectItem value='oil-gas-mining'>
-                    Oil & Gas / Mining
-                  </SelectItem>
-                  <SelectItem value='paper-packaging'>
-                    Paper & Packaging
-                  </SelectItem>
-                  <SelectItem value='social-innovation'>
-                    Social Innovation
-                  </SelectItem>
-                  <SelectItem value='sr-faculty-hod-sfdp'>
-                    Sr Faculty & HOD (SFDP)
-                  </SelectItem>
-                  <SelectItem value='textiles'>Textiles</SelectItem>
-                  <SelectItem value='tourism'>Tourism</SelectItem>
-                  <SelectItem value='others'>Others</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>MVP Validation & Files</CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            {/* Validated MVP */}
-            <div className='space-y-3'>
-              <Label>
-                Have you defined a validated MVP to move to production ready
-                prototype
-              </Label>
-              <RadioGroup
-                value={formData.hasValidatedMVP}
-                onValueChange={(value) =>
-                  handleInputChange('hasValidatedMVP', value)
-                }
-              >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='yes' id='mvp-yes' />
-                  <Label htmlFor='mvp-yes'>Yes</Label>
+                {/* Part of Larger Project */}
+                <div className='space-y-3'>
+                  <Label>Is this part of a larger ongoing project? *</Label>
+                  <RadioGroup
+                    value={formData.isPartOfLargerProject}
+                    onValueChange={(value) =>
+                      handleInputChange('isPartOfLargerProject', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='yes' id='larger-yes' />
+                      <Label htmlFor='larger-yes'>Yes</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='no' id='larger-no' />
+                      <Label htmlFor='larger-no'>No</Label>
+                    </div>
+                  </RadioGroup>
                 </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='no' id='mvp-no' />
-                  <Label htmlFor='mvp-no'>No</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='other' id='mvp-other' />
-                  <Label htmlFor='mvp-other'>Other:</Label>
-                </div>
-              </RadioGroup>
-              {formData.hasValidatedMVP === 'other' && (
-                <Input
-                  value={formData.validatedMVPOther}
-                  onChange={(e) =>
-                    handleInputChange('validatedMVPOther', e.target.value)
-                  }
-                  placeholder='Please specify'
-                />
-              )}
-            </div>
 
-            {/* Reference Files */}
-            <div className='space-y-2'>
-              <Label htmlFor='mvpReference'>
-                Pease attach THE REFERNECE FILES validating your Minimum Viable
-                Product
-              </Label>
-              <div className='flex items-center space-x-2'>
-                <Input
-                  id='mvpReference'
-                  type='file'
-                  onChange={(e) => handleFileChange('mvpReference', e)}
-                  accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                  className='hidden'
-                />
-                <Button
-                  type='button'
-                  variant='outline'
-                  onClick={() =>
-                    document.getElementById('mvpReference')?.click()
-                  }
-                  className='flex items-center space-x-2'
-                >
-                  <Upload className='h-4 w-4' />
-                  <span>Upload MVP Reference Files</span>
-                </Button>
-                {selectedFiles.mvpReference && (
-                  <span className='text-muted-foreground text-sm'>
-                    {selectedFiles.mvpReference.name} (
-                    {(selectedFiles.mvpReference.size / 1024 / 1024).toFixed(2)}{' '}
-                    MB)
-                  </span>
-                )}
-              </div>
-              <p className='text-muted-foreground text-xs'>
-                Upload 1 supported file. Max 10 MB.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+                {/* Project Duration */}
+                <div className='space-y-2'>
+                  <Label htmlFor='projectDuration'>
+                    How long have you been working on this project? *
+                  </Label>
+                  <Input
+                    id='projectDuration'
+                    value={formData.projectDuration}
+                    onChange={(e) =>
+                      handleInputChange('projectDuration', e.target.value)
+                    }
+                    placeholder='e.g., 6 months, 1 year, just started'
+                    required
+                  />
+                </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Services and Support</CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            {/* Services Required */}
-            <div className='space-y-3'>
-              <Label>What are the services / support required: *</Label>
-              <RadioGroup
-                value={formData.servicesRequired}
-                onValueChange={(value) =>
-                  handleInputChange('servicesRequired', value)
-                }
-              >
-                {servicesOptions.map((service) => (
-                  <div key={service} className='flex items-center space-x-2'>
-                    <RadioGroupItem value={service} id={`services-${service}`} />
-                    <Label htmlFor={`services-${service}`}>{service}</Label>
+                {/* Project Domain */}
+                <div className='space-y-2'>
+                  <Label htmlFor='projectDomain'>
+                    Project Domain/industry:
+                  </Label>
+                  <Select
+                    value={formData.projectDomain}
+                    onValueChange={(value) =>
+                      handleInputChange('projectDomain', value)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder='Select project domain' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='agriculture'>Agriculture</SelectItem>
+                      <SelectItem value='aquaculture'>Aquaculture</SelectItem>
+                      <SelectItem value='animal-husbandry'>
+                        Animal Husbandry
+                      </SelectItem>
+                      <SelectItem value='assistive-technology'>
+                        Assistive Technology
+                      </SelectItem>
+                      <SelectItem value='automotive-auto-components'>
+                        Automotive & Auto Components
+                      </SelectItem>
+                      <SelectItem value='aviation'>Aviation</SelectItem>
+                      <SelectItem value='aerospace'>Aerospace</SelectItem>
+                      <SelectItem value='biotechnology'>
+                        Biotechnology
+                      </SelectItem>
+                      <SelectItem value='chemicals'>Chemicals</SelectItem>
+                      <SelectItem value='construction-infrastructure'>
+                        Construction & Infrastructure
+                      </SelectItem>
+                      <SelectItem value='defence'>Defence</SelectItem>
+                      <SelectItem value='drones-unmanned-vehicles'>
+                        Drones & Unmanned Vehicles
+                      </SelectItem>
+                      <SelectItem value='education'>Education</SelectItem>
+                      <SelectItem value='electronics-wearables'>
+                        Electronics & Wearables
+                      </SelectItem>
+                      <SelectItem value='energy-power'>
+                        Energy and Power
+                      </SelectItem>
+                      <SelectItem value='food-processing-dairy'>
+                        Food Processing & Dairy
+                      </SelectItem>
+                      <SelectItem value='furniture-consumer-products'>
+                        Furniture & Consumer Products
+                      </SelectItem>
+                      <SelectItem value='handicrafts-traditional-crafts'>
+                        Handicrafts and Traditional Crafts
+                      </SelectItem>
+                      <SelectItem value='healthcare-medical-devices'>
+                        Healthcare and Medical Devices
+                      </SelectItem>
+                      <SelectItem value='leather-footwear'>
+                        Leather & Footwear
+                      </SelectItem>
+                      <SelectItem value='manufacturing-special-purpose-machines'>
+                        Manufacturing & Special Purpose Machines
+                      </SelectItem>
+                      <SelectItem value='oil-gas-mining'>
+                        Oil & Gas / Mining
+                      </SelectItem>
+                      <SelectItem value='paper-packaging'>
+                        Paper & Packaging
+                      </SelectItem>
+                      <SelectItem value='social-innovation'>
+                        Social Innovation
+                      </SelectItem>
+                      <SelectItem value='sr-faculty-hod-sfdp'>
+                        Sr Faculty & HOD (SFDP)
+                      </SelectItem>
+                      <SelectItem value='textiles'>Textiles</SelectItem>
+                      <SelectItem value='tourism'>Tourism</SelectItem>
+                      <SelectItem value='others'>Others</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>MVP Validation & Files</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {/* Validated MVP */}
+                <div className='space-y-3'>
+                  <Label>
+                    Have you defined a validated MVP to move to production ready
+                    prototype
+                  </Label>
+                  <RadioGroup
+                    value={formData.hasValidatedMVP}
+                    onValueChange={(value) =>
+                      handleInputChange('hasValidatedMVP', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='yes' id='mvp-yes' />
+                      <Label htmlFor='mvp-yes'>Yes</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='no' id='mvp-no' />
+                      <Label htmlFor='mvp-no'>No</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='other' id='mvp-other' />
+                      <Label htmlFor='mvp-other'>Other:</Label>
+                    </div>
+                  </RadioGroup>
+                  {formData.hasValidatedMVP === 'other' && (
+                    <Input
+                      value={formData.validatedMVPOther}
+                      onChange={(e) =>
+                        handleInputChange('validatedMVPOther', e.target.value)
+                      }
+                      placeholder='Please specify'
+                    />
+                  )}
+                </div>
+
+                {/* Reference Files */}
+                <div className='space-y-2'>
+                  <Label htmlFor='mvpReference'>
+                    Pease attach THE REFERNECE FILES validating your Minimum
+                    Viable Product
+                  </Label>
+                  <div className='flex items-center space-x-2'>
+                    <Input
+                      id='mvpReference'
+                      type='file'
+                      onChange={(e) => handleFileChange('mvpReference', e)}
+                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
+                      className='hidden'
+                    />
+                    <Button
+                      type='button'
+                      variant='outline'
+                      onClick={() =>
+                        document.getElementById('mvpReference')?.click()
+                      }
+                      className='flex items-center space-x-2'
+                    >
+                      <Upload className='h-4 w-4' />
+                      <span>Upload MVP Reference Files</span>
+                    </Button>
+                    {selectedFiles.mvpReference && (
+                      <span className='text-muted-foreground text-sm'>
+                        {selectedFiles.mvpReference.name} (
+                        {(
+                          selectedFiles.mvpReference.size /
+                          1024 /
+                          1024
+                        ).toFixed(2)}{' '}
+                        MB)
+                      </span>
+                    )}
                   </div>
-                ))}
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='Other' id='services-other' />
-                  <Label htmlFor='services-other'>Other</Label>
+                  <p className='text-muted-foreground text-xs'>
+                    Upload 1 supported file. Max 10 MB.
+                  </p>
                 </div>
-              </RadioGroup>
-              {formData.servicesRequired === 'Other' && (
-                <Input
-                  value={formData.servicesRequiredOther}
-                  onChange={(e) =>
-                    handleInputChange('servicesRequiredOther', e.target.value)
-                  }
-                  placeholder='Please specify other services'
-                  required
-                />
-              )}
-            </div>
+              </CardContent>
+            </Card>
 
-            {/* Expected Deliverables */}
-            <div className='space-y-2'>
-              <Label htmlFor='expectedDeliverables'>
-                Provide a brief of expected deliverables from the above chosen
-                services *
-              </Label>
-              <Textarea
-                id='expectedDeliverables'
-                value={formData.expectedDeliverables}
-                onChange={(e) =>
-                  handleInputChange('expectedDeliverables', e.target.value)
-                }
-                placeholder='Describe the expected deliverables'
-                rows={3}
-                required
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Testing and Production</CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            {/* Conducted Trials */}
-            <div className='space-y-3'>
-              <Label>
-                Have you already conducted trials or testing? (Yes/No)
-              </Label>
-              <RadioGroup
-                value={formData.hasConductedTrials}
-                onValueChange={(value) =>
-                  handleInputChange('hasConductedTrials', value)
-                }
-              >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='yes' id='trials-yes' />
-                  <Label htmlFor='trials-yes'>Yes</Label>
+            <Card>
+              <CardHeader>
+                <CardTitle>Services and Support</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {/* Services Required */}
+                <div className='space-y-3'>
+                  <Label>What are the services / support required: *</Label>
+                  <RadioGroup
+                    value={formData.servicesRequired}
+                    onValueChange={(value) =>
+                      handleInputChange('servicesRequired', value)
+                    }
+                  >
+                    {servicesOptions.map((service) => (
+                      <div
+                        key={service}
+                        className='flex items-center space-x-2'
+                      >
+                        <RadioGroupItem
+                          value={service}
+                          id={`services-${service}`}
+                        />
+                        <Label htmlFor={`services-${service}`}>{service}</Label>
+                      </div>
+                    ))}
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='Other' id='services-other' />
+                      <Label htmlFor='services-other'>Other</Label>
+                    </div>
+                  </RadioGroup>
+                  {formData.servicesRequired === 'Other' && (
+                    <Input
+                      value={formData.servicesRequiredOther}
+                      onChange={(e) =>
+                        handleInputChange(
+                          'servicesRequiredOther',
+                          e.target.value
+                        )
+                      }
+                      placeholder='Please specify other services'
+                      required
+                    />
+                  )}
                 </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='no' id='trials-no' />
-                  <Label htmlFor='trials-no'>No</Label>
+
+                {/* Expected Deliverables */}
+                <div className='space-y-2'>
+                  <Label htmlFor='expectedDeliverables'>
+                    Provide a brief of expected deliverables from the above
+                    chosen services *
+                  </Label>
+                  <Textarea
+                    id='expectedDeliverables'
+                    value={formData.expectedDeliverables}
+                    onChange={(e) =>
+                      handleInputChange('expectedDeliverables', e.target.value)
+                    }
+                    placeholder='Describe the expected deliverables'
+                    rows={3}
+                    required
+                  />
                 </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='other' id='trials-other' />
-                  <Label htmlFor='trials-other'>Other:</Label>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Testing and Production</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {/* Conducted Trials */}
+                <div className='space-y-3'>
+                  <Label>
+                    Have you already conducted trials or testing? (Yes/No)
+                  </Label>
+                  <RadioGroup
+                    value={formData.hasConductedTrials}
+                    onValueChange={(value) =>
+                      handleInputChange('hasConductedTrials', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='yes' id='trials-yes' />
+                      <Label htmlFor='trials-yes'>Yes</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='no' id='trials-no' />
+                      <Label htmlFor='trials-no'>No</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='other' id='trials-other' />
+                      <Label htmlFor='trials-other'>Other:</Label>
+                    </div>
+                  </RadioGroup>
+                  {formData.hasConductedTrials === 'other' && (
+                    <Input
+                      value={formData.trialsOther}
+                      onChange={(e) =>
+                        handleInputChange('trialsOther', e.target.value)
+                      }
+                      placeholder='Please specify'
+                    />
+                  )}
                 </div>
-              </RadioGroup>
-              {formData.hasConductedTrials === 'other' && (
-                <Input
-                  value={formData.trialsOther}
-                  onChange={(e) =>
-                    handleInputChange('trialsOther', e.target.value)
-                  }
-                  placeholder='Please specify'
-                />
-              )}
-            </div>
 
-            {/* Feedback Results */}
-            {formData.hasConductedTrials === 'yes' && (
-              <div className='space-y-2'>
-                <Label htmlFor='feedbackResults'>
-                  If yes, what feedback or test results need to be addressed in
-                  the next iteration? (Long text) *
-                </Label>
-                <Textarea
-                  id='feedbackResults'
-                  value={formData.feedbackResults}
-                  onChange={(e) =>
-                    handleInputChange('feedbackResults', e.target.value)
-                  }
-                  placeholder='Provide detailed feedback and test results'
-                  rows={4}
-                  required
-                />
-              </div>
-            )}
-
-            {/* Mass Production */}
-            <div className='space-y-3'>
-              <Label>
-                Are you aiming to get the product ready for mass production
-                after this stage? (Yes/No)
-              </Label>
-              <RadioGroup
-                value={formData.aimingMassProduction}
-                onValueChange={(value) =>
-                  handleInputChange('aimingMassProduction', value)
-                }
-              >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='yes' id='mass-prod-yes' />
-                  <Label htmlFor='mass-prod-yes'>Yes</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='no' id='mass-prod-no' />
-                  <Label htmlFor='mass-prod-no'>No</Label>
-                </div>
-              </RadioGroup>
-            </div>
-
-            {/* First Batch Volume */}
-            {formData.aimingMassProduction === 'yes' && (
-              <div className='space-y-2'>
-                <Label htmlFor='firstBatchVolume'>
-                  if yes, What volume are you looking to make for your first
-                  batch ? *
-                </Label>
-                <Input
-                  id='firstBatchVolume'
-                  value={formData.firstBatchVolume}
-                  onChange={(e) =>
-                    handleInputChange('firstBatchVolume', e.target.value)
-                  }
-                  placeholder='Enter first batch volume'
-                  required
-                />
-              </div>
-            )}
-
-            {/* Yearly Production Volume */}
-            {formData.aimingMassProduction === 'yes' && (
-              <div className='space-y-2'>
-                <Label htmlFor='yearlyProductionVolume'>
-                  if yes, what is your estimated average yearly production
-                  volume *
-                </Label>
-                <Input
-                  id='yearlyProductionVolume'
-                  value={formData.yearlyProductionVolume}
-                  onChange={(e) =>
-                    handleInputChange('yearlyProductionVolume', e.target.value)
-                  }
-                  placeholder='Enter yearly production volume'
-                  required
-                />
-              </div>
-            )}
-
-            {/* Packaging Design */}
-            <div className='space-y-3'>
-              <Label>
-                Do you require packaging design and development? (Yes/No)
-              </Label>
-              <RadioGroup
-                value={formData.requirePackaging}
-                onValueChange={(value) =>
-                  handleInputChange('requirePackaging', value)
-                }
-              >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='yes' id='packaging-yes' />
-                  <Label htmlFor='packaging-yes'>Yes</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='no' id='packaging-no' />
-                  <Label htmlFor='packaging-no'>No</Label>
-                </div>
-              </RadioGroup>
-            </div>
-
-            {/* Ongoing Support */}
-            <div className='space-y-3'>
-              <Label>
-                Do you want ongoing technical support after launch? (Yes/No)
-              </Label>
-              <RadioGroup
-                value={formData.ongoingSupport}
-                onValueChange={(value) =>
-                  handleInputChange('ongoingSupport', value)
-                }
-              >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='yes' id='support-yes' />
-                  <Label htmlFor='support-yes'>Yes</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='no' id='support-no' />
-                  <Label htmlFor='support-no'>No</Label>
-                </div>
-              </RadioGroup>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Additional Information</CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            {/* Technical Challenges */}
-            <div className='space-y-2'>
-              <Label htmlFor='technicalChallenges'>
-                Any technical challenges you foresee?/ (Long text) *
-              </Label>
-              <Textarea
-                id='technicalChallenges'
-                value={formData.technicalChallenges}
-                onChange={(e) =>
-                  handleInputChange('technicalChallenges', e.target.value)
-                }
-                placeholder='Describe any technical challenges you anticipate'
-                rows={4}
-                required
-              />
-            </div>
-
-            {/* Parallel Products */}
-            <div className='space-y-2'>
-              <Label htmlFor='parallelProducts'>
-                Have you encountered any parallel product that your idea is also
-                solving? *
-              </Label>
-              <Textarea
-                id='parallelProducts'
-                value={formData.parallelProducts}
-                onChange={(e) =>
-                  handleInputChange('parallelProducts', e.target.value)
-                }
-                placeholder='Describe any similar products or solutions'
-                rows={3}
-                required
-              />
-            </div>
-
-            {/* Background Work */}
-            <div className='space-y-2'>
-              <Label htmlFor='backgroundWork'>
-                What has been your background work towards this project so far? *
-              </Label>
-              <Textarea
-                id='backgroundWork'
-                value={formData.backgroundWork}
-                onChange={(e) =>
-                  handleInputChange('backgroundWork', e.target.value)
-                }
-                placeholder='Describe your background work and progress'
-                rows={4}
-                required
-              />
-            </div>
-
-            {/* Additional Files */}
-            <div className='space-y-2'>
-              <Label htmlFor='additional'>
-                Do you wish share any addition files
-              </Label>
-              <div className='flex items-center space-x-2'>
-                <Input
-                  id='additional'
-                  type='file'
-                  onChange={(e) => handleFileChange('additional', e)}
-                  accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                  className='hidden'
-                  multiple
-                />
-                <Button
-                  type='button'
-                  variant='outline'
-                  onClick={() => document.getElementById('additional')?.click()}
-                  className='flex items-center space-x-2'
-                >
-                  <Upload className='h-4 w-4' />
-                  <span>Upload Additional Files</span>
-                </Button>
-                {selectedFiles.additional && (
-                  <span className='text-muted-foreground text-sm'>
-                    {selectedFiles.additional.name} (
-                    {(selectedFiles.additional.size / 1024 / 1024).toFixed(2)}{' '}
-                    MB)
-                  </span>
+                {/* Feedback Results */}
+                {formData.hasConductedTrials === 'yes' && (
+                  <div className='space-y-2'>
+                    <Label htmlFor='feedbackResults'>
+                      If yes, what feedback or test results need to be addressed
+                      in the next iteration? (Long text) *
+                    </Label>
+                    <Textarea
+                      id='feedbackResults'
+                      value={formData.feedbackResults}
+                      onChange={(e) =>
+                        handleInputChange('feedbackResults', e.target.value)
+                      }
+                      placeholder='Provide detailed feedback and test results'
+                      rows={4}
+                      required
+                    />
+                  </div>
                 )}
-              </div>
-              <p className='text-muted-foreground text-xs'>
-                Upload supported files. Max 10 MB each.
-              </p>
-            </div>
 
-            {/* Funding Source */}
-            <div className='space-y-3'>
-              <Label>Funding source: *</Label>
-              <RadioGroup
-                value={formData.fundingSource}
-                onValueChange={(value) =>
-                  handleInputChange('fundingSource', value)
-                }
+                {/* Mass Production */}
+                <div className='space-y-3'>
+                  <Label>
+                    Are you aiming to get the product ready for mass production
+                    after this stage? (Yes/No)
+                  </Label>
+                  <RadioGroup
+                    value={formData.aimingMassProduction}
+                    onValueChange={(value) =>
+                      handleInputChange('aimingMassProduction', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='yes' id='mass-prod-yes' />
+                      <Label htmlFor='mass-prod-yes'>Yes</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='no' id='mass-prod-no' />
+                      <Label htmlFor='mass-prod-no'>No</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {/* First Batch Volume */}
+                {formData.aimingMassProduction === 'yes' && (
+                  <div className='space-y-2'>
+                    <Label htmlFor='firstBatchVolume'>
+                      if yes, What volume are you looking to make for your first
+                      batch ? *
+                    </Label>
+                    <Input
+                      id='firstBatchVolume'
+                      value={formData.firstBatchVolume}
+                      onChange={(e) =>
+                        handleInputChange('firstBatchVolume', e.target.value)
+                      }
+                      placeholder='Enter first batch volume'
+                      required
+                    />
+                  </div>
+                )}
+
+                {/* Yearly Production Volume */}
+                {formData.aimingMassProduction === 'yes' && (
+                  <div className='space-y-2'>
+                    <Label htmlFor='yearlyProductionVolume'>
+                      if yes, what is your estimated average yearly production
+                      volume *
+                    </Label>
+                    <Input
+                      id='yearlyProductionVolume'
+                      value={formData.yearlyProductionVolume}
+                      onChange={(e) =>
+                        handleInputChange(
+                          'yearlyProductionVolume',
+                          e.target.value
+                        )
+                      }
+                      placeholder='Enter yearly production volume'
+                      required
+                    />
+                  </div>
+                )}
+
+                {/* Packaging Design */}
+                <div className='space-y-3'>
+                  <Label>
+                    Do you require packaging design and development? (Yes/No)
+                  </Label>
+                  <RadioGroup
+                    value={formData.requirePackaging}
+                    onValueChange={(value) =>
+                      handleInputChange('requirePackaging', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='yes' id='packaging-yes' />
+                      <Label htmlFor='packaging-yes'>Yes</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='no' id='packaging-no' />
+                      <Label htmlFor='packaging-no'>No</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {/* Ongoing Support */}
+                <div className='space-y-3'>
+                  <Label>
+                    Do you want ongoing technical support after launch? (Yes/No)
+                  </Label>
+                  <RadioGroup
+                    value={formData.ongoingSupport}
+                    onValueChange={(value) =>
+                      handleInputChange('ongoingSupport', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='yes' id='support-yes' />
+                      <Label htmlFor='support-yes'>Yes</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='no' id='support-no' />
+                      <Label htmlFor='support-no'>No</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Additional Information</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {/* Technical Challenges */}
+                <div className='space-y-2'>
+                  <Label htmlFor='technicalChallenges'>
+                    Any technical challenges you foresee?/ (Long text) *
+                  </Label>
+                  <Textarea
+                    id='technicalChallenges'
+                    value={formData.technicalChallenges}
+                    onChange={(e) =>
+                      handleInputChange('technicalChallenges', e.target.value)
+                    }
+                    placeholder='Describe any technical challenges you anticipate'
+                    rows={4}
+                    required
+                  />
+                </div>
+
+                {/* Parallel Products */}
+                <div className='space-y-2'>
+                  <Label htmlFor='parallelProducts'>
+                    Have you encountered any parallel product that your idea is
+                    also solving? *
+                  </Label>
+                  <Textarea
+                    id='parallelProducts'
+                    value={formData.parallelProducts}
+                    onChange={(e) =>
+                      handleInputChange('parallelProducts', e.target.value)
+                    }
+                    placeholder='Describe any similar products or solutions'
+                    rows={3}
+                    required
+                  />
+                </div>
+
+                {/* Background Work */}
+                <div className='space-y-2'>
+                  <Label htmlFor='backgroundWork'>
+                    What has been your background work towards this project so
+                    far? *
+                  </Label>
+                  <Textarea
+                    id='backgroundWork'
+                    value={formData.backgroundWork}
+                    onChange={(e) =>
+                      handleInputChange('backgroundWork', e.target.value)
+                    }
+                    placeholder='Describe your background work and progress'
+                    rows={4}
+                    required
+                  />
+                </div>
+
+                {/* Additional Files */}
+                <div className='space-y-2'>
+                  <Label htmlFor='additional'>
+                    Do you wish share any addition files
+                  </Label>
+                  <div className='flex items-center space-x-2'>
+                    <Input
+                      id='additional'
+                      type='file'
+                      onChange={(e) => handleFileChange('additional', e)}
+                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
+                      className='hidden'
+                      multiple
+                    />
+                    <Button
+                      type='button'
+                      variant='outline'
+                      onClick={() =>
+                        document.getElementById('additional')?.click()
+                      }
+                      className='flex items-center space-x-2'
+                    >
+                      <Upload className='h-4 w-4' />
+                      <span>Upload Additional Files</span>
+                    </Button>
+                    {selectedFiles.additional && (
+                      <span className='text-muted-foreground text-sm'>
+                        {selectedFiles.additional.name} (
+                        {(selectedFiles.additional.size / 1024 / 1024).toFixed(
+                          2
+                        )}{' '}
+                        MB)
+                      </span>
+                    )}
+                  </div>
+                  <p className='text-muted-foreground text-xs'>
+                    Upload supported files. Max 10 MB each.
+                  </p>
+                </div>
+
+                {/* Funding Source */}
+                <div className='space-y-3'>
+                  <Label>Funding source: *</Label>
+                  <RadioGroup
+                    value={formData.fundingSource}
+                    onValueChange={(value) =>
+                      handleInputChange('fundingSource', value)
+                    }
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='self-funded' id='self-funded' />
+                      <Label htmlFor='self-funded'>Self-funded</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='investors' id='investors' />
+                      <Label htmlFor='investors'>Investors</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='grants' id='grants' />
+                      <Label htmlFor='grants'>Grants</Label>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <RadioGroupItem value='other' id='funding-other' />
+                      <Label htmlFor='funding-other'>Other:</Label>
+                    </div>
+                  </RadioGroup>
+                  {formData.fundingSource === 'other' && (
+                    <Input
+                      value={formData.otherFunding}
+                      onChange={(e) =>
+                        handleInputChange('otherFunding', e.target.value)
+                      }
+                      placeholder='Please specify funding source'
+                    />
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Submit Button */}
+            <div className='flex justify-end space-x-4'>
+              <Button type='button' variant='outline' onClick={onBack}>
+                Cancel
+              </Button>
+              <Button
+                type='submit'
+                disabled={!isFormValid()}
+                className='bg-orange-600 hover:bg-orange-700'
               >
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='self-funded' id='self-funded' />
-                  <Label htmlFor='self-funded'>Self-funded</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='investors' id='investors' />
-                  <Label htmlFor='investors'>Investors</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='grants' id='grants' />
-                  <Label htmlFor='grants'>Grants</Label>
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <RadioGroupItem value='other' id='funding-other' />
-                  <Label htmlFor='funding-other'>Other:</Label>
-                </div>
-              </RadioGroup>
-              {formData.fundingSource === 'other' && (
-                <Input
-                  value={formData.otherFunding}
-                  onChange={(e) =>
-                    handleInputChange('otherFunding', e.target.value)
-                  }
-                  placeholder='Please specify funding source'
-                />
-              )}
+                Submit Validation Form
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Submit Button */}
-        <div className='flex justify-end space-x-4'>
-          <Button type='button' variant='outline' onClick={onBack}>
-            Cancel
-          </Button>
-          <Button
-            type='submit'
-            disabled={!isFormValid()}
-            className='bg-orange-600 hover:bg-orange-700'
-          >
-            Submit Validation Form
-          </Button>
+          </form>
         </div>
-      </form>
-    </div>
       )}
     </>
   );
