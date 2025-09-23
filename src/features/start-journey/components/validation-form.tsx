@@ -16,6 +16,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 interface ValidationFormData {
   projectTitle: string;
@@ -55,7 +56,9 @@ export default function ValidationForm({
   onBack,
   onSubmit
 }: ValidationFormProps) {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
+  const [showAcknowledgment, setShowAcknowledgment] = useState(false);
   const [formData, setFormData] = useState<ValidationFormData>({
     projectTitle: '',
     briefOverview: '',
@@ -153,8 +156,53 @@ export default function ValidationForm({
   };
 
   const handleFinalSubmit = () => {
-    onSubmit(formData);
+    setShowAcknowledgment(true);
   };
+
+  const handleAcknowledgmentClose = () => {
+    setShowAcknowledgment(false);
+    onSubmit(formData);
+    router.push('/dashboard/user-dashboard');
+  };
+
+  // Acknowledgment Popup Component
+  const AcknowledgmentPopup = () => (
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
+      <div className='mx-4 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg'>
+        <div className='mb-6 text-center'>
+          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
+            <CheckCircle className='h-8 w-8 text-green-500' />
+          </div>
+          <h2 className='mb-2 text-xl font-semibold text-gray-900'>Application Submitted Successfully!</h2>
+          <p className='text-sm text-gray-600'>
+            Your validation application has been submitted. We'll review your application and get back to you soon.
+          </p>
+        </div>
+        
+        <div className='mb-6 space-y-3 rounded-lg bg-gray-50 p-4'>
+          <h3 className='font-medium text-gray-900'>What happens next?</h3>
+          <ul className='space-y-2 text-sm text-gray-600'>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>Our team will review your application within 2-3 business days</span>
+            </li>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>You will receive an email notification with the review status</span>
+            </li>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>Track your application status in your User Dashboard</span>
+            </li>
+          </ul>
+        </div>
+        
+        <Button onClick={handleAcknowledgmentClose} className='w-full bg-orange-600 hover:bg-orange-700'>
+          Go to Dashboard
+        </Button>
+      </div>
+    </div>
+  );
 
   const handleBackToEdit = () => {
     setCurrentStep('form');
@@ -442,6 +490,7 @@ export default function ValidationForm({
 
   return (
     <>
+      {showAcknowledgment && <AcknowledgmentPopup />}
       {currentStep === 'review' ? (
         <ReviewPage />
       ) : (

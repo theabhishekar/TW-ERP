@@ -158,7 +158,7 @@ export default function StartJourneyPage() {
       applicationUseCase: data.applicationUseCase || data.useCase
     });
 
-    alert('PD Project submitted successfully and added to dashboard!');
+    alert('PD Project submitted successfully and added to User Dashboard!');
     // Navigate back to main page
     handleBackToJourneys();
   };
@@ -166,7 +166,7 @@ export default function StartJourneyPage() {
   const handleFabProFormSubmit = (data: any) => {
     console.log('FAB & PRO form submitted:', data);
 
-    // Add to dashboard
+    // Add to User Dashboard
     submitFabProOrder(
       {
         quantity: data.quantity || '1',
@@ -176,7 +176,7 @@ export default function StartJourneyPage() {
       `${data.materialType || 'Custom'} Manufacturing Order`
     );
 
-    alert('FAB & PRO order submitted successfully and added to dashboard!');
+    alert('FAB & PRO order submitted successfully and added to User Dashboard!');
     // Navigate back to main page
     handleBackToJourneys();
   };

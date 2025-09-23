@@ -126,7 +126,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
     onSubmit(formData);
-    router.push('/dashboard');
+    router.push('/dashboard/user-dashboard');
   };
 
   // Acknowledgment Popup Component
@@ -156,13 +156,13 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             </li>
             <li className='flex items-start space-x-2'>
               <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
-              <span>Track your application status in your dashboard</span>
+              <span>Track your application status in your User Dashboard</span>
             </li>
           </ul>
         </div>
         
         <Button onClick={handleAcknowledgmentClose} className='w-full'>
-          Go to Dashboard
+          Go to User Dashboard
         </Button>
       </div>
     </div>
