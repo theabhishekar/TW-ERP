@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +28,25 @@ export default function DashboardTables() {
     updatePDProjectStatus,
     updateFabProOrderStatus
   } = useDashboardStore();
+
+  // User state for role-based column visibility
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData.user);
+        }
+      } catch (error) {
+        console.error('Failed to fetch user:', error);
+      }
+    };
+
+    fetchUser();
+  }, []);
 
   // Modal state
   const [showFormModal, setShowFormModal] = useState(false);
@@ -94,18 +113,20 @@ export default function DashboardTables() {
     () =>
       createPDColumns(
         (project) => handleViewForm(project, 'PD'),
-        (project) => handleStatusUpdate(project, 'PD')
+        (project) => handleStatusUpdate(project, 'PD'),
+        user?.role
       ),
-    []
+    [user?.role]
   );
 
   const fabProColumnsWithHandlers = useMemo(
     () =>
       createFabProColumns(
         (order) => handleViewForm(order, 'FAB_PRO'),
-        (order) => handleStatusUpdate(order, 'FAB_PRO')
+        (order) => handleStatusUpdate(order, 'FAB_PRO'),
+        user?.role
       ),
-    []
+    [user?.role]
   );
 
   // Calculate stats
@@ -149,19 +170,20 @@ export default function DashboardTables() {
         </div>
 
         {/* Temporary clear button - remove after testing */}
-        {(pdProjects.length > 0 || fabProOrders.length > 0) && (
-          <Button
-            variant='destructive'
-            size='sm'
-            onClick={() => {
-              if (confirm('Are you sure you want to clear all data?')) {
-                clearPersistentData();
-              }
-            }}
-          >
-            Clear All Data
-          </Button>
-        )}
+        {(pdProjects.length > 0 || fabProOrders.length > 0) &&
+          user?.role !== 'CLIENT' && (
+            <Button
+              variant='destructive'
+              size='sm'
+              onClick={() => {
+                if (confirm('Are you sure you want to clear all data?')) {
+                  clearPersistentData();
+                }
+              }}
+            >
+              Clear All Data
+            </Button>
+          )}
       </div>
 
       {/* Stats Cards */}

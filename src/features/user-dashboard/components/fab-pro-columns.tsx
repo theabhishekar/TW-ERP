@@ -29,118 +29,131 @@ const getStatusColor = (status: ProjectStatus) => {
 
 export const createFabProColumns = (
   onViewForm: (order: FabProOrder) => void,
-  onStatusUpdate: (order: FabProOrder) => void
-): ColumnDef<FabProOrder>[] => [
-  {
-    accessorKey: 'orderId',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Order ID' />
-    ),
-    cell: ({ row }) => (
-      <div className='font-medium'>{row.getValue('orderId')}</div>
-    )
-  },
-  {
-    accessorKey: 'orderName',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Order Name' />
-    ),
-    cell: ({ row }) => (
-      <div className='max-w-[200px] truncate font-medium'>
-        {row.getValue('orderName')}
-      </div>
-    )
-  },
-  {
-    accessorKey: 'customerName',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Customer Name' />
-    ),
-    cell: ({ row }) => (
-      <div className='max-w-[150px] truncate'>
-        {row.getValue('customerName')}
-      </div>
-    )
-  },
-  {
-    accessorKey: 'startDate',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Start Date' />
-    ),
-    cell: ({ row }) => {
-      const date = row.getValue('startDate') as string;
-      return <div>{formatDate(date)}</div>;
-    }
-  },
-  {
-    accessorKey: 'dueDate',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Due Date' />
-    ),
-    cell: ({ row }) => {
-      const date = row.getValue('dueDate') as string;
-      return <div>{formatDate(date)}</div>;
-    }
-  },
-  {
-    accessorKey: 'status',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Status' />
-    ),
-    cell: ({ row }) => {
-      const status = row.getValue('status') as ProjectStatus;
-      return (
-        <Badge variant='outline' className={getStatusColor(status)}>
-          {status}
-        </Badge>
-      );
-    }
-  },
-  {
-    id: 'statusUpdate',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Status Update' />
-    ),
-    cell: ({ row }) => {
-      const order = row.original;
-      return (
-        <Button
-          variant='outline'
-          size='sm'
-          onClick={() => onStatusUpdate(order)}
-          className='flex items-center gap-2'
-        >
-          <Settings className='h-4 w-4' />
-          Update
-        </Button>
-      );
+  onStatusUpdate: (order: FabProOrder) => void,
+  userRole?: string
+): ColumnDef<FabProOrder>[] => {
+  const baseColumns: ColumnDef<FabProOrder>[] = [
+    {
+      accessorKey: 'orderId',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Order ID' />
+      ),
+      cell: ({ row }) => (
+        <div className='font-medium'>{row.getValue('orderId')}</div>
+      )
     },
-    enableSorting: false,
-    enableHiding: false
-  },
-  {
-    id: 'formView',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Form View' />
-    ),
-    cell: ({ row }) => {
-      const order = row.original;
-      return (
-        <Button
-          variant='outline'
-          size='sm'
-          onClick={() => onViewForm(order)}
-          className='flex items-center gap-2'
-        >
-          <Eye className='h-4 w-4' />
-          View
-        </Button>
-      );
+    {
+      accessorKey: 'orderName',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Order Name' />
+      ),
+      cell: ({ row }) => (
+        <div className='max-w-[200px] truncate font-medium'>
+          {row.getValue('orderName')}
+        </div>
+      )
     },
-    enableSorting: false,
-    enableHiding: false
+    {
+      accessorKey: 'startDate',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Start Date' />
+      ),
+      cell: ({ row }) => {
+        const date = row.getValue('startDate') as string;
+        return <div>{formatDate(date)}</div>;
+      }
+    },
+    {
+      accessorKey: 'dueDate',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Due Date' />
+      ),
+      cell: ({ row }) => {
+        const date = row.getValue('dueDate') as string;
+        return <div>{formatDate(date)}</div>;
+      }
+    },
+    {
+      accessorKey: 'status',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Status' />
+      ),
+      cell: ({ row }) => {
+        const status = row.getValue('status') as ProjectStatus;
+        return (
+          <Badge variant='outline' className={getStatusColor(status)}>
+            {status}
+          </Badge>
+        );
+      }
+    },
+    {
+      id: 'formView',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Form View' />
+      ),
+      cell: ({ row }) => {
+        const order = row.original;
+        return (
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => onViewForm(order)}
+            className='flex items-center gap-2'
+          >
+            <Eye className='h-4 w-4' />
+            View
+          </Button>
+        );
+      },
+      enableSorting: false,
+      enableHiding: false
+    }
+  ];
+
+  // Add customer name column for non-client users
+  if (userRole !== 'CLIENT') {
+    baseColumns.splice(2, 0, {
+      accessorKey: 'customerName',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Customer Name' />
+      ),
+      cell: ({ row }) => (
+        <div className='max-w-[150px] truncate'>
+          {row.getValue('customerName')}
+        </div>
+      )
+    });
   }
-];
+
+  // Add status update column for non-client users
+  if (userRole !== 'CLIENT') {
+    baseColumns.splice(-1, 0, {
+      id: 'statusUpdate',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Status Update' />
+      ),
+      cell: ({ row }) => {
+        const order = row.original;
+        return (
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => onStatusUpdate(order)}
+            className='flex items-center gap-2'
+          >
+            <Settings className='h-4 w-4' />
+            Update
+          </Button>
+        );
+      },
+      enableSorting: false,
+      enableHiding: false
+    });
+  }
+
+  return baseColumns;
+};
 
 // Keep the old export for backward compatibility
 export const fabProColumns = createFabProColumns(
