@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 interface TaskCardProps {
   task: Task;
   isOverlay?: boolean;
+  isReadOnly?: boolean;
 }
 
 export type TaskType = 'Task';
@@ -25,7 +26,11 @@ export interface TaskDragData {
   task: Task;
 }
 
-export function TaskCard({ task, isOverlay }: TaskCardProps) {
+export function TaskCard({
+  task,
+  isOverlay,
+  isReadOnly = false
+}: TaskCardProps) {
   const {
     setNodeRef,
     attributes,
@@ -67,15 +72,17 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
       })}
     >
       <CardHeader className='space-between border-secondary relative flex flex-row border-b-2 px-3 py-3'>
-        <Button
-          variant={'ghost'}
-          {...attributes}
-          {...listeners}
-          className='text-secondary-foreground/50 -ml-2 h-auto cursor-grab p-1'
-        >
-          <span className='sr-only'>Move task</span>
-          <IconGripVertical />
-        </Button>
+        {!isReadOnly && (
+          <Button
+            variant={'ghost'}
+            {...attributes}
+            {...listeners}
+            className='text-secondary-foreground/50 -ml-2 h-auto cursor-grab p-1'
+          >
+            <span className='sr-only'>Move task</span>
+            <IconGripVertical />
+          </Button>
+        )}
         <Badge variant={'outline'} className='ml-auto font-semibold'>
           Task
         </Badge>
