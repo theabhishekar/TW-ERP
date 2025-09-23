@@ -41,6 +41,7 @@ export type Task = {
   description?: string;
   status: Status;
   category?: 'PD' | 'FAB_PRO';
+  projectId?: string; // Add projectId to link with dashboard projects
 };
 
 export type State = {
@@ -77,7 +78,7 @@ const initialTasks: Task[] = [
 ];
 
 export type Actions = {
-  addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO') => void;
+  addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO', projectId?: string) => void;
   addCol: (title: string) => void;
   dragTask: (id: string | null) => void;
   removeTask: (title: string) => void;
@@ -85,6 +86,8 @@ export type Actions = {
   setTasks: (updatedTask: Task[]) => void;
   setCols: (cols: Column[]) => void;
   updateCol: (id: UniqueIdentifier, newName: string) => void;
+  updateTaskStatus: (projectId: string, newStatus: Status) => void;
+  addProjectTask: (projectId: string, title: string, category: 'PD' | 'FAB_PRO', status: Status) => void;
 };
 
 export const useTaskStore = create<State & Actions>()(
@@ -93,12 +96,25 @@ export const useTaskStore = create<State & Actions>()(
       tasks: initialTasks,
       columns: defaultCols,
       draggedTask: null,
-      addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO') =>
+      addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO', projectId?: string) =>
         set((state) => ({
           tasks: [
             ...state.tasks,
-            { id: uuid(), title, description, status: 'RFQ_SUBMITTED', category }
+            { id: uuid(), title, description, status: 'RFQ_SUBMITTED', category, projectId }
           ]
+        })),
+      addProjectTask: (projectId: string, title: string, category: 'PD' | 'FAB_PRO', status: Status) =>
+        set((state) => ({
+          tasks: [
+            ...state.tasks,
+            { id: uuid(), title, status, category, projectId }
+          ]
+        })),
+      updateTaskStatus: (projectId: string, newStatus: Status) =>
+        set((state) => ({
+          tasks: state.tasks.map((task) =>
+            task.projectId === projectId ? { ...task, status: newStatus } : task
+          )
         })),
       updateCol: (id: UniqueIdentifier, newName: string) =>
         set((state) => ({

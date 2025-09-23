@@ -1,7 +1,6 @@
 import { useDashboardStore } from '../store/dashboard-store';
-import { useTaskStore } from '@/features/kanban/utils/store';
 
-// Utility to generate IDs
+// Utility to generate IDs (keeping for compatibility, but dashboard store will generate its own)
 export const generateProjectId = () => `PD-${Date.now().toString().slice(-6)}`;
 export const generateOrderId = () => `FP-${Date.now().toString().slice(-6)}`;
 
@@ -26,7 +25,6 @@ export interface FabProFormSubmission {
 // Hook to handle form submissions
 export const useFormIntegration = () => {
   const { addPDProject, addFabProOrder } = useDashboardStore();
-  const { addTask } = useTaskStore();
 
   const submitPDProject = (formData: PDFormSubmission) => {
     // Extract relevant information and generate missing data
@@ -49,20 +47,18 @@ export const useFormIntegration = () => {
 
     const projectId = generateProjectId();
     
+    // Add to dashboard (this will automatically sync to kanban)
     addPDProject({
       projectId,
       projectName,
       customerName,
       startDate,
-      dueDate: dueDate.toISOString().split('T')[0]
+      dueDate: dueDate.toISOString().split('T')[0],
+      briefOverview: formData.briefOverview,
+      applicationUseCase: formData.applicationUseCase,
+      projectDuration: formData.projectDuration,
+      organizationName: formData.organizationName
     });
-    
-    // Add to kanban board
-    addTask(
-      `${projectName} - ${customerName}`,
-      formData.briefOverview || formData.applicationUseCase || 'PD Project',
-      'PD'
-    );
   };
 
   const submitFabProOrder = (
@@ -82,20 +78,17 @@ export const useFormIntegration = () => {
 
     const orderId = generateOrderId();
     
+    // Add to dashboard (this will automatically sync to kanban)
     addFabProOrder({
       orderId,
       orderName,
       customerName,
       startDate,
-      dueDate: dueDate.toISOString().split('T')[0]
+      dueDate: dueDate.toISOString().split('T')[0],
+      quantity: formData.quantity,
+      materialType: formData.materialType,
+      processFlow: formData.processFlow
     });
-    
-    // Add to kanban board
-    addTask(
-      `${orderName} - ${customerName}`,
-      `Qty: ${formData.quantity} | Material: ${formData.materialType}`,
-      'FAB_PRO'
-    );
   };
 
   return {

@@ -21,6 +21,8 @@ import type { Column } from './board-column';
 import { BoardColumn, BoardContainer } from './board-column';
 import NewSectionDialog from './new-section-dialog';
 import { TaskCard } from './task-card';
+import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
+import { kanbanToDashboardStatus } from '@/lib/status-sync';
 
 interface KanbanBoardProps {
   viewType: 'PD' | 'FAB_PRO';
@@ -30,6 +32,8 @@ export function KanbanBoard({ viewType }: KanbanBoardProps) {
   // const [columns, setColumns] = useState<Column[]>(defaultCols);
   const columns = useTaskStore((state) => state.columns);
   const setColumns = useTaskStore((state) => state.setCols);
+  const { updatePDProjectStatus, updateFabProOrderStatus } = useDashboardStore();
+  
   const pickedUpTaskColumn = useRef<ColumnId>(
     'RFQ_SUBMITTED'
   );
@@ -65,6 +69,21 @@ export function KanbanBoard({ viewType }: KanbanBoardProps) {
   useEffect(() => {
     useTaskStore.persist.rehydrate();
   }, []);
+  
+  // Helper function to sync kanban status changes back to dashboard
+  const syncStatusToDashboard = (task: Task, newStatus: Status) => {
+    if (!task.projectId) return;
+    
+    console.log('Syncing kanban status change to dashboard:', task.projectId, newStatus);
+    const dashboardStatus = kanbanToDashboardStatus(newStatus);
+    
+    if (task.category === 'PD') {
+      updatePDProjectStatus(task.projectId, dashboardStatus);
+    } else if (task.category === 'FAB_PRO') {
+      updateFabProOrderStatus(task.projectId, dashboardStatus);
+    }
+  };
+  
   if (!isMounted) return;
 
   function getDraggingTaskData(taskId: UniqueIdentifier, columnId: ColumnId) {
@@ -283,7 +302,12 @@ export function KanbanBoard({ viewType }: KanbanBoardProps) {
       const activeTask = tasks[activeIndex];
       const overTask = tasks[overIndex];
       if (activeTask && overTask && activeTask.status !== overTask.status) {
-        activeTask.status = overTask.status;
+        const newStatus = overTask.status;
+        activeTask.status = newStatus;
+        
+        // Sync status change back to dashboard
+        syncStatusToDashboard(activeTask, newStatus);
+        
         setTasks(arrayMove(tasks, activeIndex, overIndex - 1));
       }
 
@@ -297,7 +321,12 @@ export function KanbanBoard({ viewType }: KanbanBoardProps) {
       const activeIndex = tasks.findIndex((t) => t.id === activeId);
       const activeTask = tasks[activeIndex];
       if (activeTask) {
-        activeTask.status = overId as ColumnId;
+        const newStatus = overId as ColumnId;
+        activeTask.status = newStatus;
+        
+        // Sync status change back to dashboard
+        syncStatusToDashboard(activeTask, newStatus);
+        
         setTasks(arrayMove(tasks, activeIndex, activeIndex));
       }
     }
