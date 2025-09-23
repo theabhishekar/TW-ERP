@@ -158,35 +158,6 @@ export default async function ClientDashboard() {
       </div>
 
       <div className='grid gap-6 md:grid-cols-2'>
-        {/* Quick Actions */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Start a new project or order</CardDescription>
-          </CardHeader>
-          <CardContent className='space-y-3'>
-            {userData.crmIntake ? (
-              <Link href='/services'>
-                <Button className='w-full'>
-                  <Plus className='mr-2 h-4 w-4' />
-                  New Project/Order
-                </Button>
-              </Link>
-            ) : (
-              <Link href='/crm-intake'>
-                <Button className='w-full'>Complete CRM Intake First</Button>
-              </Link>
-            )}
-            {userData.crmIntake && (
-              <Link href='/crm-intake'>
-                <Button variant='outline' className='w-full'>
-                  Update Profile Information
-                </Button>
-              </Link>
-            )}
-          </CardContent>
-        </Card>
-
         {/* Recent Projects */}
         <Card>
           <CardHeader>
