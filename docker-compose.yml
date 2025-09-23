@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: tw-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tw_client_portal
+      POSTGRES_USER: tw_user
+      POSTGRES_PASSWORD: tw_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tw_user -d tw_client_portal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    image: node:18-alpine
+    container_name: tw-nextjs-app
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install && npx prisma generate && npm run dev"
+    env_file:
+      - .env.local
+    environment:
+      DATABASE_URL: "postgresql://tw_user:tw_password@postgres:5432/tw_client_portal?schema=public"
+      JWT_SECRET: "your-super-secret-jwt-key-here-change-in-production"
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:

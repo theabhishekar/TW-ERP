@@ -1,12 +1,22 @@
-import { auth } from '@clerk/nextjs/server';
+import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 
 export default async function Dashboard() {
-  const { userId } = await auth();
+  const user = await getCurrentUser();
 
-  if (!userId) {
+  if (!user) {
     return redirect('/auth/sign-in');
-  } else {
-    redirect('/dashboard/overview');
+  }
+
+  // Redirect to role-specific dashboard routes
+  switch (user.role) {
+    case 'ADMIN':
+      return redirect('/admin/dashboard');
+    case 'INTERNAL_USER':
+      return redirect('/internal/dashboard');
+    case 'CLIENT':
+      return redirect('/client/dashboard');
+    default:
+      return redirect('/auth/sign-in');
   }
 }

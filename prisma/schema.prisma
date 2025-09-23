@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  INTERNAL_USER
+  CLIENT
+}
+
+enum UserType {
+  INDIVIDUAL
+  STARTUP
+  INDUSTRY_CORPORATION
+  ACADEMIA_UNIVERSITY
+  VENDOR
+  OTHER
+}
+
+enum PurposeOfVisit {
+  PRODUCT_DEVELOPMENT
+  FABRICATION_MANUFACTURING
+  INCUBATION
+  LEARNING_DEVELOPMENT
+  EVENTS
+  COMMUNITY
+  EXPLORE_TWORKS
+  CAREERS_INTERNSHIPS
+  OTHER
+}
+
+enum DiscoverySource {
+  NEWSLETTER
+  SOCIAL_MEDIA
+  WEBSITE
+  WALK_IN
+  REFERRAL
+  OTHER
+}
+
+enum ProjectStatus {
+  DRAFT
+  SUBMITTED
+  IN_REVIEW
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ServiceType {
+  FABRICATION_PROTOTYPING
+  PRODUCT_DEVELOPMENT
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  password      String?
+  firstName     String?
+  lastName      String?
+  role          UserRole   @default(CLIENT)
+  isVerified    Boolean    @default(false)
+
+  // Relations
+  crmIntake     CRMIntake?
+  projects      Project[]
+  orders        Order[]
+  createdOrders Order[]    @relation("CreatedBy")
+  otpTokens     OTPToken[]
+  sessions      Session[]
+
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model OTPToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String
+  type      OTPType
+  expiresAt DateTime
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+enum OTPType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  LOGIN
+}
+
+model CRMIntake {
+  id                String           @id @default(cuid())
+  userId            String           @unique
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Personal Information
+  fullName          String
+  email             String
+  phone             String
+  organizationName  String?
+
+  // User Type Information
+  userType          UserType
+  otherUserType     String?
+
+  // Purpose and Project Information
+  purposeOfVisit    PurposeOfVisit[]
+  otherPurpose      String?
+  projectDescription String          @db.Text
+
+  // Discovery Information
+  discoverySource   DiscoverySource
+  otherSource       String?
+
+  // Agreement
+  disclaimerAgreed  Boolean          @default(false)
+  agreedAt          DateTime?
+
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  projects          Project[]
+}
+
+model Project {
+  id              String        @id @default(cuid())
+  projectNumber   String        @unique // Format: TW/YY-YY/PROJ/#0000
+
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+
+  crmIntakeId     String?
+  crmIntake       CRMIntake?    @relation(fields: [crmIntakeId], references: [id])
+
+  serviceType     ServiceType
+  title           String
+  description     String        @db.Text
+  status          ProjectStatus @default(DRAFT)
+
+  // Service-specific data stored as JSON
+  formData        Json?
+
+  orders          Order[]
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([projectNumber])
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique // Format: TW/YY-YY/#0000
+
+  projectId       String
+  project         Project       @relation(fields: [projectId], references: [id])
+
+  userId          String        // Client who the order is for
+  user            User          @relation(fields: [userId], references: [id])
+
+  createdById     String        // User who created the order (can be internal user)
+  createdBy       User          @relation("CreatedBy", fields: [createdById], references: [id])
+
+  serviceType     ServiceType
+  status          ProjectStatus @default(SUBMITTED)
+
+  // Order details stored as JSON
+  orderData       Json?
+
+  totalAmount     Decimal?      @db.Decimal(10, 2)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([createdById])
+  @@index([projectId])
+  @@index([orderNumber])
+}
+
+model FiscalYear {
+  id              String        @id @default(cuid())
+  year            String        @unique // Format: YY-YY (e.g., "25-26")
+  startDate       DateTime      // April 1st
+  endDate         DateTime      // March 31st
+  currentProjSeq  Int           @default(0)
+  currentOrderSeq Int           @default(0)
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
