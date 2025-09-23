@@ -11,7 +11,8 @@ import {
   BarChart3,
   TrendingUp,
   Clock,
-  Plus
+  Plus,
+  Kanban
 } from 'lucide-react';
 import Link from 'next/link';
 import DashboardTables from './dashboard-tables';
@@ -86,6 +87,14 @@ export default function UserDashboardPage() {
             </p>
           </div>
           <div className='flex items-center gap-2'>
+            {user?.role === 'CLIENT' && (
+              <Link href='/dashboard/kanban'>
+                <Button variant='outline'>
+                  <Kanban className='mr-2 h-4 w-4' />
+                  Stages
+                </Button>
+              </Link>
+            )}
             <Link href='/dashboard/start-journey'>
               <Button>
                 <Plus className='mr-2 h-4 w-4' />

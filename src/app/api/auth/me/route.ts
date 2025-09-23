@@ -10,12 +10,14 @@ export async function GET() {
     }
 
     return NextResponse.json({
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      role: user.role,
-      isVerified: user.isVerified
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isVerified: user.isVerified
+      }
     });
   } catch (error) {
     console.error('Get current user error:', error);

@@ -104,9 +104,11 @@ export default function AppSidebar() {
           <SidebarMenu>
             {navItems
               .filter((item) => {
-                // Hide Dashboard and Product menus for CLIENT users
+                // Hide Dashboard, Product, and Kanban menus for CLIENT users
                 if (user?.role === 'CLIENT') {
-                  return !['Dashboard', 'Product'].includes(item.title);
+                  return !['Dashboard', 'Product', 'Kanban'].includes(
+                    item.title
+                  );
                 }
                 return true;
               })
@@ -180,27 +182,6 @@ export default function AppSidebar() {
                   <Link href='/admin/users'>
                     <IconUserCircle />
                     <span>Users</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
-
-        {/* Kanban for Admin/Internal only */}
-        {(user?.role === 'ADMIN' || user?.role === 'INTERNAL_USER') && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Tools</SidebarGroupLabel>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  tooltip='Kanban Board'
-                  isActive={pathname === '/dashboard/kanban'}
-                >
-                  <Link href='/dashboard/kanban'>
-                    <Icons.kanban />
-                    <span>Kanban</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
