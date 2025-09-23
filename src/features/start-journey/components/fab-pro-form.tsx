@@ -19,6 +19,7 @@ import { ArrowLeft, Upload, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface FabProFormData {
+  partName: string;
   quantity: string;
   materialType: string;
   materialGrade: string;
@@ -39,6 +40,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [showAcknowledgment, setShowAcknowledgment] = useState(false);
   const [formData, setFormData] = useState<FabProFormData>({
+    partName: '',
     quantity: '',
     materialType: '',
     materialGrade: '',
@@ -88,6 +90,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // Basic validation
     if (
+      !formData.partName ||
       !formData.quantity ||
       !formData.materialType ||
       !formData.requiresQC
@@ -237,6 +240,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Part Name *</Label>
+                <p className='mt-1 text-sm'>{formData.partName || 'Not provided'}</p>
+              </div>
+              <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Quantity required (units) *</Label>
                 <p className='mt-1 text-sm'>{formData.quantity || 'Not provided'}</p>
               </div>
@@ -354,6 +361,23 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             <CardTitle>Basic Information</CardTitle>
           </CardHeader>
           <CardContent className='space-y-4'>
+            {/* Part Name */}
+            <div className='space-y-2'>
+              <Label htmlFor='partName'>Part Name *</Label>
+              <Input
+                id='partName'
+                value={formData.partName}
+                onChange={(e) =>
+                  handleInputChange('partName', e.target.value)
+                }
+                placeholder='Enter part name'
+                required
+              />
+              <p className='text-muted-foreground text-xs'>
+                This is a required question
+              </p>
+            </div>
+
             {/* Quantity Required */}
             <div className='space-y-2'>
               <Label htmlFor='quantity'>Quantity required (units) *</Label>
