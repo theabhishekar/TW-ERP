@@ -57,6 +57,22 @@ export const navItems: NavItem[] = [
     shortcut: ['k', 'k'],
     isActive: false,
     items: [] // No child items
+  },
+  {
+    title: 'Start journey',
+    url: '/dashboard/start-journey',
+    icon: 'rocket',
+    shortcut: ['s', 'j'],
+    isActive: false,
+    items: [] // No child items
+  },
+  {
+    title: 'User Dashboard',
+    url: '/dashboard/user-dashboard',
+    icon: 'user',
+    shortcut: ['u', 'd'],
+    isActive: false,
+    items: [] // No child items
   }
 ];
 

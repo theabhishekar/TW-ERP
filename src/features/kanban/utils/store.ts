@@ -4,12 +4,32 @@ import { persist } from 'zustand/middleware';
 import { UniqueIdentifier } from '@dnd-kit/core';
 import { Column } from '../components/board-column';
 
-export type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';
+export type Status = 'RFQ_SUBMITTED' | 'QUOTE_SUBMITTED' | 'PAYMENT_PENDING' | 'FABRICATION' | 'COMPLETE' | 'CLOSED';
 
 const defaultCols = [
   {
-    id: 'TODO' as const,
-    title: 'Todo'
+    id: 'RFQ_SUBMITTED' as const,
+    title: 'RFQ Submitted'
+  },
+  {
+    id: 'QUOTE_SUBMITTED' as const,
+    title: 'Quote Submitted'
+  },
+  {
+    id: 'PAYMENT_PENDING' as const,
+    title: 'Payment Pending'
+  },
+  {
+    id: 'FABRICATION' as const,
+    title: 'Fabrication'
+  },
+  {
+    id: 'COMPLETE' as const,
+    title: 'Complete'
+  },
+  {
+    id: 'CLOSED' as const,
+    title: 'Closed'
   }
 ] satisfies Column[];
 
@@ -20,6 +40,7 @@ export type Task = {
   title: string;
   description?: string;
   status: Status;
+  category?: 'PD' | 'FAB_PRO';
 };
 
 export type State = {
@@ -31,18 +52,32 @@ export type State = {
 const initialTasks: Task[] = [
   {
     id: 'task1',
-    status: 'TODO',
-    title: 'Project initiation and planning'
+    status: 'RFQ_SUBMITTED',
+    title: 'Project initiation and planning',
+    category: 'PD'
   },
   {
     id: 'task2',
-    status: 'TODO',
-    title: 'Gather requirements from stakeholders'
+    status: 'QUOTE_SUBMITTED',
+    title: 'Gather requirements from stakeholders',
+    category: 'PD'
+  },
+  {
+    id: 'task3',
+    status: 'RFQ_SUBMITTED',
+    title: 'Part fabrication planning',
+    category: 'FAB_PRO'
+  },
+  {
+    id: 'task4',
+    status: 'FABRICATION',
+    title: 'Assembly process design',
+    category: 'FAB_PRO'
   }
 ];
 
 export type Actions = {
-  addTask: (title: string, description?: string) => void;
+  addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO') => void;
   addCol: (title: string) => void;
   dragTask: (id: string | null) => void;
   removeTask: (title: string) => void;
@@ -58,11 +93,11 @@ export const useTaskStore = create<State & Actions>()(
       tasks: initialTasks,
       columns: defaultCols,
       draggedTask: null,
-      addTask: (title: string, description?: string) =>
+      addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO') =>
         set((state) => ({
           tasks: [
             ...state.tasks,
-            { id: uuid(), title, description, status: 'TODO' }
+            { id: uuid(), title, description, status: 'RFQ_SUBMITTED', category }
           ]
         })),
       updateCol: (id: UniqueIdentifier, newName: string) =>

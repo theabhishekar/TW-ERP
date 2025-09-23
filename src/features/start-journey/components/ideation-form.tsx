@@ -1,0 +1,876 @@
+'use client';
+
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ArrowLeft, Upload, CheckCircle, Edit3, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+
+interface IdeationFormData {
+  projectTitle: string;
+  briefOverview: string;
+  applicationUseCase: string;
+  organizationName: string;
+  experience: string;
+  isPartOfLargerProject: string;
+  projectDuration: string;
+  valueProposition: string;
+  threeFunctions: string;
+  coreFeatures: string;
+  technicalChallenges: string;
+  parallelProducts: string;
+  backgroundWork: string;
+  fundingSource: string;
+  otherFunding: string;
+  projectDomain: string;
+  agreeToDisclaimer: boolean;
+}
+
+interface IdeationFormProps {
+  onBack: () => void;
+  onSubmit: (data: IdeationFormData) => void;
+}
+
+export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
+  const router = useRouter();
+  const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
+  const [showAcknowledgment, setShowAcknowledgment] = useState(false);
+  const [formData, setFormData] = useState<IdeationFormData>({
+    projectTitle: '',
+    briefOverview: '',
+    applicationUseCase: '',
+    organizationName: '',
+    experience: '',
+    isPartOfLargerProject: '',
+    projectDuration: '',
+    valueProposition: '',
+    threeFunctions: '',
+    coreFeatures: '',
+    technicalChallenges: '',
+    parallelProducts: '',
+    backgroundWork: '',
+    fundingSource: '',
+    otherFunding: '',
+    projectDomain: '',
+    agreeToDisclaimer: false
+  });
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const handleInputChange = (
+    field: keyof IdeationFormData,
+    value: string | boolean
+  ) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.size <= 10 * 1024 * 1024) {
+      // 10MB limit
+      setSelectedFile(file);
+    } else {
+      alert('File size must be less than 10MB');
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Basic validation
+    if (
+      !formData.projectTitle ||
+      !formData.briefOverview ||
+      !formData.applicationUseCase ||
+      !formData.organizationName ||
+      !formData.experience ||
+      !formData.isPartOfLargerProject ||
+      !formData.projectDuration ||
+      !formData.valueProposition ||
+      !formData.threeFunctions ||
+      !formData.coreFeatures ||
+      !formData.technicalChallenges ||
+      !formData.parallelProducts ||
+      !formData.backgroundWork ||
+      !formData.fundingSource ||
+      !formData.projectDomain ||
+      !formData.agreeToDisclaimer
+    ) {
+      alert('Please fill in all required fields and agree to the disclaimer.');
+      return;
+    }
+
+    // Move to review step instead of immediate submission
+    setCurrentStep('review');
+  };
+
+  const handleFinalSubmit = () => {
+    setShowAcknowledgment(true);
+  };
+
+  const handleAcknowledgmentClose = () => {
+    setShowAcknowledgment(false);
+    onSubmit(formData);
+    router.push('/dashboard');
+  };
+
+  // Acknowledgment Popup Component
+  const AcknowledgmentPopup = () => (
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
+      <div className='mx-4 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg'>
+        <div className='mb-6 text-center'>
+          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
+            <CheckCircle className='h-8 w-8 text-green-500' />
+          </div>
+          <h2 className='mb-2 text-xl font-semibold text-gray-900'>Application Submitted Successfully!</h2>
+          <p className='text-sm text-gray-600'>
+            Thank you for submitting your application. Your submission has been received and is now under review.
+          </p>
+        </div>
+        
+        <div className='mb-6 space-y-3 rounded-lg bg-gray-50 p-4'>
+          <h3 className='font-medium text-gray-900'>What happens next?</h3>
+          <ul className='space-y-2 text-sm text-gray-600'>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>Our team will review your application within 5-7 business days</span>
+            </li>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>You will receive an email notification with the review status</span>
+            </li>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>Track your application status in your dashboard</span>
+            </li>
+          </ul>
+        </div>
+        
+        <Button onClick={handleAcknowledgmentClose} className='w-full'>
+          Go to Dashboard
+        </Button>
+      </div>
+    </div>
+  );
+
+  const handleBackToEdit = () => {
+    setCurrentStep('form');
+  };
+
+  const wordCount = (text: string) =>
+    text
+      .trim()
+      .split(/\s+/)
+      .filter((word) => word.length > 0).length;
+
+  // Helper function to get display value for radio group selections
+  const getExperienceDisplay = (value: string) => {
+    const experienceMap: Record<string, string> = {
+      'beginner': 'Beginner / Hobbyist',
+      'student': 'Student',
+      'professional-less': 'Professional (less than 5 years)',
+      'professional-more': 'Professional (5+ years)'
+    };
+    return experienceMap[value] || value;
+  };
+
+  const getFundingDisplay = (value: string) => {
+    const fundingMap: Record<string, string> = {
+      'self-funded': 'Self-funded',
+      'investors': 'Investors',
+      'grants': 'Grants',
+      'other': 'Other'
+    };
+    return fundingMap[value] || value;
+  };
+
+  // Review Component
+  const ReviewPage = () => (
+    <div className='mx-auto max-w-4xl space-y-6'>
+      {/* Header */}
+      <div className='mb-6 flex items-center space-x-4'>
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={handleBackToEdit}
+          className='flex items-center space-x-2'
+        >
+          <Edit3 className='h-4 w-4' />
+          <span>Back to Edit</span>
+        </Button>
+        <div>
+          <h1 className='text-3xl font-bold'>Review Your Submission</h1>
+          <p className='text-muted-foreground'>
+            Please review your answers before final submission
+          </p>
+        </div>
+      </div>
+
+      <div className='space-y-6'>
+        {/* Project Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Project Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Title / Name</Label>
+                <p className='mt-1 text-sm'>{formData.projectTitle || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Brief Overview ({wordCount(formData.briefOverview)}/150 words)</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.briefOverview || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Application / Use Case</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.applicationUseCase || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Team & Experience Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Team & Experience</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Organization / Team Name</Label>
+                <p className='mt-1 text-sm'>{formData.organizationName || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Experience Level</Label>
+                <p className='mt-1 text-sm'>{getExperienceDisplay(formData.experience) || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Part of Larger Project</Label>
+                <p className='mt-1 text-sm'>{formData.isPartOfLargerProject ? (formData.isPartOfLargerProject === 'yes' ? 'Yes' : 'No') : 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Duration</Label>
+                <p className='mt-1 text-sm'>{formData.projectDuration || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Project Domain</Label>
+                <p className='mt-1 text-sm'>{formData.projectDomain || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Product Details Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Product Details</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Value Proposition ({wordCount(formData.valueProposition)}/150 words)</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.valueProposition || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Three Functions to Validate</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.threeFunctions || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Core Features ({wordCount(formData.coreFeatures)}/150 words)</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.coreFeatures || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Technical Challenges</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.technicalChallenges || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Parallel Products</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.parallelProducts || 'Not provided'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Background Work</Label>
+                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.backgroundWork || 'Not provided'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Additional Information Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Additional Information</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Uploaded File</Label>
+                <p className='mt-1 text-sm'>{selectedFile ? `${selectedFile.name} (${(selectedFile.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Funding Source</Label>
+                <p className='mt-1 text-sm'>
+                  {formData.fundingSource ? getFundingDisplay(formData.fundingSource) : 'Not provided'}
+                  {formData.fundingSource === 'other' && formData.otherFunding && ` - ${formData.otherFunding}`}
+                </p>
+              </div>
+              <div>
+                <Label className='text-sm font-medium text-muted-foreground'>Disclaimer Agreement</Label>
+                <p className='mt-1 text-sm'>{formData.agreeToDisclaimer ? '✅ Agreed' : '❌ Not agreed'}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className='flex justify-between pt-6'>
+          <Button variant='outline' onClick={handleBackToEdit} className='flex items-center space-x-2'>
+            <Edit3 className='h-4 w-4' />
+            <span>Back to Edit</span>
+          </Button>
+          <div className='space-x-4'>
+            <Button variant='outline' onClick={onBack}>
+              Cancel
+            </Button>
+            <Button onClick={handleFinalSubmit} size='lg' className='flex items-center space-x-2'>
+              <CheckCircle className='h-4 w-4' />
+              <span>Submit Final Application</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {showAcknowledgment && <AcknowledgmentPopup />}
+      {currentStep === 'review' ? (
+        <ReviewPage />
+      ) : (
+        <div className='mx-auto max-w-4xl space-y-6'>
+      {/* Header */}
+      <div className='mb-6 flex items-center space-x-4'>
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={onBack}
+          className='flex items-center space-x-2'
+        >
+          <ArrowLeft className='h-4 w-4' />
+          <span>Back</span>
+        </Button>
+        <div>
+          <h1 className='text-3xl font-bold'>Ideation Form</h1>
+          <p className='text-muted-foreground'>
+            TRL 0-3 - Idea / Concept Validation
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className='space-y-6'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Project Information</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            {/* Project Title */}
+            <div className='space-y-2'>
+              <Label htmlFor='projectTitle'>Project Title / Name *</Label>
+              <Input
+                id='projectTitle'
+                value={formData.projectTitle}
+                onChange={(e) =>
+                  handleInputChange('projectTitle', e.target.value)
+                }
+                placeholder='Enter your project title'
+                required
+              />
+              <p className='text-muted-foreground text-xs'>
+                This is a required question
+              </p>
+            </div>
+
+            {/* Brief Overview */}
+            <div className='space-y-2'>
+              <Label htmlFor='briefOverview'>
+                Brief Overview (150 words only) *
+                <span className='text-muted-foreground ml-2 text-sm'>
+                  ({wordCount(formData.briefOverview)}/150 words)
+                </span>
+              </Label>
+              <Textarea
+                id='briefOverview'
+                value={formData.briefOverview}
+                onChange={(e) =>
+                  handleInputChange('briefOverview', e.target.value)
+                }
+                placeholder='Please describe your idea in your own words'
+                rows={4}
+                required
+              />
+            </div>
+
+            {/* Application/Use Case */}
+            <div className='space-y-2'>
+              <Label htmlFor='applicationUseCase'>
+                Application / Use Case *
+              </Label>
+              <Textarea
+                id='applicationUseCase'
+                value={formData.applicationUseCase}
+                onChange={(e) =>
+                  handleInputChange('applicationUseCase', e.target.value)
+                }
+                placeholder='What problem does your idea solve, and who benefits from it?'
+                rows={3}
+                required
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Team & Experience</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            {/* Organization/Team Name */}
+            <div className='space-y-2'>
+              <Label htmlFor='organizationName'>
+                Organization / Team Name (including No) (if any) *
+              </Label>
+              <Input
+                id='organizationName'
+                value={formData.organizationName}
+                onChange={(e) =>
+                  handleInputChange('organizationName', e.target.value)
+                }
+                placeholder='Enter organization or team name'
+                required
+              />
+            </div>
+
+            {/* Experience Level */}
+            <div className='space-y-3'>
+              <Label>Experience related to this project *</Label>
+              <RadioGroup
+                value={formData.experience}
+                onValueChange={(value) =>
+                  handleInputChange('experience', value)
+                }
+              >
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='beginner' id='beginner' />
+                  <Label htmlFor='beginner'>Beginner / Hobbyist</Label>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='student' id='student' />
+                  <Label htmlFor='student'>Student</Label>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem
+                    value='professional-less'
+                    id='professional-less'
+                  />
+                  <Label htmlFor='professional-less'>
+                    Professional (less than 5 years)
+                  </Label>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem
+                    value='professional-more'
+                    id='professional-more'
+                  />
+                  <Label htmlFor='professional-more'>
+                    Professional (5+ years)
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* Part of Larger Project */}
+            <div className='space-y-3'>
+              <Label>Is this part of a larger ongoing project? *</Label>
+              <RadioGroup
+                value={formData.isPartOfLargerProject}
+                onValueChange={(value) =>
+                  handleInputChange('isPartOfLargerProject', value)
+                }
+              >
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='yes' id='larger-yes' />
+                  <Label htmlFor='larger-yes'>Yes</Label>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='no' id='larger-no' />
+                  <Label htmlFor='larger-no'>No</Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* Project Duration */}
+            <div className='space-y-2'>
+              <Label htmlFor='projectDuration'>
+                How long have you been working on this project? *
+              </Label>
+              <Input
+                id='projectDuration'
+                value={formData.projectDuration}
+                onChange={(e) =>
+                  handleInputChange('projectDuration', e.target.value)
+                }
+                placeholder='e.g., 6 months, 1 year, just started'
+                required
+              />
+            </div>
+
+            {/* Project Domain */}
+            <div className='space-y-2'>
+              <Label htmlFor='projectDomain'>Project Domain/Industry *</Label>
+              <Select
+                value={formData.projectDomain}
+                onValueChange={(value) =>
+                  handleInputChange('projectDomain', value)
+                }
+                required
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder='Select project domain' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='agriculture'>Agriculture</SelectItem>
+                  <SelectItem value='aquaculture'>Aquaculture</SelectItem>
+                  <SelectItem value='animal-husbandry'>
+                    Animal Husbandry
+                  </SelectItem>
+                  <SelectItem value='assistive-technology'>
+                    Assistive Technology
+                  </SelectItem>
+                  <SelectItem value='automotive-auto-components'>
+                    Automotive & Auto Components
+                  </SelectItem>
+                  <SelectItem value='aviation'>Aviation</SelectItem>
+                  <SelectItem value='aerospace'>Aerospace</SelectItem>
+                  <SelectItem value='biotechnology'>Biotechnology</SelectItem>
+                  <SelectItem value='chemicals'>Chemicals</SelectItem>
+                  <SelectItem value='construction-infrastructure'>
+                    Construction & Infrastructure
+                  </SelectItem>
+                  <SelectItem value='defence'>Defence</SelectItem>
+                  <SelectItem value='drones-unmanned-vehicles'>
+                    Drones & Unmanned Vehicles
+                  </SelectItem>
+                  <SelectItem value='education'>Education</SelectItem>
+                  <SelectItem value='electronics-wearables'>
+                    Electronics & Wearables
+                  </SelectItem>
+                  <SelectItem value='energy-power'>Energy and Power</SelectItem>
+                  <SelectItem value='food-processing-dairy'>
+                    Food Processing & Dairy
+                  </SelectItem>
+                  <SelectItem value='furniture-consumer-products'>
+                    Furniture & Consumer Products
+                  </SelectItem>
+                  <SelectItem value='handicrafts-traditional-crafts'>
+                    Handicrafts and Traditional Crafts
+                  </SelectItem>
+                  <SelectItem value='healthcare-medical-devices'>
+                    Healthcare and Medical Devices
+                  </SelectItem>
+                  <SelectItem value='leather-footwear'>
+                    Leather & Footwear
+                  </SelectItem>
+                  <SelectItem value='manufacturing-special-purpose-machines'>
+                    Manufacturing & Special Purpose Machines
+                  </SelectItem>
+                  <SelectItem value='oil-gas-mining'>
+                    Oil & Gas / Mining
+                  </SelectItem>
+                  <SelectItem value='paper-packaging'>
+                    Paper & Packaging
+                  </SelectItem>
+                  <SelectItem value='social-innovation'>
+                    Social Innovation
+                  </SelectItem>
+                  <SelectItem value='sr-faculty-hod-sfdp'>
+                    Sr Faculty & HOD (SFDP)
+                  </SelectItem>
+                  <SelectItem value='textiles'>Textiles</SelectItem>
+                  <SelectItem value='tourism'>Tourism</SelectItem>
+                  <SelectItem value='others'>Others</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Product Details</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            {/* Value Proposition */}
+            <div className='space-y-2'>
+              <Label htmlFor='valueProposition'>
+                Value proposition of your product (150 words) *
+                <span className='text-muted-foreground ml-2 text-sm'>
+                  ({wordCount(formData.valueProposition)}/150 words)
+                </span>
+              </Label>
+              <Textarea
+                id='valueProposition'
+                value={formData.valueProposition}
+                onChange={(e) =>
+                  handleInputChange('valueProposition', e.target.value)
+                }
+                placeholder='Describe the value your product brings'
+                rows={4}
+                required
+              />
+            </div>
+
+            {/* Three Functions */}
+            <div className='space-y-2'>
+              <Label htmlFor='threeFunctions'>
+                What are the 3 Functions your idea needs to validate? *
+              </Label>
+              <Textarea
+                id='threeFunctions'
+                value={formData.threeFunctions}
+                onChange={(e) =>
+                  handleInputChange('threeFunctions', e.target.value)
+                }
+                placeholder='List the 3 key functions that need validation'
+                rows={3}
+                required
+              />
+            </div>
+
+            {/* Core Features */}
+            <div className='space-y-2'>
+              <Label htmlFor='coreFeatures'>
+                What is the core Features that your idea needs to validate? (150
+                words) *
+                <span className='text-muted-foreground ml-2 text-sm'>
+                  ({wordCount(formData.coreFeatures)}/150 words)
+                </span>
+              </Label>
+              <Textarea
+                id='coreFeatures'
+                value={formData.coreFeatures}
+                onChange={(e) =>
+                  handleInputChange('coreFeatures', e.target.value)
+                }
+                placeholder='Describe the core features for validation'
+                rows={4}
+                required
+              />
+            </div>
+
+            {/* Technical Challenges */}
+            <div className='space-y-2'>
+              <Label htmlFor='technicalChallenges'>
+                Any technical challenges you foresee? *
+              </Label>
+              <Textarea
+                id='technicalChallenges'
+                value={formData.technicalChallenges}
+                onChange={(e) =>
+                  handleInputChange('technicalChallenges', e.target.value)
+                }
+                placeholder='Describe any technical challenges you anticipate'
+                rows={4}
+                required
+              />
+            </div>
+
+            {/* Parallel Products */}
+            <div className='space-y-2'>
+              <Label htmlFor='parallelProducts'>
+                Have you encountered any parallel product that your idea is also
+                solving? *
+              </Label>
+              <Textarea
+                id='parallelProducts'
+                value={formData.parallelProducts}
+                onChange={(e) =>
+                  handleInputChange('parallelProducts', e.target.value)
+                }
+                placeholder='Describe any similar products or solutions'
+                rows={3}
+                required
+              />
+            </div>
+
+            {/* Background Work */}
+            <div className='space-y-2'>
+              <Label htmlFor='backgroundWork'>
+                What has been your background work towards this project so far? *
+              </Label>
+              <Textarea
+                id='backgroundWork'
+                value={formData.backgroundWork}
+                onChange={(e) =>
+                  handleInputChange('backgroundWork', e.target.value)
+                }
+                placeholder='Describe your previous work on this project'
+                rows={4}
+                required
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Additional Information</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            {/* File Upload */}
+            <div className='space-y-2'>
+              <Label htmlFor='fileUpload'>
+                Do you wish to share any additional files? 
+              </Label>
+              <div className='flex items-center space-x-2'>
+                <Input
+                  id='fileUpload'
+                  type='file'
+                  onChange={handleFileChange}
+                  accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
+                  className='hidden'
+                />
+                <Button
+                  type='button'
+                  variant='outline'
+                  onClick={() => document.getElementById('fileUpload')?.click()}
+                  className='flex items-center space-x-2'
+                >
+                  <Upload className='h-4 w-4' />
+                  <span>Upload File</span>
+                </Button>
+                {selectedFile && (
+                  <span className='text-muted-foreground text-sm'>
+                    {selectedFile.name} (
+                    {(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                  </span>
+                )}
+              </div>
+              <p className='text-muted-foreground text-xs'>
+                Upload 1 supported file. Max 10 MB.
+              </p>
+            </div>
+
+            {/* Funding Source */}
+            <div className='space-y-3'>
+              <Label>Funding source: *</Label>
+              <RadioGroup
+                value={formData.fundingSource}
+                onValueChange={(value) =>
+                  handleInputChange('fundingSource', value)
+                }
+              >
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='self-funded' id='self-funded' />
+                  <Label htmlFor='self-funded'>Self-funded</Label>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='investors' id='investors' />
+                  <Label htmlFor='investors'>Investors</Label>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='grants' id='grants' />
+                  <Label htmlFor='grants'>Grants</Label>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <RadioGroupItem value='other' id='other-funding' />
+                  <Label htmlFor='other-funding'>Other:</Label>
+                </div>
+              </RadioGroup>
+              {formData.fundingSource === 'other' && (
+                <Input
+                  value={formData.otherFunding}
+                  onChange={(e) =>
+                    handleInputChange('otherFunding', e.target.value)
+                  }
+                  placeholder='Please specify other funding source'
+                  className='mt-2'
+                />
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Disclaimer</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='bg-muted rounded-lg p-4'>
+              <p className='text-muted-foreground text-sm leading-relaxed'>
+                The deliverables provided at this stage—research documentation,
+                product requirement definitions, and architectural diagrams—are
+                intended solely to help define and structure your project
+                requirements. These outputs do not represent a finalized product
+                but serve as a foundation to assess feasibility and enable
+                progression to the next stage. By engaging with this process,
+                you acknowledge that the current scope is limited to these
+                preparatory deliverables for product development.
+              </p>
+            </div>
+            <div className='flex items-center space-x-2'>
+              <Checkbox
+                id='disclaimer'
+                checked={formData.agreeToDisclaimer}
+                onCheckedChange={(checked) =>
+                  handleInputChange('agreeToDisclaimer', !!checked)
+                }
+              />
+              <Label htmlFor='disclaimer' className='text-sm'>
+                I agree to the disclaimer above *
+              </Label>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className='flex justify-end space-x-4 pt-6'>
+          <Button type='button' variant='outline' onClick={onBack}>
+            Cancel
+          </Button>
+          <Button type='submit' size='lg'>
+            Submit Ideation Form
+          </Button>
+        </div>
+      </form>
+    </div>
+      )}
+    </>
+  );
+}
