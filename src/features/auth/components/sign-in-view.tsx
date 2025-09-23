@@ -1,17 +1,56 @@
+"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Loader2, Mail } from "lucide-react"
+import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { SignIn as ClerkSignInForm } from '@clerk/nextjs';
-import { GitHubLogoIcon } from '@radix-ui/react-icons';
-import { IconStar } from '@tabler/icons-react';
-import { Metadata } from 'next';
-import Link from 'next/link';
 
-export const metadata: Metadata = {
-  title: 'Authentication',
-  description: 'Authentication forms built using the components.'
-};
+export default function SignInViewPage() {
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
 
-export default function SignInViewPage({ stars }: { stars: number }) {
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError("")
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || "Login failed")
+      }
+
+      // Use window.location to ensure cookies are sent with navigation
+      if (data.user.role === "ADMIN") {
+        window.location.href = "/dashboard"
+      } else if (data.user.role === "INTERNAL_USER") {
+        window.location.href = "/dashboard"
+      } else {
+        window.location.href = "/dashboard"
+      }
+    } catch (error: any) {
+      setError(error.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }
   return (
     <div className='relative h-screen flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0'>
       <Link
@@ -45,10 +84,12 @@ export default function SignInViewPage({ stars }: { stars: number }) {
         <div className='relative z-20 mt-auto'>
           <blockquote className='space-y-2'>
             <p className='text-lg'>
-              &ldquo;Discover our innovative product development services and
-              find the perfect path for your next breakthrough innovation&rdquo;
+              &ldquo;Manufacturing Innovation Incubation Cell,<br />
+              India's Largest Prototyping Center 
+                & <br />Manufacturing Knowledge Partner
+              &rdquo;
             </p>
-            <footer className='text-sm'>T-WORKS FOUNDATION</footer>
+            {/* <footer className='text-sm'>T-WORKS FOUNDATION</footer> */}
           </blockquote>
         </div>
       </div>
@@ -72,11 +113,76 @@ export default function SignInViewPage({ stars }: { stars: number }) {
               <span className='font-display font-medium'>{stars}</span>
             </div> */}
           </Link>
-          <ClerkSignInForm
-            initialValues={{
-              emailAddress: 'your_mail+clerk_test@example.com'
-            }}
-          />
+          <Card className="border-0 shadow-xl w-full">
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl font-bold text-white-900">
+                Welcome back
+              </CardTitle>
+              <CardDescription>
+                Enter your email and password to sign in
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {error && (
+                <Alert className="mb-4" variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email address</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isLoading}
+                    placeholder="your.email@company.com"
+                    className="h-12"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isLoading}
+                    placeholder="Enter your password"
+                    className="h-12"
+                  />
+                </div>
+
+                <Button type="submit" className="w-full h-12" disabled={isLoading}>
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Signing in...
+                    </>
+                  ) : (
+                    "Sign in to T-Works"
+                  )}
+                </Button>
+              </form>
+
+              <div className="mt-6 text-center">
+                <p className="text-sm text-white-600">
+                  Don't have an account?{" "}
+                  <Link
+                    href="/auth/sign-up"
+                    className="font-medium text-white-600 hover:text-white-500 hover:underline"
+                  >
+                    Create account
+                  </Link>
+                </p>
+              </div>
+            </CardContent>
+          </Card>
 
           <p className='text-muted-foreground px-8 text-center text-sm'>
             By clicking continue, you agree to our{' '}

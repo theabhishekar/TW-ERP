@@ -1,9 +1,176 @@
-import { UserProfile } from '@clerk/nextjs';
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { User, Mail, Calendar, Shield } from 'lucide-react';
+
+interface UserData {
+  id: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  role: string;
+  isVerified: boolean;
+  createdAt: string;
+}
 
 export default function ProfileViewPage() {
+  const [user, setUser] = useState<UserData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData.user);
+        }
+      } catch (error) {
+        console.error('Failed to fetch user:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className='flex w-full flex-col p-4'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Loading Profile...</CardTitle>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className='flex w-full flex-col p-4'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Profile Not Found</CardTitle>
+            <CardDescription>Unable to load your profile information.</CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
   return (
-    <div className='flex w-full flex-col p-4'>
-      <UserProfile />
+    <div className='flex w-full flex-col p-4 space-y-6'>
+      <div>
+        <h2 className="text-3xl font-bold tracking-tight">Profile</h2>
+        <p className="text-muted-foreground">
+          Manage your account settings and preferences.
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <User className="h-5 w-5" />
+            Personal Information
+          </CardTitle>
+          <CardDescription>
+            Your basic account information and details.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="firstName">First Name</Label>
+              <Input
+                id="firstName"
+                value={user.firstName || ''}
+                disabled
+                className="bg-muted"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Last Name</Label>
+              <Input
+                id="lastName"
+                value={user.lastName || ''}
+                disabled
+                className="bg-muted"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="email" className="flex items-center gap-2">
+              <Mail className="h-4 w-4" />
+              Email Address
+            </Label>
+            <Input
+              id="email"
+              value={user.email}
+              disabled
+              className="bg-muted"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5" />
+            Account Status
+          </CardTitle>
+          <CardDescription>
+            Your account role and verification status.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <Label>Role</Label>
+            <Badge variant="outline">
+              {user.role.replace('_', ' ')}
+            </Badge>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <Label>Verification Status</Label>
+            <Badge variant={user.isVerified ? "default" : "secondary"}>
+              {user.isVerified ? "Verified" : "Pending"}
+            </Badge>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <Label className="flex items-center gap-2">
+              <Calendar className="h-4 w-4" />
+              Member Since
+            </Label>
+            <span className="text-sm text-muted-foreground">
+              {new Date(user.createdAt).toLocaleDateString()}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Update Profile</CardTitle>
+          <CardDescription>
+            Contact support to update your profile information.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button variant="outline" disabled>
+            Request Profile Update
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }
