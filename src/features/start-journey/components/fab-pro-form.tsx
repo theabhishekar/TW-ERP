@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Upload, CheckCircle, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface FabProFormData {
@@ -28,6 +28,22 @@ interface FabProFormData {
   subProcess: string;
   postProcessing: string;
   qcNotes: string;
+}
+
+interface ProcessStep {
+  id: string;
+  step: string;
+}
+
+interface RecordedForm {
+  id: string;
+  formData: FabProFormData;
+  selectedFiles: {
+    advanced: File | null;
+    drawing2d: File | null;
+    engineeringDesign: File | null;
+  };
+  processSteps: ProcessStep[];
 }
 
 interface FabProFormProps {
@@ -54,10 +70,23 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [selectedFiles, setSelectedFiles] = useState<{
     advanced: File | null;
     drawing2d: File | null;
+    engineeringDesign: File | null;
   }>({
     advanced: null,
-    drawing2d: null
+    drawing2d: null,
+    engineeringDesign: null
   });
+
+  const [processSteps, setProcessSteps] = useState<ProcessStep[]>([
+    { id: '1', step: '' },
+    { id: '2', step: '' },
+    { id: '3', step: '' },
+    { id: '4', step: '' }
+  ]);
+
+  const [recordedForms, setRecordedForms] = useState<RecordedForm[]>([]);
+  const [showTableView, setShowTableView] = useState(false);
+  const [showAdvanceForm, setShowAdvanceForm] = useState(false);
 
   const handleInputChange = (
     field: keyof FabProFormData,
@@ -70,7 +99,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   };
 
   const handleFileChange = (
-    fileType: 'advanced' | 'drawing2d',
+    fileType: 'advanced' | 'drawing2d' | 'engineeringDesign',
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
@@ -101,8 +130,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // If QC is required, additional fields and files are mandatory
     if (formData.requiresQC === 'yes') {
-      if (!formData.processFlow || !selectedFiles.advanced || !selectedFiles.drawing2d) {
-        alert('QC verification requires process flow, advanced documentation, and 2D file upload.');
+      if (!formData.qcNotes || !selectedFiles.advanced || !selectedFiles.drawing2d) {
+        alert('QC verification requires QC notes, advanced documentation, and 2D file upload.');
         return;
       }
     }
@@ -252,8 +281,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 <p className='mt-1 text-sm'>{getMaterialTypeDisplay(formData.materialType) || 'Not provided'}</p>
               </div>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Desired Material Grade / Specification</Label>
-                <p className='mt-1 text-sm'>{formData.materialGrade || 'Not provided'}</p>
+                <Label className='text-sm font-medium text-muted-foreground'>Add Engineering Design File</Label>
+                <p className='mt-1 text-sm'>{selectedFiles.engineeringDesign ? `${selectedFiles.engineeringDesign.name} (${(selectedFiles.engineeringDesign.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
               </div>
               <div>
                 <Label className='text-sm font-medium text-muted-foreground'>Do you require QC verification? *</Label>
@@ -275,15 +304,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             <CardContent className='space-y-4'>
               <div className='space-y-4'>
                 <div>
-                  <Label className='text-sm font-medium text-muted-foreground'>Recommended Process flow for fabrication *</Label>
-                  <p className='mt-1 text-sm'>{getProcessFlowDisplay(formData.processFlow) || 'Not provided'}</p>
+                  <Label className='text-sm font-medium text-muted-foreground'>Desired Material Grade / Specification</Label>
+                  <p className='mt-1 text-sm'>{formData.materialGrade || 'Not provided'}</p>
                 </div>
-                {formData.subProcess && (
-                  <div>
-                    <Label className='text-sm font-medium text-muted-foreground'>Sub Process / Machine Type</Label>
-                    <p className='mt-1 text-sm'>{getSubProcessDisplay(formData.subProcess)}</p>
-                  </div>
-                )}
+
                 <div>
                   <Label className='text-sm font-medium text-muted-foreground'>Post Processing Requirements</Label>
                   <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.postProcessing || 'Not provided'}</p>
@@ -299,6 +323,24 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 <div>
                   <Label className='text-sm font-medium text-muted-foreground'>Attach 2D File *</Label>
                   <p className='mt-1 text-sm'>{selectedFiles.drawing2d ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+                </div>
+                <div>
+                  <Label className='text-sm font-medium text-muted-foreground'>Recommended Process Flow for Fabrication</Label>
+                  <div className='mt-1'>
+                    {processSteps.some(step => step.step.trim()) ? (
+                      <div className='space-y-1'>
+                        {processSteps.map((step, index) => 
+                          step.step.trim() && (
+                            <p key={step.id} className='text-sm'>
+                              <span className='font-medium'>Step {index + 1}:</span> {step.step}
+                            </p>
+                          )
+                        )}
+                      </div>
+                    ) : (
+                      <p className='text-sm text-muted-foreground'>No process steps provided</p>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -427,21 +469,37 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               </p>
             </div>
 
-            {/* Material Grade / Specification */}
+            {/* Engineering Design File Upload */}
             <div className='space-y-2'>
-              <Label htmlFor='materialGrade'>
-                Desired Material Grade / Specification
+              <Label htmlFor='engineeringDesignUpload'>
+                Add Engineering Design File
               </Label>
-              <Input
-                id='materialGrade'
-                value={formData.materialGrade}
-                onChange={(e) =>
-                  handleInputChange('materialGrade', e.target.value)
-                }
-                placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
-              />
+              <div className='flex items-center space-x-2'>
+                <Input
+                  id='engineeringDesignUpload'
+                  type='file'
+                  onChange={(e) => handleFileChange('engineeringDesign', e)}
+                  accept='.pdf,.dwg,.dxf,.step,.stp,.iges,.igs,.jpg,.jpeg,.png'
+                  className='hidden'
+                />
+                <Button
+                  type='button'
+                  variant='outline'
+                  onClick={() => document.getElementById('engineeringDesignUpload')?.click()}
+                  className='flex items-center space-x-2'
+                >
+                  <Upload className='h-4 w-4' />
+                  <span>Upload Design File</span>
+                </Button>
+                {selectedFiles.engineeringDesign && (
+                  <span className='text-muted-foreground text-sm'>
+                    {selectedFiles.engineeringDesign.name} (
+                    {(selectedFiles.engineeringDesign.size / 1024 / 1024).toFixed(2)} MB)
+                  </span>
+                )}
+              </div>
               <p className='text-muted-foreground text-xs'>
-                Optional - specify if you have specific grade requirements
+                Optional - Upload engineering design files. Max 10 MB.
               </p>
             </div>
 
@@ -471,89 +529,25 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             {/* Conditional QC Fields */}
             {formData.requiresQC === 'yes' && (
               <>
-                {/* Process Flow */}
+                {/* Material Grade / Specification */}
                 <div className='space-y-2'>
-                  <Label htmlFor='processFlow'>
-                    Recommended Process flow for fabrication *
+                  <Label htmlFor='materialGrade'>
+                    Desired Material Grade / Specification
                   </Label>
-                  <Select
-                    value={formData.processFlow}
-                    onValueChange={(value) =>
-                      handleInputChange('processFlow', value)
+                  <Input
+                    id='materialGrade'
+                    value={formData.materialGrade}
+                    onChange={(e) =>
+                      handleInputChange('materialGrade', e.target.value)
                     }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder='Select fabrication process' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value='cnc-machining'>CNC Machining</SelectItem>
-                      <SelectItem value='casting'>Casting</SelectItem>
-                      <SelectItem value='sheet-metal'>Sheet Metal Forming</SelectItem>
-                      <SelectItem value='injection-molding'>Injection Molding</SelectItem>
-                      <SelectItem value='3d-printing'>Additive Manufacturing (3D Printing)</SelectItem>
-                      <SelectItem value='forging'>Forging</SelectItem>
-                      <SelectItem value='welding'>Welding</SelectItem>
-                      <SelectItem value='other'>Other</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
+                  />
                   <p className='text-muted-foreground text-xs'>
-                    Step by step process of how you would like to proceed with fabrication
+                    Optional - specify if you have specific grade requirements
                   </p>
                 </div>
 
-                {/* Sub Process */}
-                {formData.processFlow && (
-                  <div className='space-y-2'>
-                    <Label htmlFor='subProcess'>
-                      Sub Process / Machine Type
-                    </Label>
-                    <Select
-                      value={formData.subProcess}
-                      onValueChange={(value) =>
-                        handleInputChange('subProcess', value)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder='Select sub process' />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {formData.processFlow === '3d-printing' && (
-                          <>
-                            <SelectItem value='fdm-abs'>FDM - ABS</SelectItem>
-                            <SelectItem value='fdm-petg'>FDM - PETG</SelectItem>
-                            <SelectItem value='fdm-pla'>FDM - PLA</SelectItem>
-                            <SelectItem value='sla-resin'>SLA - Resin</SelectItem>
-                            <SelectItem value='sls-nylon'>SLS - Nylon</SelectItem>
-                          </>
-                        )}
-                        {formData.processFlow === 'cnc-machining' && (
-                          <>
-                            <SelectItem value='3-axis'>3-Axis CNC</SelectItem>
-                            <SelectItem value='4-axis'>4-Axis CNC</SelectItem>
-                            <SelectItem value='5-axis'>5-Axis CNC</SelectItem>
-                            <SelectItem value='lathe'>CNC Lathe</SelectItem>
-                          </>
-                        )}
-                        {formData.processFlow === 'casting' && (
-                          <>
-                            <SelectItem value='sand-casting'>Sand Casting</SelectItem>
-                            <SelectItem value='investment-casting'>Investment Casting</SelectItem>
-                            <SelectItem value='die-casting'>Die Casting</SelectItem>
-                          </>
-                        )}
-                        {formData.processFlow === 'sheet-metal' && (
-                          <>
-                            <SelectItem value='laser-cutting'>Laser Cutting</SelectItem>
-                            <SelectItem value='punching'>Punching</SelectItem>
-                            <SelectItem value='bending'>Bending</SelectItem>
-                            <SelectItem value='stamping'>Stamping</SelectItem>
-                          </>
-                        )}
-                        <SelectItem value='other'>Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
+
 
                 {/* Post Processing */}
                 <div className='space-y-2'>
@@ -574,7 +568,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 {/* QC Notes */}
                 <div className='space-y-2'>
                   <Label htmlFor='qcNotes'>
-                    QC Notes & Remarks
+                    QC Notes & Remarks *
                   </Label>
                   <Textarea
                     id='qcNotes'
@@ -584,7 +578,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     }
                     placeholder='tolerances, inspection points, test requirements, critical dimensions, certifications etc.'
                     rows={4}
+                    required
                   />
+                  <p className='text-muted-foreground text-xs'>
+                    This is a required question
+                  </p>
                 </div>
 
                 {/* Advanced Documentation Upload */}
@@ -633,6 +631,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       onChange={(e) => handleFileChange('drawing2d', e)}
                       accept='.pdf,.dwg,.dxf,.jpg,.jpeg,.png'
                       className='hidden'
+                      required
                     />
                     <Button
                       type='button'
@@ -651,22 +650,228 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload 2D technical drawings. Max 10 MB.
+                    Required when QC verification is selected. Max 10 MB.
+                  </p>
+                </div>
+
+                {/* Recommended Process Flow Table */}
+                <div className='space-y-2'>
+                  <Label>Recommended Process Flow for Fabrication</Label>
+                  <div className='border rounded-lg overflow-hidden'>
+                    <table className='w-full'>
+                      <thead className='bg-gray-50'>
+                        <tr>
+                          <th className='px-4 py-2 text-left text-sm font-medium'>Step</th>
+                          <th className='px-4 py-2 text-left text-sm font-medium'>Process Description</th>
+                          <th className='px-4 py-2 text-center text-sm font-medium'>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {processSteps.map((step, index) => (
+                          <tr key={step.id} className='border-t'>
+                            <td className='px-4 py-2 text-sm font-medium'>Step {index + 1}</td>
+                            <td className='px-4 py-2'>
+                              <Input
+                                value={step.step}
+                                onChange={(e) => {
+                                  const newSteps = [...processSteps];
+                                  newSteps[index].step = e.target.value;
+                                  setProcessSteps(newSteps);
+                                }}
+                                placeholder={`Enter step ${index + 1} description`}
+                                className='border-0 focus:ring-0'
+                              />
+                            </td>
+                            <td className='px-4 py-2 text-center'>
+                              {processSteps.length > 4 && (
+                                <Button
+                                  type='button'
+                                  variant='ghost'
+                                  size='sm'
+                                  onClick={() => {
+                                    setProcessSteps(processSteps.filter((_, i) => i !== index));
+                                  }}
+                                >
+                                  <Trash2 className='h-4 w-4 text-red-500' />
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    size='sm'
+                    onClick={() => {
+                      const newStep = {
+                        id: (processSteps.length + 1).toString(),
+                        step: ''
+                      };
+                      setProcessSteps([...processSteps, newStep]);
+                    }}
+                    className='flex items-center space-x-2'
+                  >
+                    <Plus className='h-4 w-4' />
+                    <span>Add Step</span>
+                  </Button>
+                  <p className='text-muted-foreground text-xs'>
+                    Optional - Describe the step-by-step fabrication process
                   </p>
                 </div>
               </>
             )}
+            
+            {/* Submit Buttons inside card */}
+            <div className='flex justify-end space-x-4 pt-6 border-t'>
+              <Button type='button' variant='outline' onClick={onBack}>
+                Cancel
+              </Button>
+              <Button type='submit' size='lg'>
+                Submit FAB & PRO Form
+              </Button>
+            </div>
           </CardContent>
         </Card>
-
-        <div className='flex justify-end space-x-4 pt-6'>
-          <Button type='button' variant='outline' onClick={onBack}>
-            Cancel
-          </Button>
-          <Button type='submit' size='lg'>
-            Submit FAB & PRO Form
+        
+        {/* Plus button outside card */}
+        <div className='flex justify-center'>
+          <Button
+            type='button'
+            variant='outline'
+            size='lg'
+            className='rounded-full w-12 h-12 p-0'
+            onClick={() => {
+              // Record current form data
+              const newRecord: RecordedForm = {
+                id: Date.now().toString(),
+                formData: { ...formData },
+                selectedFiles: { ...selectedFiles },
+                processSteps: [...processSteps]
+              };
+              setRecordedForms([...recordedForms, newRecord]);
+              
+              // Reset form
+              setFormData({
+                partName: '',
+                quantity: '',
+                materialType: '',
+                materialGrade: '',
+                requiresQC: '',
+                processFlow: '',
+                subProcess: '',
+                postProcessing: '',
+                qcNotes: ''
+              });
+              setSelectedFiles({
+                advanced: null,
+                drawing2d: null,
+                engineeringDesign: null
+              });
+              setProcessSteps([
+                { id: '1', step: '' },
+                { id: '2', step: '' },
+                { id: '3', step: '' },
+                { id: '4', step: '' }
+              ]);
+              
+              // Show table view
+              setShowTableView(true);
+            }}
+          >
+            <Plus className='h-6 w-6' />
           </Button>
         </div>
+        
+        {/* Recorded Forms Table View */}
+        {showTableView && recordedForms.length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className='flex justify-between items-center'>
+                <CardTitle>Recorded Parts</CardTitle>
+                <Button
+                  onClick={() => setShowAdvanceForm(true)}
+                  variant='default'
+                >
+                  Advance
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className='overflow-x-auto'>
+                <table className='w-full border-collapse border border-gray-300'>
+                  <thead>
+                    <tr className='bg-gray-50'>
+                      <th className='border border-gray-300 px-4 py-2 text-left'>Part Name</th>
+                      <th className='border border-gray-300 px-4 py-2 text-left'>Quantity</th>
+                      <th className='border border-gray-300 px-4 py-2 text-left'>Material Type</th>
+                      <th className='border border-gray-300 px-4 py-2 text-left'>QC Required</th>
+                      <th className='border border-gray-300 px-4 py-2 text-left'>Files</th>
+                      <th className='border border-gray-300 px-4 py-2 text-left'>Process Steps</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recordedForms.map((record) => (
+                      <tr key={record.id}>
+                        <td className='border border-gray-300 px-4 py-2'>{record.formData.partName}</td>
+                        <td className='border border-gray-300 px-4 py-2'>{record.formData.quantity}</td>
+                        <td className='border border-gray-300 px-4 py-2'>{getMaterialTypeDisplay(record.formData.materialType)}</td>
+                        <td className='border border-gray-300 px-4 py-2'>{record.formData.requiresQC === 'yes' ? 'Yes' : 'No'}</td>
+                        <td className='border border-gray-300 px-4 py-2'>
+                          <div className='text-xs space-y-1'>
+                            {record.selectedFiles.engineeringDesign && <div>Design: ✓</div>}
+                            {record.selectedFiles.advanced && <div>Advanced: ✓</div>}
+                            {record.selectedFiles.drawing2d && <div>2D File: ✓</div>}
+                          </div>
+                        </td>
+                        <td className='border border-gray-300 px-4 py-2'>
+                          <div className='text-xs space-y-1'>
+                            {record.processSteps.filter(step => step.step.trim()).map((step, index) => (
+                              <div key={step.id}>Step {index + 1}: {step.step.substring(0, 30)}...</div>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        
+        {/* Advance Form */}
+        {showAdvanceForm && (
+          <Card>
+            <CardHeader>
+              <div className='flex justify-between items-center'>
+                <CardTitle>New FAB & PRO Form</CardTitle>
+                <Button
+                  onClick={() => setShowAdvanceForm(false)}
+                  variant='outline'
+                  size='sm'
+                >
+                  Close
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className='text-muted-foreground mb-4'>
+                Fill out this advanced form for additional parts or specifications.
+              </p>
+              {/* This would be the new FAB & PRO form - for now showing placeholder */}
+              <div className='border-2 border-dashed border-gray-300 rounded-lg p-8 text-center'>
+                <h3 className='text-lg font-medium mb-2'>New FAB & PRO Form</h3>
+                <p className='text-muted-foreground'>
+                  Advanced form content would go here. This could be the same form structure
+                  or an enhanced version with additional fields.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </form>
     </div>
       )}
