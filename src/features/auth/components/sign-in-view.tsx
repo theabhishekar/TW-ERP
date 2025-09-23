@@ -1,56 +1,62 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, Mail } from "lucide-react"
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export default function SignInViewPage() {
-  const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError("")
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
 
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Login failed")
+        throw new Error(data.error || 'Login failed');
       }
 
       // Use window.location to ensure cookies are sent with navigation
-      if (data.user.role === "ADMIN") {
-        window.location.href = "/dashboard"
-      } else if (data.user.role === "INTERNAL_USER") {
-        window.location.href = "/dashboard"
+      if (data.user.role === 'ADMIN') {
+        window.location.href = '/dashboard';
+      } else if (data.user.role === 'INTERNAL_USER') {
+        window.location.href = '/dashboard';
       } else {
-        window.location.href = "/dashboard"
+        window.location.href = '/dashboard';
       }
     } catch (error: any) {
-      setError(error.message)
+      setError(error.message);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
   return (
     <div className='relative h-screen flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0'>
       <Link
@@ -84,10 +90,10 @@ export default function SignInViewPage() {
         <div className='relative z-20 mt-auto'>
           <blockquote className='space-y-2'>
             <p className='text-lg'>
-              &ldquo;Manufacturing Innovation Incubation Cell,<br />
-              India's Largest Prototyping Center 
-                & <br />Manufacturing Knowledge Partner
-              &rdquo;
+              &ldquo;Manufacturing Innovation Incubation Cell,
+              <br />
+              India&apos;s Largest Prototyping Center & <br />
+              Manufacturing Knowledge Partner &rdquo;
             </p>
             {/* <footer className='text-sm'>T-WORKS FOUNDATION</footer> */}
           </blockquote>
@@ -113,9 +119,9 @@ export default function SignInViewPage() {
               <span className='font-display font-medium'>{stars}</span>
             </div> */}
           </Link>
-          <Card className="border-0 shadow-xl w-full">
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold text-white-900">
+          <Card className='w-full border-0 shadow-xl'>
+            <CardHeader className='text-center'>
+              <CardTitle className='text-white-900 text-2xl font-bold'>
                 Welcome back
               </CardTitle>
               <CardDescription>
@@ -124,58 +130,62 @@ export default function SignInViewPage() {
             </CardHeader>
             <CardContent>
               {error && (
-                <Alert className="mb-4" variant="destructive">
+                <Alert className='mb-4' variant='destructive'>
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
 
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email address</Label>
+              <form onSubmit={handleLogin} className='space-y-4'>
+                <div className='space-y-2'>
+                  <Label htmlFor='email'>Email address</Label>
                   <Input
-                    id="email"
-                    type="email"
+                    id='email'
+                    type='email'
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={isLoading}
-                    placeholder="your.email@company.com"
-                    className="h-12"
+                    placeholder='your.email@company.com'
+                    className='h-12'
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
+                <div className='space-y-2'>
+                  <Label htmlFor='password'>Password</Label>
                   <Input
-                    id="password"
-                    type="password"
+                    id='password'
+                    type='password'
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={isLoading}
-                    placeholder="Enter your password"
-                    className="h-12"
+                    placeholder='Enter your password'
+                    className='h-12'
                   />
                 </div>
 
-                <Button type="submit" className="w-full h-12" disabled={isLoading}>
+                <Button
+                  type='submit'
+                  className='h-12 w-full'
+                  disabled={isLoading}
+                >
                   {isLoading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className='mr-2 h-4 w-4 animate-spin' />
                       Signing in...
                     </>
                   ) : (
-                    "Sign in to T-Works"
+                    'Sign in to T-Works'
                   )}
                 </Button>
               </form>
 
-              <div className="mt-6 text-center">
-                <p className="text-sm text-white-600">
-                  Don't have an account?{" "}
+              <div className='mt-6 text-center'>
+                <p className='text-white-600 text-sm'>
+                  Don&apos;t have an account?{' '}
                   <Link
-                    href="/auth/sign-up"
-                    className="font-medium text-white-600 hover:text-white-500 hover:underline"
+                    href='/auth/sign-up'
+                    className='text-white-600 hover:text-white-500 font-medium hover:underline'
                   >
                     Create account
                   </Link>
