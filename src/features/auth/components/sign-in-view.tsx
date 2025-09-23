@@ -13,7 +13,7 @@ import {
   CardTitle
 } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, Mail } from 'lucide-react';
+import { Loader2, Mail, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -24,6 +24,8 @@ export default function SignInViewPage() {
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [step, setStep] = useState<'login' | 'otp'>('login');
+  const [otp, setOtp] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +42,11 @@ export default function SignInViewPage() {
       const data = await response.json();
 
       if (!response.ok) {
+        if (data.error === 'Please verify your email first') {
+          // Send OTP and switch to OTP verification step
+          await handleSendOTP();
+          return;
+        }
         throw new Error(data.error || 'Login failed');
       }
 
@@ -56,6 +63,66 @@ export default function SignInViewPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSendOTP = async () => {
+    try {
+      const response = await fetch('/api/auth/send-login-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send OTP');
+      }
+
+      setStep('otp');
+      setError('');
+    } catch (error: any) {
+      setError(error.message);
+    }
+  };
+
+  const handleVerifyOTP = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/auth/login-verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'OTP verification failed');
+      }
+
+      // Use window.location to ensure cookies are sent with navigation
+      if (data.user.role === 'ADMIN') {
+        window.location.href = '/dashboard';
+      } else if (data.user.role === 'INTERNAL_USER') {
+        window.location.href = '/dashboard';
+      } else {
+        window.location.href = '/dashboard';
+      }
+    } catch (error: any) {
+      setError(error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleBackToLogin = () => {
+    setStep('login');
+    setOtp('');
+    setError('');
   };
   return (
     <div className='relative h-screen flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0'>
@@ -122,10 +189,12 @@ export default function SignInViewPage() {
           <Card className='w-full border-0 shadow-xl'>
             <CardHeader className='text-center'>
               <CardTitle className='text-white-900 text-2xl font-bold'>
-                Welcome back
+                {step === 'login' ? 'Welcome back' : 'Verify your email'}
               </CardTitle>
               <CardDescription>
-                Enter your email and password to sign in
+                {step === 'login'
+                  ? 'Enter your email and password to sign in'
+                  : 'We sent a verification code to your email address'}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -135,50 +204,115 @@ export default function SignInViewPage() {
                 </Alert>
               )}
 
-              <form onSubmit={handleLogin} className='space-y-4'>
-                <div className='space-y-2'>
-                  <Label htmlFor='email'>Email address</Label>
-                  <Input
-                    id='email'
-                    type='email'
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    disabled={isLoading}
-                    placeholder='your.email@company.com'
-                    className='h-12'
-                  />
-                </div>
+              {step === 'login' ? (
+                <form onSubmit={handleLogin} className='space-y-4'>
+                  <div className='space-y-2'>
+                    <Label htmlFor='email'>Email address</Label>
+                    <Input
+                      id='email'
+                      type='email'
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={isLoading}
+                      placeholder='your.email@company.com'
+                      className='h-12'
+                    />
+                  </div>
 
-                <div className='space-y-2'>
-                  <Label htmlFor='password'>Password</Label>
-                  <Input
-                    id='password'
-                    type='password'
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    disabled={isLoading}
-                    placeholder='Enter your password'
-                    className='h-12'
-                  />
-                </div>
+                  <div className='space-y-2'>
+                    <Label htmlFor='password'>Password</Label>
+                    <Input
+                      id='password'
+                      type='password'
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      disabled={isLoading}
+                      placeholder='Enter your password'
+                      className='h-12'
+                    />
+                  </div>
 
-                <Button
-                  type='submit'
-                  className='h-12 w-full'
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                      Signing in...
-                    </>
-                  ) : (
-                    'Sign in to T-Works'
-                  )}
-                </Button>
-              </form>
+                  <Button
+                    type='submit'
+                    className='h-12 w-full'
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                        Signing in...
+                      </>
+                    ) : (
+                      'Sign in to T-Works'
+                    )}
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyOTP} className='space-y-4'>
+                  <div className='mb-4 text-center'>
+                    <Mail className='mx-auto h-12 w-12 text-gray-400' />
+                    <p className='mt-2 text-sm text-gray-600'>
+                      We've sent a verification code to <strong>{email}</strong>
+                    </p>
+                  </div>
+
+                  <div className='space-y-2'>
+                    <Label htmlFor='otp'>Verification code</Label>
+                    <Input
+                      id='otp'
+                      type='text'
+                      placeholder='Enter 6-digit code'
+                      maxLength={6}
+                      required
+                      value={otp}
+                      onChange={(e) =>
+                        setOtp(e.target.value.replace(/\D/g, ''))
+                      }
+                      disabled={isLoading}
+                      className='h-12 text-center text-lg tracking-widest'
+                    />
+                  </div>
+
+                  <Button
+                    type='submit'
+                    className='h-12 w-full'
+                    disabled={isLoading || otp.length !== 6}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                        Verifying...
+                      </>
+                    ) : (
+                      'Verify and Sign In'
+                    )}
+                  </Button>
+
+                  <Button
+                    type='button'
+                    variant='outline'
+                    className='h-12 w-full'
+                    onClick={handleBackToLogin}
+                    disabled={isLoading}
+                  >
+                    <ArrowLeft className='mr-2 h-4 w-4' />
+                    Back to login
+                  </Button>
+
+                  <div className='text-center'>
+                    <button
+                      type='button'
+                      className='text-sm text-gray-600 underline hover:text-gray-800'
+                      onClick={handleSendOTP}
+                      disabled={isLoading}
+                    >
+                      Didn't receive the code? Resend
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <div className='mt-6 text-center'>
                 <p className='text-white-600 text-sm'>
