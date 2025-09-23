@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Table,
   TableBody,
@@ -18,7 +19,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Pencil, Trash } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash, Search } from 'lucide-react';
 
 interface User {
   id: string;
@@ -41,6 +42,25 @@ interface UsersTableProps {
 
 export function UsersTable({ users }: UsersTableProps) {
   const [loading, setLoading] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredUsers = useMemo(() => {
+    if (!searchTerm) return users;
+
+    return users.filter((user) => {
+      const fullName =
+        `${user.firstName || ''} ${user.lastName || ''}`.toLowerCase();
+      const email = user.email.toLowerCase();
+      const role = user.role.toLowerCase();
+      const search = searchTerm.toLowerCase();
+
+      return (
+        fullName.includes(search) ||
+        email.includes(search) ||
+        role.includes(search)
+      );
+    });
+  }, [users, searchTerm]);
 
   const handleDeleteUser = async (userId: string) => {
     if (!confirm('Are you sure you want to delete this user?')) return;
@@ -71,76 +91,100 @@ export function UsersTable({ users }: UsersTableProps) {
   };
 
   return (
-    <div className='rounded-md border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Projects</TableHead>
-            <TableHead>Orders</TableHead>
-            <TableHead>Joined</TableHead>
-            <TableHead className='text-right'>Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {users.map((user) => (
-            <TableRow key={user.id}>
-              <TableCell className='font-medium'>
-                {user.firstName && user.lastName
-                  ? `${user.firstName} ${user.lastName}`
-                  : '—'}
-              </TableCell>
-              <TableCell>{user.email}</TableCell>
-              <TableCell>
-                <Badge
-                  variant='outline'
-                  className={roleColors[user.role as keyof typeof roleColors]}
-                >
-                  {user.role.replace('_', ' ')}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                <Badge variant={user.isVerified ? 'default' : 'secondary'}>
-                  {user.isVerified ? 'Verified' : 'Pending'}
-                </Badge>
-              </TableCell>
-              <TableCell>{user._count.projects}</TableCell>
-              <TableCell>{user._count.orders}</TableCell>
-              <TableCell>
-                {new Date(user.createdAt).toLocaleDateString()}
-              </TableCell>
-              <TableCell className='text-right'>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant='ghost' className='h-8 w-8 p-0'>
-                      <span className='sr-only'>Open menu</span>
-                      <MoreHorizontal className='h-4 w-4' />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end'>
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem>
-                      <Pencil className='mr-2 h-4 w-4' />
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => handleDeleteUser(user.id)}
-                      className='text-red-600'
-                      disabled={loading === user.id}
-                    >
-                      <Trash className='mr-2 h-4 w-4' />
-                      {loading === user.id ? 'Deleting...' : 'Delete'}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
+    <div className='space-y-4'>
+      <div className='flex justify-end'>
+        <div className='relative w-64'>
+          <Search className='text-muted-foreground absolute top-2.5 left-2 h-4 w-4' />
+          <Input
+            placeholder='Search by name, email, or role...'
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className='pl-8'
+          />
+        </div>
+      </div>
+      <div className='rounded-md border'>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Projects</TableHead>
+              <TableHead>Orders</TableHead>
+              <TableHead>Joined</TableHead>
+              <TableHead className='text-right'>Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {filteredUsers.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell className='font-medium'>
+                  {user.firstName && user.lastName
+                    ? `${user.firstName} ${user.lastName}`
+                    : '—'}
+                </TableCell>
+                <TableCell>{user.email}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant='outline'
+                    className={roleColors[user.role as keyof typeof roleColors]}
+                  >
+                    {user.role.replace('_', ' ')}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant='outline'
+                    className={
+                      user.isVerified
+                        ? 'border-green-200 bg-green-100 text-green-800 dark:border-green-800 dark:bg-green-900 dark:text-green-300'
+                        : 'border-red-200 bg-red-100 text-red-800 dark:border-red-800 dark:bg-red-900 dark:text-red-300'
+                    }
+                  >
+                    {user.isVerified ? 'Verified' : 'Not Verified'}
+                  </Badge>
+                </TableCell>
+                <TableCell>{user._count.projects}</TableCell>
+                <TableCell>{user._count.orders}</TableCell>
+                <TableCell>
+                  {new Date(user.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                  })}
+                </TableCell>
+                <TableCell className='text-right'>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant='ghost' className='h-8 w-8 p-0'>
+                        <span className='sr-only'>Open menu</span>
+                        <MoreHorizontal className='h-4 w-4' />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align='end'>
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem>
+                        <Pencil className='mr-2 h-4 w-4' />
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => handleDeleteUser(user.id)}
+                        className='text-red-600'
+                        disabled={loading === user.id}
+                      >
+                        <Trash className='mr-2 h-4 w-4' />
+                        {loading === user.id ? 'Deleting...' : 'Delete'}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
