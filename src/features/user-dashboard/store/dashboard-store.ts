@@ -30,6 +30,19 @@ interface DashboardStore {
   getFabProOrders: () => FabProOrder[];
 }
 
+// Helper functions to generate formatted IDs
+const generatePDId = (existingProjects: PDProject[]): string => {
+  const count = existingProjects.length + 1;
+  const paddedCount = count.toString().padStart(4, '0');
+  return `TW/PD/25-26/xx/#${paddedCount}`;
+};
+
+const generateFabProId = (existingOrders: FabProOrder[]): string => {
+  const count = existingOrders.length + 1;
+  const paddedCount = count.toString().padStart(4, '0');
+  return `TW/FP/25-26/xy/#${paddedCount}`;
+};
+
 // No sample data - tables will be empty until users add real projects/orders
 
 export const useDashboardStore = create<DashboardStore>()(
@@ -42,9 +55,12 @@ export const useDashboardStore = create<DashboardStore>()(
       setCurrentView: (view) => set({ currentView: view }),
 
       addPDProject: (projectData) => {
+        const state = get();
+        const projectId = generatePDId(state.pdProjects);
         const newProject: PDProject = {
           ...projectData,
           id: `pd-${Date.now()}`,
+          projectId: projectId,
           status: 'RFQ Submitted' as ProjectStatus,
           createdAt: new Date().toISOString()
         };
@@ -54,9 +70,12 @@ export const useDashboardStore = create<DashboardStore>()(
       },
 
       addFabProOrder: (orderData) => {
+        const state = get();
+        const orderId = generateFabProId(state.fabProOrders);
         const newOrder: FabProOrder = {
           ...orderData,
           id: `fp-${Date.now()}`,
+          orderId: orderId,
           status: 'RFQ Submitted' as ProjectStatus,
           createdAt: new Date().toISOString()
         };
