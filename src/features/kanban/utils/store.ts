@@ -4,20 +4,32 @@ import { persist } from 'zustand/middleware';
 import { UniqueIdentifier } from '@dnd-kit/core';
 import { Column } from '../components/board-column';
 
-export type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';
+export type Status = 'RFQ_SUBMITTED' | 'QUOTE_SUBMITTED' | 'PAYMENT_PENDING' | 'FABRICATION' | 'COMPLETE' | 'CLOSED';
 
 const defaultCols = [
   {
-    id: 'TODO' as const,
-    title: 'Todo'
+    id: 'RFQ_SUBMITTED' as const,
+    title: 'RFQ Submitted'
   },
   {
-    id: 'IN_PROGRESS' as const,
-    title: 'In Progress'
+    id: 'QUOTE_SUBMITTED' as const,
+    title: 'Quote Submitted'
   },
   {
-    id: 'DONE' as const,
-    title: 'Done'
+    id: 'PAYMENT_PENDING' as const,
+    title: 'Payment Pending'
+  },
+  {
+    id: 'FABRICATION' as const,
+    title: 'Fabrication'
+  },
+  {
+    id: 'COMPLETE' as const,
+    title: 'Complete'
+  },
+  {
+    id: 'CLOSED' as const,
+    title: 'Closed'
   }
 ] satisfies Column[];
 
@@ -40,25 +52,25 @@ export type State = {
 const initialTasks: Task[] = [
   {
     id: 'task1',
-    status: 'TODO',
+    status: 'RFQ_SUBMITTED',
     title: 'Project initiation and planning',
     category: 'PD'
   },
   {
     id: 'task2',
-    status: 'TODO',
+    status: 'QUOTE_SUBMITTED',
     title: 'Gather requirements from stakeholders',
     category: 'PD'
   },
   {
     id: 'task3',
-    status: 'TODO',
+    status: 'RFQ_SUBMITTED',
     title: 'Part fabrication planning',
     category: 'FAB_PRO'
   },
   {
     id: 'task4',
-    status: 'IN_PROGRESS',
+    status: 'FABRICATION',
     title: 'Assembly process design',
     category: 'FAB_PRO'
   }
@@ -85,7 +97,7 @@ export const useTaskStore = create<State & Actions>()(
         set((state) => ({
           tasks: [
             ...state.tasks,
-            { id: uuid(), title, description, status: 'TODO', category }
+            { id: uuid(), title, description, status: 'RFQ_SUBMITTED', category }
           ]
         })),
       updateCol: (id: UniqueIdentifier, newName: string) =>

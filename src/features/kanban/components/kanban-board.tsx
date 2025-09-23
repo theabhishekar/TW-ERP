@@ -48,8 +48,8 @@ export function KanbanBoard({ viewType }: KanbanBoardProps) {
   // const [columns, setColumns] = useState<Column[]>(defaultCols);
   const columns = useTaskStore((state) => state.columns);
   const setColumns = useTaskStore((state) => state.setCols);
-  const pickedUpTaskColumn = useRef<ColumnId | 'TODO' | 'IN_PROGRESS' | 'DONE'>(
-    'TODO'
+  const pickedUpTaskColumn = useRef<ColumnId>(
+    'RFQ_SUBMITTED'
   );
   const columnsId = useMemo(() => columns.map((col) => col.id), [columns]);
 
@@ -149,7 +149,7 @@ export function KanbanBoard({ viewType }: KanbanBoardProps) {
     },
     onDragEnd({ active, over }) {
       if (!hasDraggableData(active) || !hasDraggableData(over)) {
-        pickedUpTaskColumn.current = 'TODO';
+        pickedUpTaskColumn.current = 'RFQ_SUBMITTED';
         return;
       }
       if (
@@ -180,10 +180,10 @@ export function KanbanBoard({ viewType }: KanbanBoardProps) {
           tasksInColumn.length
         } in column ${column?.title}`;
       }
-      pickedUpTaskColumn.current = 'TODO';
+      pickedUpTaskColumn.current = 'RFQ_SUBMITTED';
     },
     onDragCancel({ active }) {
-      pickedUpTaskColumn.current = 'TODO';
+      pickedUpTaskColumn.current = 'RFQ_SUBMITTED';
       if (!hasDraggableData(active)) return;
       return `Dragging ${active.data.current?.type} cancelled.`;
     }

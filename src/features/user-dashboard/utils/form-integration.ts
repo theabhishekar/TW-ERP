@@ -1,4 +1,5 @@
 import { useDashboardStore } from '../store/dashboard-store';
+import { useTaskStore } from '@/features/kanban/utils/store';
 
 // Utility to generate IDs
 export const generateProjectId = () => `PD-${Date.now().toString().slice(-6)}`;
@@ -25,6 +26,7 @@ export interface FabProFormSubmission {
 // Hook to handle form submissions
 export const useFormIntegration = () => {
   const { addPDProject, addFabProOrder } = useDashboardStore();
+  const { addTask } = useTaskStore();
 
   const submitPDProject = (formData: PDFormSubmission) => {
     // Extract relevant information and generate missing data
@@ -45,13 +47,22 @@ export const useFormIntegration = () => {
       dueDate.setMonth(dueDate.getMonth() + 6);
     }
 
+    const projectId = generateProjectId();
+    
     addPDProject({
-      projectId: generateProjectId(),
+      projectId,
       projectName,
       customerName,
       startDate,
       dueDate: dueDate.toISOString().split('T')[0]
     });
+    
+    // Add to kanban board
+    addTask(
+      `${projectName} - ${customerName}`,
+      formData.briefOverview || formData.applicationUseCase || 'PD Project',
+      'PD'
+    );
   };
 
   const submitFabProOrder = (
@@ -69,13 +80,22 @@ export const useFormIntegration = () => {
     const dueDate = new Date();
     dueDate.setMonth(dueDate.getMonth() + 3);
 
+    const orderId = generateOrderId();
+    
     addFabProOrder({
-      orderId: generateOrderId(),
+      orderId,
       orderName,
       customerName,
       startDate,
       dueDate: dueDate.toISOString().split('T')[0]
     });
+    
+    // Add to kanban board
+    addTask(
+      `${orderName} - ${customerName}`,
+      `Qty: ${formData.quantity} | Material: ${formData.materialType}`,
+      'FAB_PRO'
+    );
   };
 
   return {
