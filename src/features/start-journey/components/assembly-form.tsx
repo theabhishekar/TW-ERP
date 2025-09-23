@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Heading } from '@/components/ui/heading';
+import { useRouter } from 'next/navigation';
 
 interface AssemblyFormData {
   cadFiles: File[];
@@ -27,7 +28,9 @@ interface AssemblyFormProps {
 }
 
 export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
+  const [showAcknowledgment, setShowAcknowledgment] = useState(false);
   const [formData, setFormData] = useState<AssemblyFormData>({
     cadFiles: [],
     bomFiles: [],
@@ -102,7 +105,13 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
   };
 
   const handleFinalSubmit = () => {
+    setShowAcknowledgment(true);
+  };
+
+  const handleAcknowledgmentClose = () => {
+    setShowAcknowledgment(false);
     onSubmit(formData);
+    router.push('/dashboard/user-dashboard');
   };
 
   // Helper function to display file information
@@ -115,6 +124,45 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
       `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`
     ).join(', ')}`;
   };
+
+  // Acknowledgment Popup Component
+  const AcknowledgmentPopup = () => (
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
+      <div className='mx-4 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg'>
+        <div className='mb-6 text-center'>
+          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
+            <CheckCircle className='h-8 w-8 text-green-500' />
+          </div>
+          <h2 className='mb-2 text-xl font-semibold text-gray-900'>Application Submitted Successfully!</h2>
+          <p className='text-sm text-gray-600'>
+            Thank you for submitting your application. Your submission has been received and is now under review.
+          </p>
+        </div>
+        
+        <div className='mb-6 space-y-3 rounded-lg bg-gray-50 p-4'>
+          <h3 className='font-medium text-gray-900'>What happens next?</h3>
+          <ul className='space-y-2 text-sm text-gray-600'>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>Our team will review your application within 5-7 business days</span>
+            </li>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>You will receive an email notification with the review status</span>
+            </li>
+            <li className='flex items-start space-x-2'>
+              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span>Track your application status in your User Dashboard</span>
+            </li>
+          </ul>
+        </div>
+        
+        <Button onClick={handleAcknowledgmentClose} className='w-full'>
+          Go to User Dashboard
+        </Button>
+      </div>
+    </div>
+  );
 
   // Review Component maintaining exact question order
   const ReviewPage = () => (
@@ -241,6 +289,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
 
   return (
     <>
+      {showAcknowledgment && <AcknowledgmentPopup />}
       {currentStep === 'review' ? (
         <ReviewPage />
       ) : (
