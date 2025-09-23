@@ -50,11 +50,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   });
 
   const [selectedFiles, setSelectedFiles] = useState<{
-    advanced: File | null;
-    drawing2d: File | null;
+    advanced: File[];
+    drawing3d: File | null;
   }>({
-    advanced: null,
-    drawing2d: null
+    advanced: [],
+    drawing3d: null
   });
 
   const handleInputChange = (
@@ -68,18 +68,29 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   };
 
   const handleFileChange = (
-    fileType: 'advanced' | 'drawing2d',
+    fileType: 'advanced' | 'drawing3d',
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0];
-    if (file && file.size <= 10 * 1024 * 1024) {
-      // 10MB limit
+    if (fileType === 'advanced') {
+      const files = Array.from(event.target.files || []);
+      const validFiles = files.filter(file => file.size <= 10 * 1024 * 1024);
+      if (validFiles.length !== files.length) {
+        alert('Some files exceed 10MB limit and were not added');
+      }
       setSelectedFiles((prev) => ({
         ...prev,
-        [fileType]: file
+        advanced: [...prev.advanced, ...validFiles]
       }));
     } else {
-      alert('File size must be less than 10MB');
+      const file = event.target.files?.[0];
+      if (file && file.size <= 10 * 1024 * 1024) {
+        setSelectedFiles((prev) => ({
+          ...prev,
+          [fileType]: file
+        }));
+      } else {
+        alert('File size must be less than 10MB');
+      }
     }
   };
 
@@ -98,8 +109,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // If QC is required, additional fields and files are mandatory
     if (formData.requiresQC === 'yes') {
-      if (!formData.processFlow || !selectedFiles.advanced || !selectedFiles.drawing2d) {
-        alert('QC verification requires process flow, advanced documentation, and 2D file upload.');
+      if (!formData.processFlow || selectedFiles.advanced.length === 0 || !selectedFiles.drawing3d) {
+        alert('QC verification requires process flow, advanced documentation, and 3D file upload.');
         return;
       }
     }
@@ -287,11 +298,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </div>
                 <div>
                   <Label className='text-sm font-medium text-muted-foreground'>Upload Advanced Documentation *</Label>
-                  <p className='mt-1 text-sm'>{selectedFiles.advanced ? `${selectedFiles.advanced.name} (${(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+                  <p className='mt-1 text-sm'>{selectedFiles.advanced.length > 0 ? `${selectedFiles.advanced.length} file(s) uploaded` : 'No files uploaded'}</p>
                 </div>
                 <div>
-                  <Label className='text-sm font-medium text-muted-foreground'>Attach 2D File *</Label>
-                  <p className='mt-1 text-sm'>{selectedFiles.drawing2d ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
+                  <Label className='text-sm font-medium text-muted-foreground'>Attach 3D File *</Label>
+                  <p className='mt-1 text-sm'>{selectedFiles.drawing3d ? `${selectedFiles.drawing3d.name} (${(selectedFiles.drawing3d.size / 1024 / 1024).toFixed(2)} MB)` : 'No file uploaded'}</p>
                 </div>
               </div>
             </CardContent>
@@ -572,6 +583,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <Input
                       id='advancedUpload'
                       type='file'
+                      multiple
                       onChange={(e) => handleFileChange('advanced', e)}
                       accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
                       className='hidden'
@@ -583,51 +595,50 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       className='flex items-center space-x-2'
                     >
                       <Upload className='h-4 w-4' />
-                      <span>Upload Advanced File</span>
+                      <span>Upload Advanced Files</span>
                     </Button>
-                    {selectedFiles.advanced && (
+                    {selectedFiles.advanced.length > 0 && (
                       <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.advanced.name} (
-                        {(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)
+                        {selectedFiles.advanced.length} file(s) selected
                       </span>
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Required when QC verification is selected. Max 10 MB.
+                    Required when QC verification is selected. Multiple files allowed. Max 10 MB per file.
                   </p>
                 </div>
 
-                {/* 2D File Upload */}
+                {/* 3D File Upload */}
                 <div className='space-y-2'>
-                  <Label htmlFor='drawing2dUpload'>
-                    Attach 2D File *
+                  <Label htmlFor='drawing3dUpload'>
+                    Attach 3D File *
                   </Label>
                   <div className='flex items-center space-x-2'>
                     <Input
-                      id='drawing2dUpload'
+                      id='drawing3dUpload'
                       type='file'
-                      onChange={(e) => handleFileChange('drawing2d', e)}
-                      accept='.pdf,.dwg,.dxf,.jpg,.jpeg,.png'
+                      onChange={(e) => handleFileChange('drawing3d', e)}
+                      accept='.step,.stp,.iges,.igs,.stl,.obj,.3mf,.dwg,.dxf'
                       className='hidden'
                     />
                     <Button
                       type='button'
                       variant='outline'
-                      onClick={() => document.getElementById('drawing2dUpload')?.click()}
+                      onClick={() => document.getElementById('drawing3dUpload')?.click()}
                       className='flex items-center space-x-2'
                     >
                       <Upload className='h-4 w-4' />
-                      <span>Upload 2D Drawing</span>
+                      <span>Upload 3D Model</span>
                     </Button>
-                    {selectedFiles.drawing2d && (
+                    {selectedFiles.drawing3d && (
                       <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.drawing2d.name} (
-                        {(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)
+                        {selectedFiles.drawing3d.name} (
+                        {(selectedFiles.drawing3d.size / 1024 / 1024).toFixed(2)} MB)
                       </span>
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload 2D technical drawings. Max 10 MB.
+                    Upload 3D model files. Max 10 MB.
                   </p>
                 </div>
               </>
