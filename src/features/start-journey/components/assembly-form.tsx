@@ -20,7 +20,6 @@ interface PartInfo {
 }
 
 interface AssemblyFormData {
-  cadFiles: File[];
   bomFiles: File[];
   assemblyInstructions: string;
   assemblyFiles: File[];
@@ -46,7 +45,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
   const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [showAcknowledgment, setShowAcknowledgment] = useState(false);
   const [formData, setFormData] = useState<AssemblyFormData>({
-    cadFiles: [],
     bomFiles: [],
     assemblyInstructions: '',
     assemblyFiles: [],
@@ -125,9 +123,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     
-    if (formData.cadFiles.length === 0) {
-      newErrors.cadFiles = 'Please upload at least one CAD file';
-    }
     if (formData.bomFiles.length === 0) {
       newErrors.bomFiles = 'Please upload BOM files';
     }
@@ -277,10 +272,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
           <CardContent className='space-y-4'>
             <div className='space-y-4'>
               <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Upload 3D Files (CAD / Models of parts & assembly) *</Label>
-                <p className='mt-1 text-sm'>{displayFileInfo(formData.cadFiles)}</p>
-              </div>
-              <div>
                 <Label className='text-sm font-medium text-muted-foreground'>BOM (Bill of Materials) *</Label>
                 <p className='mt-1 text-sm'>{displayFileInfo(formData.bomFiles)}</p>
               </div>
@@ -393,103 +384,10 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Assembly Information</CardTitle>
-        </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className='space-y-6'>
-            {/* Upload 3D Files */}
-            <div className='space-y-2'>
-              <Label htmlFor='cadFiles'>Upload 3D Files (CAD / Models of parts & assembly) *</Label>
-              <Input
-                id='cadFiles'
-                type='file'
-                multiple
-                accept='.pdf,.dwg,.step,.stp,.iges,.igs,.stl,.obj,.3dm,.x_t,.prt,.asm,.sldprt,.sldasm'
-                onChange={(e) => handleFileChange('cadFiles', e.target.files)}
-                className='cursor-pointer'
-              />
-              <p className='text-sm text-muted-foreground'>
-                Upload CAD files, 3D models, or PDF drawings. Accepted formats: PDF, STEP, IGES, STL, SolidWorks, etc.
-              </p>
-              {formData.cadFiles.length > 0 && (
-                <div className='text-sm text-muted-foreground'>
-                  Selected files: {formData.cadFiles.map(file => file.name).join(', ')}
-                </div>
-              )}
-              {errors.cadFiles && <p className='text-sm text-destructive'>{errors.cadFiles}</p>}
-            </div>
-
-            {/* BOM Upload */}
-            <div className='space-y-2'>
-              <Label htmlFor='bomFiles'>BOM (Bill of Materials) *</Label>
-              <Input
-                id='bomFiles'
-                type='file'
-                multiple
-                accept='.step,.stp,.xlsx,.xls,.csv,.pdf,.doc,.docx'
-                onChange={(e) => handleFileChange('bomFiles', e.target.files)}
-                className='cursor-pointer'
-              />
-              <p className='text-muted-foreground text-xs'>
-                Upload Bill of Materials. Max 10 MB.
-              </p>
-              {formData.bomFiles.length > 0 && (
-                <div className='text-sm text-muted-foreground'>
-                  Selected files: {formData.bomFiles.map(file => file.name).join(', ')}
-                </div>
-              )}
-              {errors.bomFiles && <p className='text-sm text-destructive'>{errors.bomFiles}</p>}
-            </div>
-
-            {/* Assembly Instructions */}
-            <div className='space-y-2'>
-              <Label htmlFor='assemblyInstructions'>Assembly Instructions / Process Flow *</Label>
-              <Textarea
-                id='assemblyInstructions'
-                placeholder='Describe the assembly steps, sequence, tools required, jigs/fixtures, special handling requirements...'
-                className='min-h-[120px]'
-                value={formData.assemblyInstructions}
-                onChange={(e) => handleInputChange('assemblyInstructions', e.target.value)}
-              />
-              {errors.assemblyInstructions && <p className='text-sm text-destructive'>{errors.assemblyInstructions}</p>}
-            </div>
-
-            {/* Assembly Instructions File Upload */}
-            <div className='space-y-2'>
-              <Label htmlFor='assemblyFiles'>Assembly Instructions (File Upload)</Label>
-              <Input
-                id='assemblyFiles'
-                type='file'
-                multiple
-                accept='.pdf,.doc,.docx,.txt,.xlsx,.xls'
-                onChange={(e) => handleFileChange('assemblyFiles', e.target.files)}
-                className='cursor-pointer'
-              />
-              <p className='text-sm text-muted-foreground'>
-                Optional: Upload assembly instruction documents, process flow charts, or detailed procedures
-              </p>
-              {formData.assemblyFiles.length > 0 && (
-                <div className='text-sm text-muted-foreground'>
-                  Selected files: {formData.assemblyFiles.map(file => file.name).join(', ')}
-                </div>
-              )}
-            </div>
-
-            {/* Post-assembly Finish */}
-            <div className='space-y-2'>
-              <Label htmlFor='postAssemblyFinish'>Post-assembly Finish / Treatment (if any)</Label>
-              <Textarea
-                id='postAssemblyFinish'
-                placeholder='e.g. Painted, Powder Coated, Assembled & Tested, Surface treatments, Quality checks, etc.'
-                className='min-h-[80px]'
-                value={formData.postAssemblyFinish}
-                onChange={(e) => handleInputChange('postAssemblyFinish', e.target.value)}
-              />
-            </div>
-
             {/* Part Information Section */}
-            <div className='space-y-4 pt-4'>
+            <div className='space-y-4'>
               <h3 className='text-lg font-medium'>Part Information</h3>
               
               <div className='space-y-2'>
@@ -559,6 +457,79 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                   </div>
                 )}
                 {errors.relatedFiles && <p className='text-sm text-destructive'>{errors.relatedFiles}</p>}
+              </div>
+            </div>
+
+            {/* Assembly Information Section */}
+            <div className='space-y-4 pt-4'>
+              <h3 className='text-lg font-medium'>Assembly Information</h3>
+
+              {/* BOM Upload */}
+              <div className='space-y-2'>
+                <Label htmlFor='bomFiles'>BOM (Bill of Materials) *</Label>
+                <Input
+                  id='bomFiles'
+                  type='file'
+                  multiple
+                  accept='.step,.stp,.xlsx,.xls,.csv,.pdf,.doc,.docx'
+                  onChange={(e) => handleFileChange('bomFiles', e.target.files)}
+                  className='cursor-pointer'
+                />
+                <p className='text-muted-foreground text-xs'>
+                  Upload Bill of Materials. Max 10 MB.
+                </p>
+                {formData.bomFiles.length > 0 && (
+                  <div className='text-sm text-muted-foreground'>
+                    Selected files: {formData.bomFiles.map(file => file.name).join(', ')}
+                  </div>
+                )}
+                {errors.bomFiles && <p className='text-sm text-destructive'>{errors.bomFiles}</p>}
+              </div>
+
+              {/* Assembly Instructions */}
+              <div className='space-y-2'>
+                <Label htmlFor='assemblyInstructions'>Assembly Instructions / Process Flow *</Label>
+                <Textarea
+                  id='assemblyInstructions'
+                  placeholder='Describe the assembly steps, sequence, tools required, jigs/fixtures, special handling requirements...'
+                  className='min-h-[120px]'
+                  value={formData.assemblyInstructions}
+                  onChange={(e) => handleInputChange('assemblyInstructions', e.target.value)}
+                />
+                {errors.assemblyInstructions && <p className='text-sm text-destructive'>{errors.assemblyInstructions}</p>}
+              </div>
+
+              {/* Assembly Instructions File Upload */}
+              <div className='space-y-2'>
+                <Label htmlFor='assemblyFiles'>Assembly Instructions (File Upload)</Label>
+                <Input
+                  id='assemblyFiles'
+                  type='file'
+                  multiple
+                  accept='.pdf,.doc,.docx,.txt,.xlsx,.xls'
+                  onChange={(e) => handleFileChange('assemblyFiles', e.target.files)}
+                  className='cursor-pointer'
+                />
+                <p className='text-sm text-muted-foreground'>
+                  Optional: Upload assembly instruction documents, process flow charts, or detailed procedures
+                </p>
+                {formData.assemblyFiles.length > 0 && (
+                  <div className='text-sm text-muted-foreground'>
+                    Selected files: {formData.assemblyFiles.map(file => file.name).join(', ')}
+                  </div>
+                )}
+              </div>
+
+              {/* Post-assembly Finish */}
+              <div className='space-y-2'>
+                <Label htmlFor='postAssemblyFinish'>Post-assembly Finish / Treatment (if any)</Label>
+                <Textarea
+                  id='postAssemblyFinish'
+                  placeholder='e.g. Painted, Powder Coated, Assembled & Tested, Surface treatments, Quality checks, etc.'
+                  className='min-h-[80px]'
+                  value={formData.postAssemblyFinish}
+                  onChange={(e) => handleInputChange('postAssemblyFinish', e.target.value)}
+                />
               </div>
             </div>
 
