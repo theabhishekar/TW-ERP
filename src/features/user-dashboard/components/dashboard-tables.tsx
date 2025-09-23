@@ -10,7 +10,13 @@ import { DataTable } from './data-table';
 import { createPDColumns } from './pd-columns';
 import { createFabProColumns } from './fab-pro-columns';
 import FormSubmissionModal from '@/components/modal/form-submission-modal';
-import { DashboardDataType, PDProject, FabProOrder } from '@/types/dashboard';
+import StatusUpdateModal from '@/components/modal/status-update-modal';
+import {
+  DashboardDataType,
+  PDProject,
+  FabProOrder,
+  ProjectStatus
+} from '@/types/dashboard';
 
 export default function DashboardTables() {
   const {
@@ -18,7 +24,9 @@ export default function DashboardTables() {
     fabProOrders,
     currentView,
     setCurrentView,
-    clearPersistentData
+    clearPersistentData,
+    updatePDProjectStatus,
+    updateFabProOrderStatus
   } = useDashboardStore();
 
   // Modal state
@@ -27,6 +35,15 @@ export default function DashboardTables() {
     PDProject | FabProOrder | null
   >(null);
   const [modalType, setModalType] = useState<'PD' | 'FAB_PRO'>('PD');
+
+  // Status update modal state
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const [selectedStatusItem, setSelectedStatusItem] = useState<
+    PDProject | FabProOrder | null
+  >(null);
+  const [statusModalType, setStatusModalType] = useState<'PD' | 'FAB_PRO'>(
+    'PD'
+  );
 
   const handleViewChange = (view: DashboardDataType) => {
     setCurrentView(view);
@@ -46,16 +63,48 @@ export default function DashboardTables() {
     setSelectedFormData(null);
   };
 
+  const handleStatusUpdate = (
+    data: PDProject | FabProOrder,
+    type: 'PD' | 'FAB_PRO'
+  ) => {
+    setSelectedStatusItem(data);
+    setStatusModalType(type);
+    setShowStatusModal(true);
+  };
+
+  const handleCloseStatusModal = () => {
+    setShowStatusModal(false);
+    setSelectedStatusItem(null);
+  };
+
+  const handleStatusChange = (newStatus: ProjectStatus) => {
+    if (!selectedStatusItem) return;
+
+    if (statusModalType === 'PD') {
+      updatePDProjectStatus(selectedStatusItem.id, newStatus);
+    } else {
+      updateFabProOrderStatus(selectedStatusItem.id, newStatus);
+    }
+  };
+
   const isPDView = currentView === 'pd';
 
   // Memoize columns with handlers
   const pdColumnsWithHandlers = useMemo(
-    () => createPDColumns((project) => handleViewForm(project, 'PD')),
+    () =>
+      createPDColumns(
+        (project) => handleViewForm(project, 'PD'),
+        (project) => handleStatusUpdate(project, 'PD')
+      ),
     []
   );
 
   const fabProColumnsWithHandlers = useMemo(
-    () => createFabProColumns((order) => handleViewForm(order, 'FAB_PRO')),
+    () =>
+      createFabProColumns(
+        (order) => handleViewForm(order, 'FAB_PRO'),
+        (order) => handleStatusUpdate(order, 'FAB_PRO')
+      ),
     []
   );
 
@@ -177,6 +226,19 @@ export default function DashboardTables() {
         onClose={handleCloseModal}
         data={selectedFormData}
         type={modalType}
+      />
+
+      {/* Status Update Modal */}
+      <StatusUpdateModal
+        isOpen={showStatusModal}
+        onClose={handleCloseStatusModal}
+        currentStatus={selectedStatusItem?.status || 'RFQ Submitted'}
+        onStatusUpdate={handleStatusChange}
+        itemName={
+          statusModalType === 'PD'
+            ? (selectedStatusItem as PDProject)?.projectName || 'Project'
+            : (selectedStatusItem as FabProOrder)?.orderName || 'Order'
+        }
       />
     </div>
   );

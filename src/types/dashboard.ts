@@ -1,3 +1,11 @@
+export type ProjectStatus =
+  | 'RFQ Submitted'
+  | 'Quote Submitted'
+  | 'Payment Pending'
+  | 'Fabrication'
+  | 'Complete'
+  | 'Closed';
+
 export interface PDProject {
   id: string;
   projectId: string;
@@ -6,6 +14,7 @@ export interface PDProject {
   startDate: string;
   dueDate: string;
   createdAt: string;
+  status: ProjectStatus;
   // Form submission data
   briefOverview?: string;
   applicationUseCase?: string;
@@ -21,6 +30,7 @@ export interface FabProOrder {
   startDate: string;
   dueDate: string;
   createdAt: string;
+  status: ProjectStatus;
   // Form submission data
   quantity?: string;
   materialType?: string;

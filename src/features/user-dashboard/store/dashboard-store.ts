@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { PDProject, FabProOrder, DashboardDataType } from '@/types/dashboard';
+import {
+  PDProject,
+  FabProOrder,
+  DashboardDataType,
+  ProjectStatus
+} from '@/types/dashboard';
 
 interface DashboardStore {
   pdProjects: PDProject[];
@@ -9,8 +14,14 @@ interface DashboardStore {
 
   // Actions
   setCurrentView: (view: DashboardDataType) => void;
-  addPDProject: (project: Omit<PDProject, 'id' | 'createdAt'>) => void;
-  addFabProOrder: (order: Omit<FabProOrder, 'id' | 'createdAt'>) => void;
+  addPDProject: (
+    project: Omit<PDProject, 'id' | 'createdAt' | 'status'>
+  ) => void;
+  addFabProOrder: (
+    order: Omit<FabProOrder, 'id' | 'createdAt' | 'status'>
+  ) => void;
+  updatePDProjectStatus: (projectId: string, status: ProjectStatus) => void;
+  updateFabProOrderStatus: (orderId: string, status: ProjectStatus) => void;
   clearAllData: () => void;
   clearPersistentData: () => void;
 
@@ -34,6 +45,7 @@ export const useDashboardStore = create<DashboardStore>()(
         const newProject: PDProject = {
           ...projectData,
           id: `pd-${Date.now()}`,
+          status: 'RFQ Submitted' as ProjectStatus,
           createdAt: new Date().toISOString()
         };
         set((state) => ({
@@ -45,10 +57,27 @@ export const useDashboardStore = create<DashboardStore>()(
         const newOrder: FabProOrder = {
           ...orderData,
           id: `fp-${Date.now()}`,
+          status: 'RFQ Submitted' as ProjectStatus,
           createdAt: new Date().toISOString()
         };
         set((state) => ({
           fabProOrders: [newOrder, ...state.fabProOrders]
+        }));
+      },
+
+      updatePDProjectStatus: (projectId, status) => {
+        set((state) => ({
+          pdProjects: state.pdProjects.map((project) =>
+            project.id === projectId ? { ...project, status } : project
+          )
+        }));
+      },
+
+      updateFabProOrderStatus: (orderId, status) => {
+        set((state) => ({
+          fabProOrders: state.fabProOrders.map((order) =>
+            order.id === orderId ? { ...order, status } : order
+          )
         }));
       },
 
