@@ -27,7 +27,10 @@ export default function DashboardTables() {
     setCurrentView,
     clearPersistentData,
     updatePDProjectStatus,
-    updateFabProOrderStatus
+    updateFabProOrderStatus,
+    loadProjectsFromAPI,
+    loadOrdersFromAPI,
+    isLoading
   } = useDashboardStore();
 
   // User state for role-based column visibility
@@ -48,6 +51,12 @@ export default function DashboardTables() {
 
     fetchUser();
   }, []);
+
+  // Load projects and orders from API on component mount
+  useEffect(() => {
+    loadProjectsFromAPI();
+    loadOrdersFromAPI();
+  }, [loadProjectsFromAPI, loadOrdersFromAPI]);
 
   // Modal state
   const [showFormModal, setShowFormModal] = useState(false);
@@ -190,19 +199,25 @@ export default function DashboardTables() {
           </Button>
         </div>
 
-        {/* Temporary clear button - remove after testing */}
+        {/* Clear button for testing - remove after production */}
         {(pdProjects.length > 0 || fabProOrders.length > 0) &&
           user?.role !== 'CLIENT' && (
             <Button
               variant='destructive'
               size='sm'
               onClick={() => {
-                if (confirm('Are you sure you want to clear all data?')) {
+                if (
+                  confirm(
+                    'Are you sure you want to clear all local data and reload from database?'
+                  )
+                ) {
                   clearPersistentData();
+                  loadProjectsFromAPI();
+                  loadOrdersFromAPI();
                 }
               }}
             >
-              Clear All Data
+              Clear & Reload
             </Button>
           )}
       </div>

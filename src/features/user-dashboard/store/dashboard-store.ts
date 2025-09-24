@@ -13,9 +13,14 @@ interface DashboardStore {
   pdProjects: PDProject[];
   fabProOrders: FabProOrder[];
   currentView: DashboardDataType;
+  isLoading: boolean;
 
   // Actions
   setCurrentView: (view: DashboardDataType) => void;
+  loadProjectsFromAPI: () => Promise<void>;
+  loadOrdersFromAPI: () => Promise<void>;
+  setPDProjects: (projects: PDProject[]) => void;
+  setFabProOrders: (orders: FabProOrder[]) => void;
   addPDProject: (
     project: Omit<PDProject, 'id' | 'createdAt' | 'status'>
   ) => void;
@@ -53,8 +58,46 @@ export const useDashboardStore = create<DashboardStore>()(
       pdProjects: [],
       fabProOrders: [],
       currentView: 'pd',
+      isLoading: false,
 
       setCurrentView: (view) => set({ currentView: view }),
+
+      loadProjectsFromAPI: async () => {
+        set({ isLoading: true });
+        try {
+          const response = await fetch('/api/user/projects');
+          if (response.ok) {
+            const data = await response.json();
+            set({ pdProjects: data.projects, isLoading: false });
+          } else {
+            console.error('Failed to load projects from API');
+            set({ isLoading: false });
+          }
+        } catch (error) {
+          console.error('Error loading projects:', error);
+          set({ isLoading: false });
+        }
+      },
+
+      loadOrdersFromAPI: async () => {
+        set({ isLoading: true });
+        try {
+          const response = await fetch('/api/user/orders');
+          if (response.ok) {
+            const data = await response.json();
+            set({ fabProOrders: data.orders, isLoading: false });
+          } else {
+            console.error('Failed to load orders from API');
+            set({ isLoading: false });
+          }
+        } catch (error) {
+          console.error('Error loading orders:', error);
+          set({ isLoading: false });
+        }
+      },
+
+      setPDProjects: (projects) => set({ pdProjects: projects }),
+      setFabProOrders: (orders) => set({ fabProOrders: orders }),
 
       addPDProject: (projectData) => {
         const state = get();
@@ -66,7 +109,7 @@ export const useDashboardStore = create<DashboardStore>()(
           status: 'RFQ Submitted' as ProjectStatus,
           createdAt: new Date().toISOString()
         };
-        
+
         // Add to dashboard
         set((state) => ({
           pdProjects: [newProject, ...state.pdProjects]
@@ -74,7 +117,11 @@ export const useDashboardStore = create<DashboardStore>()(
 
         // Sync with kanban store
         const kanbanStore = useTaskStore.getState();
-        console.log('Adding PD project to kanban:', newProject.projectName, newProject.id);
+        console.log(
+          'Adding PD project to kanban:',
+          newProject.projectName,
+          newProject.id
+        );
         kanbanStore.addProjectTask(
           newProject.id,
           newProject.projectName,
@@ -93,7 +140,7 @@ export const useDashboardStore = create<DashboardStore>()(
           status: 'RFQ Submitted' as ProjectStatus,
           createdAt: new Date().toISOString()
         };
-        
+
         // Add to dashboard
         set((state) => ({
           fabProOrders: [newOrder, ...state.fabProOrders]
@@ -101,7 +148,11 @@ export const useDashboardStore = create<DashboardStore>()(
 
         // Sync with kanban store
         const kanbanStore = useTaskStore.getState();
-        console.log('Adding Fab Pro order to kanban:', newOrder.orderName, newOrder.id);
+        console.log(
+          'Adding Fab Pro order to kanban:',
+          newOrder.orderName,
+          newOrder.id
+        );
         kanbanStore.addProjectTask(
           newOrder.id,
           newOrder.orderName,
@@ -120,7 +171,10 @@ export const useDashboardStore = create<DashboardStore>()(
         // Sync with kanban store
         console.log('Updating PD project status in kanban:', projectId, status);
         const kanbanStore = useTaskStore.getState();
-        kanbanStore.updateTaskStatus(projectId, dashboardToKanbanStatus(status));
+        kanbanStore.updateTaskStatus(
+          projectId,
+          dashboardToKanbanStatus(status)
+        );
       },
 
       updateFabProOrderStatus: (orderId, status) => {
@@ -131,7 +185,11 @@ export const useDashboardStore = create<DashboardStore>()(
         }));
 
         // Sync with kanban store
-        console.log('Updating Fab Pro order status in kanban:', orderId, status);
+        console.log(
+          'Updating Fab Pro order status in kanban:',
+          orderId,
+          status
+        );
         const kanbanStore = useTaskStore.getState();
         kanbanStore.updateTaskStatus(orderId, dashboardToKanbanStatus(status));
       },
@@ -156,7 +214,11 @@ export const useDashboardStore = create<DashboardStore>()(
       getFabProOrders: () => get().fabProOrders
     }),
     {
-      name: 'dashboard-storage'
+      name: 'dashboard-storage',
+      partialize: (state) => ({
+        currentView: state.currentView,
+        fabProOrders: state.fabProOrders // Only persist Fab Pro orders, not PD projects
+      })
     }
   )
 );

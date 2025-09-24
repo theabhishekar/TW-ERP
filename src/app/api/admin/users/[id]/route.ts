@@ -4,13 +4,13 @@ import { requireAdminRole } from '@/lib/auth';
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Check if user is admin
     await requireAdminRole();
 
-    const { id } = params;
+    const { id } = await params;
 
     // Don't allow deleting themselves
     const currentUser = await requireAdminRole();
@@ -57,13 +57,13 @@ export async function DELETE(
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Check if user is admin
     await requireAdminRole();
 
-    const { id } = params;
+    const { id } = await params;
 
     const user = await db.user.findUnique({
       where: { id },

@@ -230,7 +230,7 @@ export default async function InternalDashboard() {
                     </Badge>
                     {order.totalAmount && (
                       <span className='text-muted-foreground text-xs'>
-                        ₹{order.totalAmount}
+                        ₹{order.totalAmount.toString()}
                       </span>
                     )}
                   </div>

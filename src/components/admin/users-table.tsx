@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -118,12 +119,17 @@ export function UsersTable({ users }: UsersTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredUsers.map((user) => (
+            {filteredUsers.map((user: User) => (
               <TableRow key={user.id}>
                 <TableCell className='font-medium'>
-                  {user.firstName && user.lastName
-                    ? `${user.firstName} ${user.lastName}`
-                    : '—'}
+                  <Link
+                    href={`/admin/users/${user.id}`}
+                    className='text-blue-600 hover:text-blue-800 hover:underline'
+                  >
+                    {user.firstName && user.lastName
+                      ? `${user.firstName} ${user.lastName}`
+                      : '—'}
+                  </Link>
                 </TableCell>
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
