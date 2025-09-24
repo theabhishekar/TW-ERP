@@ -21,7 +21,7 @@ jobs:
 
           docker compose down
           docker image prune -f
-
+          
           docker compose up -d --build
           echo "Waiting for services to start..."
           sleep 10
