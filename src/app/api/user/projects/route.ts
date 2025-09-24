@@ -2,6 +2,21 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 
+// Map database enum values to frontend status names
+function mapDatabaseStatusToFrontend(status: string) {
+  const statusMap: Record<string, string> = {
+    DRAFT: 'RFQ Submitted',
+    SUBMITTED: 'RFQ Submitted',
+    IN_REVIEW: 'Quote Submitted',
+    APPROVED: 'Payment Pending',
+    IN_PROGRESS: 'Fabrication',
+    COMPLETED: 'Complete',
+    CANCELLED: 'Closed'
+  };
+
+  return statusMap[status] || status;
+}
+
 export async function GET() {
   try {
     const user = await getCurrentUser();
@@ -39,7 +54,7 @@ export async function GET() {
         startDate: project.createdAt.toISOString().split('T')[0],
         dueDate: formData?.dueDate || '',
         createdAt: project.createdAt.toISOString(),
-        status: project.status.replace('_', ' '),
+        status: mapDatabaseStatusToFrontend(project.status),
         briefOverview: project.description,
         applicationUseCase: formData?.applicationUseCase || '',
         projectDuration: formData?.projectDuration || '',

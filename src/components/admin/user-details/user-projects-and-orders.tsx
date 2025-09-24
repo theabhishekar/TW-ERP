@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,13 +20,23 @@ interface UserProjectsAndOrdersProps {
 }
 
 export function UserProjectsAndOrders({
-  projects,
-  orders,
+  projects: initialProjects,
+  orders: initialOrders,
   userName
 }: UserProjectsAndOrdersProps) {
   const [currentView, setCurrentView] = useState<'projects' | 'orders'>(
     'projects'
   );
+
+  // Local state to handle updates
+  const [projects, setProjects] = useState<PDProject[]>(initialProjects);
+  const [orders, setOrders] = useState<FabProOrder[]>(initialOrders);
+
+  // Update local state when props change
+  useEffect(() => {
+    setProjects(initialProjects);
+    setOrders(initialOrders);
+  }, [initialProjects, initialOrders]);
 
   // Modal states
   const [showFormModal, setShowFormModal] = useState(false);
@@ -91,9 +101,55 @@ export function UserProjectsAndOrders({
     setSelectedSupportItem(null);
   };
 
-  const handleStatusChange = (newStatus: ProjectStatus) => {
-    // In admin view, we don't update status directly - just log it
-    console.log('Status update request:', newStatus);
+  const handleStatusChange = async (newStatus: ProjectStatus) => {
+    if (!selectedStatusItem) return;
+
+    try {
+      const itemType = statusModalType === 'PD' ? 'project' : 'order';
+      const response = await fetch('/api/admin/status-update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          itemId: selectedStatusItem.id,
+          itemType,
+          newStatus
+        })
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log('Status updated successfully:', result);
+
+        // Update local state
+        if (statusModalType === 'PD') {
+          setProjects((prev) =>
+            prev.map((project) =>
+              project.id === selectedStatusItem.id
+                ? { ...project, status: newStatus }
+                : project
+            )
+          );
+        } else {
+          setOrders((prev) =>
+            prev.map((order) =>
+              order.id === selectedStatusItem.id
+                ? { ...order, status: newStatus }
+                : order
+            )
+          );
+        }
+
+        // Show success message (you can implement toast notifications here)
+        alert(`${itemType} status updated to ${newStatus} successfully!`);
+      } else {
+        console.error('Failed to update status');
+        alert('Failed to update status. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error updating status:', error);
+      alert('Error updating status. Please try again.');
+    }
+
     handleCloseStatusModal();
   };
 
