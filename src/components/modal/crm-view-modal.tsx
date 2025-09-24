@@ -96,6 +96,12 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className='max-h-[90vh] max-w-4xl overflow-y-auto'>
+          <DialogHeader>
+            <DialogTitle className='flex items-center gap-2'>
+              <FileText className='h-5 w-5 text-blue-500' />
+              Loading CRM Form
+            </DialogTitle>
+          </DialogHeader>
           <div className='flex items-center justify-center py-8'>
             <div className='text-center'>
               <div className='mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600'></div>
@@ -135,14 +141,9 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className='max-h-[90vh] max-w-4xl overflow-y-auto'>
         <DialogHeader>
-          <DialogTitle className='flex items-center justify-between'>
-            <div className='flex items-center gap-2'>
-              <FileText className='h-5 w-5 text-blue-500' />
-              CRM Intake Form
-            </div>
-            <Button variant='ghost' size='sm' onClick={onClose}>
-              <X className='h-4 w-4' />
-            </Button>
+          <DialogTitle className='flex items-center gap-2'>
+            <FileText className='h-5 w-5 text-blue-500' />
+            CRM Intake Form
           </DialogTitle>
           <DialogDescription>
             Your submitted CRM intake form information
