@@ -1,38 +1,58 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, CheckCircle, Plus, Trash2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Trash2,
+  CheckCircle,
+  Settings,
+  Download,
+  Upload,
+  FileText
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Heading } from '@/components/ui/heading';
 import { useRouter } from 'next/navigation';
+import * as XLSX from 'xlsx';
 
-interface PartInfo {
-  name: string;
-  capability: string;
-  material: string;
-  quantity: string;
-  file: File | null;
+interface AssemblyItem {
+  id: string;
+  itemNo: string;
+  categorySubAssembly: string;
+  partName: string;
+  partDescription: string;
+  type: 'Manufactured' | 'Bought Out';
+  processVendor: string;
+  modelNumber: string;
+  qty: string;
+  unitsForQty: string;
+  packagingRequirements?: string;
+  specialCertifications?: string;
 }
 
 interface AssemblyFormData {
-  bomFiles: File[];
-  assemblyInstructions: string;
-  assemblyFiles: File[];
-  postAssemblyFinish: string;
-  partName: string;
-  partCapability: string;
-  materialType: string;
-  quantity: string;
-  relatedFiles: File[];
-  specialCertificationFiles: File[];
-  packagingRequirementFiles: File[];
-  parts: PartInfo[];
-  termsAccepted: boolean;
+  items: AssemblyItem[];
 }
 
 interface AssemblyFormProps {
@@ -42,720 +62,692 @@ interface AssemblyFormProps {
 
 export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
   const router = useRouter();
-  const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [showAcknowledgment, setShowAcknowledgment] = useState(false);
+  const [currentColumnStart, setCurrentColumnStart] = useState(0);
+  const [showUploadModal, setShowUploadModal] = useState(false);
   const [formData, setFormData] = useState<AssemblyFormData>({
-    bomFiles: [],
-    assemblyInstructions: '',
-    assemblyFiles: [],
-    postAssemblyFinish: '',
-    partName: '',
-    partCapability: '',
-    materialType: '',
-    quantity: '',
-    relatedFiles: [],
-    specialCertificationFiles: [],
-    packagingRequirementFiles: [],
-    parts: [{ name: '', capability: '', material: '', quantity: '', file: null }],
-    termsAccepted: false,
-  });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [showAdvanceRequirements, setShowAdvanceRequirements] = useState(false);
-
-  const handleFileChange = (field: keyof AssemblyFormData, files: FileList | null) => {
-    if (files) {
-      setFormData(prev => ({
-        ...prev,
-        [field]: Array.from(files)
-      }));
-      // Clear error for this field
-      if (errors[field]) {
-        setErrors(prev => {
-          const newErrors = { ...prev };
-          delete newErrors[field];
-          return newErrors;
-        });
+    items: [
+      {
+        id: '1',
+        itemNo: '',
+        categorySubAssembly: '',
+        partName: '',
+        partDescription: '',
+        type: 'Manufactured',
+        processVendor: '',
+        modelNumber: '',
+        qty: '',
+        unitsForQty: '',
+        packagingRequirements: '',
+        specialCertifications: ''
       }
-    }
-  };
+    ]
+  });
 
-  const handleInputChange = (field: keyof AssemblyFormData, value: string | boolean) => {
-    setFormData(prev => ({
+  // Define column groups for horizontal scrolling
+  const columnGroups = [
+    {
+      title: 'Basic Info',
+      columns: [
+        '#',
+        'itemNo',
+        'categorySubAssembly',
+        'partName',
+        'partDescription'
+      ]
+    },
+    {
+      title: 'Part Details & Advanced',
+      columns: [
+        'type',
+        'processVendor',
+        'modelNumber',
+        'qty',
+        'unitsForQty',
+        'advanced'
+      ]
+    }
+  ];
+
+  const addNewRow = () => {
+    const newItem: AssemblyItem = {
+      id: Date.now().toString(),
+      itemNo: '',
+      categorySubAssembly: '',
+      partName: '',
+      partDescription: '',
+      type: 'Manufactured',
+      processVendor: '',
+      modelNumber: '',
+      qty: '',
+      unitsForQty: '',
+      packagingRequirements: '',
+      specialCertifications: ''
+    };
+
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      items: [...prev.items, newItem]
     }));
-    // Clear error for this field
-    if (errors[field]) {
-      setErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors[field];
-        return newErrors;
-      });
-    }
   };
 
-  // Helper functions for managing parts array
-  const updatePartField = (index: number, field: keyof PartInfo, value: string | File | null) => {
-    setFormData(prev => ({
+  const removeRow = (id: string) => {
+    if (formData.items.length <= 1) return; // Keep at least one row
+
+    setFormData((prev) => ({
       ...prev,
-      parts: prev.parts.map((part, i) => 
-        i === index ? { ...part, [field]: value } : part
+      items: prev.items.filter((item) => item.id !== id)
+    }));
+  };
+
+  const updateItem = (id: string, field: keyof AssemblyItem, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
       )
     }));
   };
 
-  const addPart = () => {
-    setFormData(prev => ({
-      ...prev,
-      parts: [...prev.parts, { name: '', capability: '', material: '', quantity: '', file: null }]
-    }));
-  };
-
-  const removePart = (index: number) => {
-    if (formData.parts.length > 1) {
-      setFormData(prev => ({
-        ...prev,
-        parts: prev.parts.filter((_, i) => i !== index)
-      }));
+  const nextColumnGroup = () => {
+    if (currentColumnStart < columnGroups.length - 1) {
+      setCurrentColumnStart(currentColumnStart + 1);
     }
   };
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-    
-    if (formData.bomFiles.length === 0) {
-      newErrors.bomFiles = 'Please upload BOM files';
-    }
-    if (!formData.assemblyInstructions.trim()) {
-      newErrors.assemblyInstructions = 'Please provide assembly instructions';
-    }
-    if (!formData.partName.trim()) {
-      newErrors.partName = 'Please enter the part name';
-    }
-    if (!formData.partCapability.trim()) {
-      newErrors.partCapability = 'Please describe the part capability';
-    }
-    if (!formData.materialType.trim()) {
-      newErrors.materialType = 'Please specify the material type';
-    }
-    if (!formData.quantity.trim()) {
-      newErrors.quantity = 'Please enter the quantity';
-    }
-    if (formData.relatedFiles.length === 0) {
-      newErrors.relatedFiles = 'Please upload at least one related file';
-    }
-    
-    // Validate parts in advance requirements
-    formData.parts.forEach((part, index) => {
-      if (!part.name.trim()) {
-        newErrors[`parts.${index}.name`] = `Part ${index + 1}: Name is required`;
-      }
-      if (!part.capability.trim()) {
-        newErrors[`parts.${index}.capability`] = `Part ${index + 1}: Capability is required`;
-      }
-      if (!part.material.trim()) {
-        newErrors[`parts.${index}.material`] = `Part ${index + 1}: Material is required`;
-      }
-      if (!part.quantity.trim()) {
-        newErrors[`parts.${index}.quantity`] = `Part ${index + 1}: Quantity is required`;
-      }
-      if (!part.file) {
-        newErrors[`parts.${index}.file`] = `Part ${index + 1}: File is required`;
-      }
-    });
-    
-    if (!formData.termsAccepted) {
-      newErrors.termsAccepted = 'You must accept the terms and conditions';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (validateForm()) {
-      // Move to review step instead of immediate submission
-      setCurrentStep('review');
+  const prevColumnGroup = () => {
+    if (currentColumnStart > 0) {
+      setCurrentColumnStart(currentColumnStart - 1);
     }
   };
 
-  const handleFinalSubmit = () => {
+  const handleSubmit = () => {
+    // Validate that all required fields are filled
+    const hasEmptyFields = formData.items.some(
+      (item) =>
+        !item.itemNo ||
+        !item.partName ||
+        !item.processVendor ||
+        !item.qty ||
+        !item.unitsForQty
+    );
+
+    if (hasEmptyFields) {
+      alert(
+        'Please fill in all required fields (Item No., Part Name, Process/Vendor, Qty, Units)'
+      );
+      return;
+    }
+
     setShowAcknowledgment(true);
   };
 
-  const handleAcknowledgmentClose = () => {
+  const handleFinalSubmit = () => {
     setShowAcknowledgment(false);
     onSubmit(formData);
     router.push('/dashboard/user-dashboard');
   };
 
-  // Helper function to display file information
-  const displayFileInfo = (files: File[]) => {
-    if (files.length === 0) return 'No files uploaded';
-    if (files.length === 1) {
-      return `${files[0].name} (${(files[0].size / 1024 / 1024).toFixed(2)} MB)`;
+  const currentGroup = columnGroups[currentColumnStart] || columnGroups[0];
+
+  // Ensure currentColumnStart is always valid
+  useEffect(() => {
+    if (currentColumnStart >= columnGroups.length) {
+      setCurrentColumnStart(0);
     }
-    return `${files.length} files uploaded: ${files.map(file => 
-      `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`
-    ).join(', ')}`;
+  }, [currentColumnStart, columnGroups.length]);
+
+  const downloadExcelTemplate = () => {
+    const headers = [
+      'Item No.',
+      'Category / Sub-Assembly',
+      'Part Name',
+      'Part Description / Specifications',
+      'Type',
+      'Process / Vendor',
+      'Model Number',
+      'Qty',
+      'Units for QTY',
+      'Packaging Requirements',
+      'Special Certifications'
+    ];
+
+    // Only create header row - no sample data
+    const worksheetData = [headers];
+    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+    // Set column widths
+    worksheet['!cols'] = [
+      { wch: 12 }, // Item No.
+      { wch: 20 }, // Category
+      { wch: 25 }, // Part Name
+      { wch: 30 }, // Description
+      { wch: 15 }, // Type
+      { wch: 20 }, // Process/Vendor
+      { wch: 18 }, // Model Number
+      { wch: 8 }, // Qty
+      { wch: 12 }, // Units
+      { wch: 25 }, // Packaging
+      { wch: 25 } // Certifications
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Assembly BOM');
+
+    XLSX.writeFile(
+      workbook,
+      `Assembly_BOM_Template_${new Date().toISOString().split('T')[0]}.xlsx`
+    );
+    // Don't close the modal - keep it open for upload
   };
 
-  // Acknowledgment Popup Component
-  const AcknowledgmentPopup = () => (
-    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
-      <div className='mx-4 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg'>
-        <div className='mb-6 text-center'>
-          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
-            <CheckCircle className='h-8 w-8 text-green-500' />
-          </div>
-          <h2 className='mb-2 text-xl font-semibold text-gray-900'>Application Submitted Successfully!</h2>
-          <p className='text-sm text-gray-600'>
-            Thank you for submitting your application. Your submission has been received and is now under review.
-          </p>
-        </div>
-        
-        <div className='mb-6 space-y-3 rounded-lg bg-gray-50 p-4'>
-          <h3 className='font-medium text-gray-900'>What happens next?</h3>
-          <ul className='space-y-2 text-sm text-gray-600'>
-            <li className='flex items-start space-x-2'>
-              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
-              <span>Our team will review your application within 5-7 business days</span>
-            </li>
-            <li className='flex items-start space-x-2'>
-              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
-              <span>You will receive an email notification with the review status</span>
-            </li>
-            <li className='flex items-start space-x-2'>
-              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
-              <span>Track your application status in your User Dashboard</span>
-            </li>
-          </ul>
-        </div>
-        
-        <Button onClick={handleAcknowledgmentClose} className='w-full'>
-          Go to User Dashboard
-        </Button>
-      </div>
-    </div>
-  );
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-  // Review Component maintaining exact question order
-  const ReviewPage = () => (
-    <div className='space-y-6'>
-      {/* Header */}
-      <div className='flex items-center space-x-4'>
-        <Button
-          variant='outline'
-          size='sm'
-          onClick={() => setCurrentStep('form')}
-          className='flex items-center space-x-2'
-        >
-          <ArrowLeft className='h-4 w-4' />
-          <span>Back to Edit</span>
-        </Button>
-        <Heading
-          title='Review Your Assembly Submission'
-          description='Please review your answers before final submission'
-        />
-      </div>
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const worksheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[worksheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+          header: 1
+        }) as string[][];
 
-      <div className='space-y-6'>
-        {/* Assembly Information Review */}
-        <Card>
-          <CardHeader>
-            <CardTitle className='flex items-center space-x-2'>
-              <CheckCircle className='h-5 w-5 text-green-500' />
-              <span>Assembly Information</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            <div className='space-y-4'>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>BOM (Bill of Materials) *</Label>
-                <p className='mt-1 text-sm'>{displayFileInfo(formData.bomFiles)}</p>
-              </div>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Assembly Instructions / Process Flow *</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.assemblyInstructions || 'Not provided'}</p>
-              </div>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Assembly Instructions (File Upload)</Label>
-                <p className='mt-1 text-sm'>{displayFileInfo(formData.assemblyFiles)}</p>
-              </div>
-              <div>
-                <Label className='text-sm font-medium text-muted-foreground'>Post-assembly Finish / Treatment (if any)</Label>
-                <p className='mt-1 text-sm whitespace-pre-wrap'>{formData.postAssemblyFinish || 'Not provided'}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        // Skip header row and convert to AssemblyItem format
+        const importedItems = jsonData
+          .slice(1)
+          .filter((row) =>
+            row.some((cell) => cell && cell.toString().trim() !== '')
+          )
+          .map((row, index) => ({
+            id: (Date.now() + index).toString(),
+            itemNo: row[0]?.toString() || '',
+            categorySubAssembly: row[1]?.toString() || '',
+            partName: row[2]?.toString() || '',
+            partDescription: row[3]?.toString() || '',
+            type:
+              row[4]?.toString() === 'Manufactured' ||
+              row[4]?.toString() === 'Bought Out'
+                ? (row[4]?.toString() as 'Manufactured' | 'Bought Out')
+                : 'Manufactured',
+            processVendor: row[5]?.toString() || '',
+            modelNumber: row[6]?.toString() || '',
+            qty: row[7]?.toString() || '',
+            unitsForQty: row[8]?.toString() || '',
+            packagingRequirements: row[9]?.toString() || '',
+            specialCertifications: row[10]?.toString() || ''
+          }));
 
-        {/* Advance Requirements Review (only if files are uploaded) */}
-        {(formData.specialCertificationFiles.length > 0 || formData.packagingRequirementFiles.length > 0) && (
-          <Card>
-            <CardHeader>
-              <CardTitle className='flex items-center space-x-2'>
-                <CheckCircle className='h-5 w-5 text-green-500' />
-                <span>Advance Requirements</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              <div className='space-y-4'>
-                {formData.specialCertificationFiles.length > 0 && (
-                  <div>
-                    <Label className='text-sm font-medium text-muted-foreground'>Special Certifications / Standards</Label>
-                    <p className='mt-1 text-sm'>{displayFileInfo(formData.specialCertificationFiles)}</p>
-                  </div>
-                )}
-                {formData.packagingRequirementFiles.length > 0 && (
-                  <div>
-                    <Label className='text-sm font-medium text-muted-foreground'>Packaging Requirements</Label>
-                    <p className='mt-1 text-sm'>{displayFileInfo(formData.packagingRequirementFiles)}</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        if (importedItems.length > 0) {
+          setFormData({ items: importedItems });
+          setShowUploadModal(false);
+          // Reset to first column group
+          setCurrentColumnStart(0);
+        } else {
+          alert('No valid data found in the file. Please check the format.');
+        }
+      } catch (error) {
+        console.error('Error reading file:', error);
+        alert(
+          "Error reading the file. Please make sure it's a valid Excel file."
+        );
+      }
+    };
+    reader.readAsArrayBuffer(file);
 
-        {/* Terms & Conditions Review */}
-        <Card>
-          <CardHeader>
-            <CardTitle className='flex items-center space-x-2'>
-              <CheckCircle className='h-5 w-5 text-green-500' />
-              <span>Terms & Conditions</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            <div>
-              <Label className='text-sm font-medium text-muted-foreground'>Terms & Conditions Agreement *</Label>
-              <p className='mt-1 text-sm'>{formData.termsAccepted ? 'Accepted' : 'Not accepted'}</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Navigation Buttons */}
-      <div className='flex justify-between pt-6'>
-        <Button 
-          type='button' 
-          variant='outline' 
-          onClick={() => setCurrentStep('form')}
-          className='flex items-center space-x-2'
-        >
-          <ArrowLeft className='h-4 w-4' />
-          <span>Back to Edit</span>
-        </Button>
-        <div className='space-x-4'>
-          <Button type='button' variant='outline' onClick={onBack}>
-            Cancel
-          </Button>
-          <Button onClick={handleFinalSubmit} size='lg'>
-            Submit Assembly Form
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
+    // Reset file input
+    event.target.value = '';
+  };
 
   return (
-    <>
-      {showAcknowledgment && <AcknowledgmentPopup />}
-      {currentStep === 'review' ? (
-        <ReviewPage />
-      ) : (
-        <div className='space-y-6'>
-      {/* Header with Back Button */}
-      <div className='flex items-center space-x-4'>
+    <div className='w-full px-4 py-6'>
+      <div className='mb-6 flex items-center justify-between'>
         <Button
-          variant='outline'
-          size='sm'
           onClick={onBack}
-          className='flex items-center space-x-2'
+          variant='outline'
+          className='flex items-center gap-2'
         >
           <ArrowLeft className='h-4 w-4' />
-          <span>Back</span>
+          Back
         </Button>
-        <Heading
-          title='Assembly Form'
-          description='Fabrication & Production Requirements for Assembly'
-        />
+        <h1 className='text-2xl font-bold'>Assembly BOM Table</h1>
+        <div className='w-16' /> {/* Spacer for alignment */}
       </div>
 
       <Card>
+        <CardHeader>
+          <div className='flex items-center justify-between'>
+            <div>
+              <CardTitle>Assembly Components - {currentGroup.title}</CardTitle>
+              <p className='text-muted-foreground mt-1 text-sm'>
+                Add and manage your assembly components
+              </p>
+            </div>
+
+            {/* Column Navigation */}
+            <div className='flex items-center gap-2'>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={prevColumnGroup}
+                disabled={currentColumnStart === 0}
+              >
+                <ChevronLeft className='h-4 w-4' />
+              </Button>
+
+              <span className='text-sm'>
+                {currentColumnStart + 1} of {columnGroups.length}
+              </span>
+
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={nextColumnGroup}
+                disabled={currentColumnStart >= columnGroups.length - 1}
+              >
+                <ChevronRight className='h-4 w-4' />
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+
         <CardContent>
-          <form onSubmit={handleSubmit} className='space-y-6'>
-            {/* Part Information Section */}
-            <div className='space-y-4'>
-              <h3 className='text-lg font-medium'>Part Information</h3>
-              
-              <div className='space-y-2'>
-                <Label htmlFor='partName'>Name of the part *</Label>
-                <Input
-                  id='partName'
-                  type='text'
-                  placeholder='Enter the part name'
-                  value={formData.partName}
-                  onChange={(e) => handleInputChange('partName', e.target.value)}
-                />
-                {errors.partName && <p className='text-sm text-destructive'>{errors.partName}</p>}
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='partCapability'>Capability of the part *</Label>
-                <Input
-                  id='partCapability'
-                  type='text'
-                  placeholder='Describe the part functionality/capability'
-                  value={formData.partCapability}
-                  onChange={(e) => handleInputChange('partCapability', e.target.value)}
-                />
-                {errors.partCapability && <p className='text-sm text-destructive'>{errors.partCapability}</p>}
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='materialType'>Type of Material *</Label>
-                <Input
-                  id='materialType'
-                  type='text'
-                  placeholder='e.g. Aluminum, Steel, Plastic, etc.'
-                  value={formData.materialType}
-                  onChange={(e) => handleInputChange('materialType', e.target.value)}
-                />
-                {errors.materialType && <p className='text-sm text-destructive'>{errors.materialType}</p>}
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='quantity'>Quantity *</Label>
-                <Input
-                  id='quantity'
-                  type='text'
-                  placeholder='Enter quantity needed'
-                  value={formData.quantity}
-                  onChange={(e) => handleInputChange('quantity', e.target.value)}
-                />
-                {errors.quantity && <p className='text-sm text-destructive'>{errors.quantity}</p>}
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='relatedFiles'>Related File *</Label>
-                <Input
-                  id='relatedFiles'
-                  type='file'
-                  multiple
-                  accept='.step,.stp,.pdf'
-                  onChange={(e) => handleFileChange('relatedFiles', e.target.files)}
-                  className='cursor-pointer'
-                />
-                <p className='text-sm text-muted-foreground'>
-                  Upload PDF or STEP files related to the part
-                </p>
-                {formData.relatedFiles.length > 0 && (
-                  <div className='text-sm text-muted-foreground'>
-                    Selected files: {formData.relatedFiles.map(file => file.name).join(', ')}
+          <div className='overflow-x-auto'>
+            <div className='min-w-full'>
+              {/* Table Header */}
+              <div
+                className='bg-muted/50 mb-4 grid gap-2 rounded-t-lg border-b p-2 pb-2'
+                style={{
+                  gridTemplateColumns: `repeat(${currentGroup.columns.length + 1}, minmax(120px, 1fr))`
+                }}
+              >
+                {currentGroup.columns.map((column) => (
+                  <div key={column} className='text-xs font-semibold'>
+                    {column === '#' && '#'}
+                    {column === 'itemNo' && 'Item No.'}
+                    {column === 'categorySubAssembly' &&
+                      'Category / Sub-Assembly'}
+                    {column === 'partName' && 'Part Name'}
+                    {column === 'partDescription' &&
+                      'Part Description/ Specifications'}
+                    {column === 'type' && 'Type'}
+                    {column === 'processVendor' && 'Process / Vendor'}
+                    {column === 'modelNumber' && 'Model Number for Reference'}
+                    {column === 'qty' && 'Qty'}
+                    {column === 'unitsForQty' && 'Units for QTY'}
+                    {column === 'advanced' && 'Advanced'}
                   </div>
-                )}
-                {errors.relatedFiles && <p className='text-sm text-destructive'>{errors.relatedFiles}</p>}
-              </div>
-            </div>
-
-            {/* Assembly Information Section */}
-            <div className='space-y-4 pt-4'>
-              <h3 className='text-lg font-medium'>Assembly Information</h3>
-
-              {/* BOM Upload */}
-              <div className='space-y-2'>
-                <Label htmlFor='bomFiles'>BOM (Bill of Materials) *</Label>
-                <Input
-                  id='bomFiles'
-                  type='file'
-                  multiple
-                  accept='.step,.stp,.xlsx,.xls,.csv,.pdf,.doc,.docx'
-                  onChange={(e) => handleFileChange('bomFiles', e.target.files)}
-                  className='cursor-pointer'
-                />
-                <p className='text-muted-foreground text-xs'>
-                  Upload Bill of Materials. Max 10 MB.
-                </p>
-                {formData.bomFiles.length > 0 && (
-                  <div className='text-sm text-muted-foreground'>
-                    Selected files: {formData.bomFiles.map(file => file.name).join(', ')}
-                  </div>
-                )}
-                {errors.bomFiles && <p className='text-sm text-destructive'>{errors.bomFiles}</p>}
+                ))}
+                <div className='text-xs font-semibold'>Actions</div>
               </div>
 
-              {/* Assembly Instructions */}
-              <div className='space-y-2'>
-                <Label htmlFor='assemblyInstructions'>Assembly Instructions / Process Flow *</Label>
-                <Textarea
-                  id='assemblyInstructions'
-                  placeholder='Describe the assembly steps, sequence, tools required, jigs/fixtures, special handling requirements...'
-                  className='min-h-[120px]'
-                  value={formData.assemblyInstructions}
-                  onChange={(e) => handleInputChange('assemblyInstructions', e.target.value)}
-                />
-                {errors.assemblyInstructions && <p className='text-sm text-destructive'>{errors.assemblyInstructions}</p>}
-              </div>
-
-              {/* Assembly Instructions File Upload */}
-              <div className='space-y-2'>
-                <Label htmlFor='assemblyFiles'>Assembly Instructions (File Upload)</Label>
-                <Input
-                  id='assemblyFiles'
-                  type='file'
-                  multiple
-                  accept='.pdf,.doc,.docx,.txt,.xlsx,.xls'
-                  onChange={(e) => handleFileChange('assemblyFiles', e.target.files)}
-                  className='cursor-pointer'
-                />
-                <p className='text-sm text-muted-foreground'>
-                  Optional: Upload assembly instruction documents, process flow charts, or detailed procedures
-                </p>
-                {formData.assemblyFiles.length > 0 && (
-                  <div className='text-sm text-muted-foreground'>
-                    Selected files: {formData.assemblyFiles.map(file => file.name).join(', ')}
-                  </div>
-                )}
-              </div>
-
-              {/* Post-assembly Finish */}
-              <div className='space-y-2'>
-                <Label htmlFor='postAssemblyFinish'>Post-assembly Finish / Treatment (if any)</Label>
-                <Textarea
-                  id='postAssemblyFinish'
-                  placeholder='e.g. Painted, Powder Coated, Assembled & Tested, Surface treatments, Quality checks, etc.'
-                  className='min-h-[80px]'
-                  value={formData.postAssemblyFinish}
-                  onChange={(e) => handleInputChange('postAssemblyFinish', e.target.value)}
-                />
-              </div>
-            </div>
-
-            {/* Advance Requirements Section */}
-            <div className='space-y-4 pt-4'>
-              <div className='flex items-center space-x-2'>
-                <Label className='text-base font-medium'>Advance Requirements</Label>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='sm'
-                  onClick={() => setShowAdvanceRequirements(!showAdvanceRequirements)}
-                  className='p-1 h-6 w-6 hover:bg-gray-100'
+              {/* Table Rows */}
+              {formData.items.map((item, index) => (
+                <div
+                  key={item.id}
+                  className='grid items-center gap-2 border-b border-gray-100 py-2'
+                  style={{
+                    gridTemplateColumns: `repeat(${currentGroup.columns.length + 1}, minmax(120px, 1fr))`
+                  }}
                 >
-                  {showAdvanceRequirements ? (
-                    <ChevronUp className='h-3 w-3' />
-                  ) : (
-                    <ChevronDown className='h-3 w-3' />
-                  )}
-                </Button>
-              </div>
+                  {currentGroup.columns.map((column) => (
+                    <div key={column} className='space-y-1'>
+                      {column === '#' && (
+                        <div className='text-center text-sm font-medium'>
+                          {index + 1}
+                        </div>
+                      )}
 
-              {/* Advance Requirements Questions (shown when expanded) */}
-              {showAdvanceRequirements && (
-                <div className='space-y-4'>
-                  {/* Special Certifications */}
-                  <div className='space-y-2'>
-                    <Label htmlFor='specialCertificationFiles'>Special Certifications / Standards</Label>
-                    <Input
-                      id='specialCertificationFiles'
-                      type='file'
-                      multiple
-                      accept='.step,.stp,.pdf'
-                      onChange={(e) => handleFileChange('specialCertificationFiles', e.target.files)}
-                      className='cursor-pointer'
-                    />
-                    <p className='text-sm text-muted-foreground'>
-                      Upload STEP files or PDF documents for certifications (ISO, RoHS, UL, etc.)
-                    </p>
-                    {formData.specialCertificationFiles.length > 0 && (
-                      <div className='text-sm text-muted-foreground'>
-                        Selected files: {formData.specialCertificationFiles.map(file => file.name).join(', ')}
-                      </div>
-                    )}
-                  </div>
+                      {column === 'itemNo' && (
+                        <Input
+                          value={item.itemNo}
+                          onChange={(e) =>
+                            updateItem(item.id, 'itemNo', e.target.value)
+                          }
+                          placeholder='V1-SA01'
+                          className='text-sm'
+                        />
+                      )}
 
-                  {/* Packaging Requirements */}
-                  <div className='space-y-2'>
-                    <Label htmlFor='packagingRequirementFiles'>Packaging Requirements</Label>
-                    <Input
-                      id='packagingRequirementFiles'
-                      type='file'
-                      multiple
-                      accept='.step,.stp,.pdf'
-                      onChange={(e) => handleFileChange('packagingRequirementFiles', e.target.files)}
-                      className='cursor-pointer'
-                    />
-                    <p className='text-sm text-muted-foreground'>
-                      Upload STEP files or PDF documents for packaging specifications (Standard, Custom protective packaging, Labeling etc.)
-                    </p>
-                    {formData.packagingRequirementFiles.length > 0 && (
-                      <div className='text-sm text-muted-foreground'>
-                        Selected files: {formData.packagingRequirementFiles.map(file => file.name).join(', ')}
-                      </div>
-                    )}
-                  </div>
+                      {column === 'categorySubAssembly' && (
+                        <Input
+                          value={item.categorySubAssembly}
+                          onChange={(e) =>
+                            updateItem(
+                              item.id,
+                              'categorySubAssembly',
+                              e.target.value
+                            )
+                          }
+                          placeholder='Category'
+                          className='text-sm'
+                        />
+                      )}
 
-                  {/* Parts Table */}
-                  <div className='space-y-3'>
-                    <Label className='text-sm font-medium'>Part Information</Label>
-                    <div className='border rounded-lg overflow-hidden'>
-                      <table className='w-full'>
-                        <thead className='bg-gray-50'>
-                          <tr>
-                            <th className='px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase'>Name</th>
-                            <th className='px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase'>Capability</th>
-                            <th className='px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase'>Material</th>
-                            <th className='px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase'>Quantity</th>
-                            <th className='px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase'>File</th>
-                            <th className='px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase'>Action</th>
-                          </tr>
-                        </thead>
-                        <tbody className='divide-y divide-gray-200'>
-                          {formData.parts.map((part, index) => (
-                            <tr key={index} className='bg-white'>
-                              <td className='px-3 py-2'>
-                                <Input
-                                  type='text'
-                                  placeholder='Part name'
-                                  value={part.name}
-                                  onChange={(e) => updatePartField(index, 'name', e.target.value)}
-                                  className='w-full min-w-[100px] text-sm'
+                      {column === 'partName' && (
+                        <Input
+                          value={item.partName}
+                          onChange={(e) =>
+                            updateItem(item.id, 'partName', e.target.value)
+                          }
+                          placeholder='Ball Valve 12mm Barb'
+                          className='text-sm'
+                          required
+                        />
+                      )}
+
+                      {column === 'partDescription' && (
+                        <Input
+                          value={item.partDescription}
+                          onChange={(e) =>
+                            updateItem(
+                              item.id,
+                              'partDescription',
+                              e.target.value
+                            )
+                          }
+                          placeholder='Description'
+                          className='text-sm'
+                        />
+                      )}
+
+                      {column === 'type' && (
+                        <Select
+                          value={item.type}
+                          onValueChange={(
+                            value: 'Manufactured' | 'Bought Out'
+                          ) => updateItem(item.id, 'type', value)}
+                        >
+                          <SelectTrigger className='text-sm'>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='Manufactured'>
+                              <Badge
+                                variant='secondary'
+                                className='bg-green-100 text-green-800'
+                              >
+                                Manufactured
+                              </Badge>
+                            </SelectItem>
+                            <SelectItem value='Bought Out'>
+                              <Badge
+                                variant='secondary'
+                                className='bg-blue-100 text-blue-800'
+                              >
+                                Bought Out
+                              </Badge>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+
+                      {column === 'processVendor' && (
+                        <Input
+                          value={item.processVendor}
+                          onChange={(e) =>
+                            updateItem(item.id, 'processVendor', e.target.value)
+                          }
+                          placeholder='CNC Milling'
+                          className='text-sm'
+                          required
+                        />
+                      )}
+
+                      {column === 'modelNumber' && (
+                        <Input
+                          value={item.modelNumber}
+                          onChange={(e) =>
+                            updateItem(item.id, 'modelNumber', e.target.value)
+                          }
+                          placeholder='Model No.'
+                          className='text-sm'
+                        />
+                      )}
+
+                      {column === 'qty' && (
+                        <Input
+                          value={item.qty}
+                          onChange={(e) =>
+                            updateItem(item.id, 'qty', e.target.value)
+                          }
+                          placeholder='1'
+                          className='text-sm'
+                          type='number'
+                        />
+                      )}
+
+                      {column === 'unitsForQty' && (
+                        <Select
+                          value={item.unitsForQty}
+                          onValueChange={(value) =>
+                            updateItem(item.id, 'unitsForQty', value)
+                          }
+                        >
+                          <SelectTrigger className='text-sm'>
+                            <SelectValue placeholder='Units' />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='pcs'>Pcs</SelectItem>
+                            <SelectItem value='kg'>Kg</SelectItem>
+                            <SelectItem value='m'>Meters</SelectItem>
+                            <SelectItem value='liters'>Liters</SelectItem>
+                            <SelectItem value='sets'>Sets</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+
+                      {column === 'advanced' && (
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button
+                              variant='outline'
+                              size='sm'
+                              className='h-9 w-full text-sm'
+                            >
+                              <Settings className='mr-2 h-4 w-4' />
+                              Advanced
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className='max-w-md'>
+                            <DialogHeader>
+                              <DialogTitle>
+                                Advanced Settings - Item{' '}
+                                {item.itemNo ||
+                                  `#${formData.items.indexOf(item) + 1}`}
+                              </DialogTitle>
+                            </DialogHeader>
+                            <div className='space-y-4'>
+                              <div>
+                                <Label
+                                  htmlFor={`packaging-${item.id}`}
+                                  className='text-sm font-medium'
+                                >
+                                  Packaging Requirements (Optional)
+                                </Label>
+                                <Textarea
+                                  id={`packaging-${item.id}`}
+                                  value={item.packagingRequirements || ''}
+                                  onChange={(e) =>
+                                    updateItem(
+                                      item.id,
+                                      'packagingRequirements',
+                                      e.target.value
+                                    )
+                                  }
+                                  placeholder='Standard, Custom protective packaging, Labeling etc.'
+                                  className='mt-1 text-sm'
+                                  rows={3}
                                 />
-                                {errors[`parts.${index}.name`] && (
-                                  <p className='text-xs text-destructive mt-1'>{errors[`parts.${index}.name`]}</p>
-                                )}
-                              </td>
-                              <td className='px-3 py-2'>
-                                <Input
-                                  type='text'
-                                  placeholder='Capability'
-                                  value={part.capability}
-                                  onChange={(e) => updatePartField(index, 'capability', e.target.value)}
-                                  className='w-full min-w-[120px] text-sm'
+                              </div>
+                              <div>
+                                <Label
+                                  htmlFor={`certifications-${item.id}`}
+                                  className='text-sm font-medium'
+                                >
+                                  Special Certifications / Standards (Optional)
+                                </Label>
+                                <Textarea
+                                  id={`certifications-${item.id}`}
+                                  value={item.specialCertifications || ''}
+                                  onChange={(e) =>
+                                    updateItem(
+                                      item.id,
+                                      'specialCertifications',
+                                      e.target.value
+                                    )
+                                  }
+                                  placeholder='ISO, RoHS, UL, etc'
+                                  className='mt-1 text-sm'
+                                  rows={3}
                                 />
-                                {errors[`parts.${index}.capability`] && (
-                                  <p className='text-xs text-destructive mt-1'>{errors[`parts.${index}.capability`]}</p>
-                                )}
-                              </td>
-                              <td className='px-3 py-2'>
-                                <Input
-                                  type='text'
-                                  placeholder='Material'
-                                  value={part.material}
-                                  onChange={(e) => updatePartField(index, 'material', e.target.value)}
-                                  className='w-full min-w-[100px] text-sm'
-                                />
-                                {errors[`parts.${index}.material`] && (
-                                  <p className='text-xs text-destructive mt-1'>{errors[`parts.${index}.material`]}</p>
-                                )}
-                              </td>
-                              <td className='px-3 py-2'>
-                                <Input
-                                  type='text'
-                                  placeholder='Qty'
-                                  value={part.quantity}
-                                  onChange={(e) => updatePartField(index, 'quantity', e.target.value)}
-                                  className='w-full min-w-[70px] text-sm'
-                                />
-                                {errors[`parts.${index}.quantity`] && (
-                                  <p className='text-xs text-destructive mt-1'>{errors[`parts.${index}.quantity`]}</p>
-                                )}
-                              </td>
-                              <td className='px-3 py-2'>
-                                <Input
-                                  type='file'
-                                  accept='.step,.stp,.pdf'
-                                  onChange={(e) => updatePartField(index, 'file', e.target.files?.[0] || null)}
-                                  className='w-full min-w-[120px] text-sm cursor-pointer'
-                                />
-                                {part.file && (
-                                  <p className='text-xs text-muted-foreground mt-1'>{part.file.name}</p>
-                                )}
-                                {errors[`parts.${index}.file`] && (
-                                  <p className='text-xs text-destructive mt-1'>{errors[`parts.${index}.file`]}</p>
-                                )}
-                              </td>
-                              <td className='px-3 py-2'>
-                                {formData.parts.length > 1 && (
-                                  <Button
-                                    type='button'
-                                    variant='ghost'
-                                    size='sm'
-                                    onClick={() => removePart(index)}
-                                    className='h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50'
-                                  >
-                                    <Trash2 className='h-4 w-4' />
-                                  </Button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                              </div>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      )}
                     </div>
-                    
-                    {/* Add Part Button */}
+                  ))}
+
+                  {/* Actions Column */}
+                  <div className='flex items-center gap-1'>
                     <Button
-                      type='button'
-                      variant='outline'
+                      variant='ghost'
                       size='sm'
-                      onClick={addPart}
-                      className='flex items-center space-x-2'
+                      onClick={() => removeRow(item.id)}
+                      disabled={formData.items.length <= 1}
+                      className='h-8 w-8 p-0 text-red-500 hover:text-red-700'
                     >
-                      <Plus className='h-4 w-4' />
-                      <span>Add Part</span>
+                      <Trash2 className='h-4 w-4' />
                     </Button>
                   </div>
                 </div>
-              )}
-            </div>
+              ))}
 
-            {/* Terms & Conditions */}
-            <div className='space-y-4 rounded-lg border p-4 bg-muted/50'>
-              <div className='space-y-2'>
-                <h4 className='font-semibold text-sm'>Disclaimer:</h4>
-                <p className='text-sm text-muted-foreground leading-relaxed'>
-                  Fabrication and production will only commence after 100% advance payment is received. 
-                  Orders are eligible for Pan-India delivery (delivery charges applicable) or self-collection 
-                  from our facility. Lead times and delivery schedules will be confirmed post-payment and 
-                  file validation. By submitting this form, you acknowledge and agree to these terms.
-                </p>
+              {/* Add Row Button */}
+              <div className='mt-4 flex justify-start gap-3'>
+                <Button
+                  variant='outline'
+                  onClick={addNewRow}
+                  className='flex items-center gap-2'
+                >
+                  <Plus className='h-4 w-4' />
+                  Add Row
+                </Button>
+
+                <Button
+                  variant='outline'
+                  onClick={() => setShowUploadModal(true)}
+                  className='flex items-center gap-2 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
+                >
+                  <Upload className='h-4 w-4' />
+                  Upload
+                </Button>
               </div>
-
-              <div className='flex items-start space-x-3'>
-                <Checkbox
-                  id='termsAccepted'
-                  checked={formData.termsAccepted}
-                  onCheckedChange={(checked) => handleInputChange('termsAccepted', !!checked)}
-                />
-                <div className='space-y-1 leading-none'>
-                  <Label htmlFor='termsAccepted' className='text-sm font-medium'>
-                    Terms & Conditions Agreement *
-                  </Label>
-                  <p className='text-xs text-muted-foreground'>
-                    I acknowledge and agree to the terms and conditions stated above
-                  </p>
-                </div>
-              </div>
-              {errors.termsAccepted && <p className='text-sm text-destructive'>{errors.termsAccepted}</p>}
             </div>
+          </div>
 
-            {/* Submit Buttons */}
-            <div className='flex gap-4 pt-6'>
-              <Button type='button' variant='outline' onClick={onBack} className='flex-1'>
-                Cancel
-              </Button>
-              <Button type='submit' className='flex-1'>
-                Submit Assembly Form
-              </Button>
-            </div>
-          </form>
+          {/* Submit Button */}
+          <div className='mt-6 flex justify-end'>
+            <Button onClick={handleSubmit} className='px-8'>
+              Submit Assembly
+            </Button>
+          </div>
         </CardContent>
       </Card>
-    </div>
+
+      {/* Upload Modal */}
+      {showUploadModal && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
+          <div className='mx-4 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg'>
+            <div className='mb-6'>
+              <h3 className='mb-2 text-lg font-semibold'>
+                Upload Assembly Data
+              </h3>
+              <p className='text-sm text-gray-600'>
+                Upload your assembly data in the following format. You can
+                download our template to get started.
+              </p>
+            </div>
+
+            <div className='space-y-4'>
+              {/* Download Template Button */}
+              <div className='rounded-lg border border-green-200 bg-green-50 p-4'>
+                <div className='flex items-center justify-between'>
+                  <div>
+                    <h4 className='font-medium text-green-800'>
+                      Step 1: Download Template
+                    </h4>
+                    <p className='text-sm text-green-600'>
+                      Get our Excel template with the correct format and column
+                      headers
+                    </p>
+                  </div>
+                  <Button
+                    onClick={downloadExcelTemplate}
+                    className='bg-green-600 hover:bg-green-700'
+                    size='sm'
+                  >
+                    <FileText className='mr-2 h-4 w-4' />
+                    Download Template
+                  </Button>
+                </div>
+              </div>
+
+              {/* Upload File Section */}
+              <div className='rounded-lg border border-blue-200 bg-blue-50 p-4'>
+                <div className='mb-3'>
+                  <h4 className='font-medium text-blue-800'>
+                    Step 2: Upload Your File
+                  </h4>
+                  <p className='text-sm text-blue-600'>
+                    Upload your completed Excel file (.xlsx format)
+                  </p>
+                </div>
+                <Input
+                  type='file'
+                  accept='.xlsx,.xls'
+                  onChange={handleFileUpload}
+                  className='cursor-pointer'
+                />
+              </div>
+            </div>
+
+            <div className='mt-6 flex justify-end gap-3'>
+              <Button
+                variant='outline'
+                onClick={() => setShowUploadModal(false)}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
-    </>
+
+      {/* Acknowledgment Modal */}
+      {showAcknowledgment && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
+          <div className='mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-lg'>
+            <div className='mb-6 text-center'>
+              <CheckCircle className='mx-auto mb-4 h-16 w-16 text-green-500' />
+              <h3 className='mb-2 text-lg font-semibold'>
+                Assembly Submitted Successfully!
+              </h3>
+              <p className='text-muted-foreground text-sm'>
+                Your assembly with {formData.items.length} components has been
+                submitted and will be processed shortly.
+              </p>
+            </div>
+            <Button onClick={handleFinalSubmit} className='w-full'>
+              Continue to Dashboard
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
