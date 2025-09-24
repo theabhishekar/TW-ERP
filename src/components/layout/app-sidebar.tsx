@@ -196,9 +196,43 @@ export default function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip='Support Requests'
+                  isActive={pathname.startsWith('/admin/support-request')}
+                >
+                  <Link href='/admin/support-request'>
+                    <IconBell />
+                    <span>Support Request</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         )}
+
+        {/* Internal User and Admin section */}
+        {(user?.role === 'INTERNAL_USER' || user?.role === 'ADMIN') &&
+          user?.role !== 'ADMIN' && (
+            <SidebarGroup>
+              <SidebarGroupLabel>Administration</SidebarGroupLabel>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip='Support Requests'
+                    isActive={pathname.startsWith('/admin/support-request')}
+                  >
+                    <Link href='/admin/support-request'>
+                      <IconBell />
+                      <span>Support Request</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          )}
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

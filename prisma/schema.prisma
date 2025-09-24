@@ -58,6 +58,20 @@ enum ServiceType {
   PRODUCT_DEVELOPMENT
 }
 
+enum SupportRequestStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum SupportRequestPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
 model User {
   id            String     @id @default(cuid())
   email         String     @unique
@@ -74,6 +88,10 @@ model User {
   createdOrders Order[]    @relation("CreatedBy")
   otpTokens     OTPToken[]
   sessions      Session[]
+  
+  // Support Request Relations
+  supportRequestsCreated SupportRequest[] @relation("RequestedBy")
+  supportRequestsAssigned SupportRequest[] @relation("AssignedTo")
 
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
@@ -212,4 +230,27 @@ model FiscalYear {
 
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
+}
+
+model SupportRequest {
+  id              String                  @id @default(cuid())
+  title           String
+  description     String                  @db.Text
+  category        String
+  priority        SupportRequestPriority  @default(MEDIUM)
+  status          SupportRequestStatus    @default(OPEN)
+
+  requestedById   String
+  requestedBy     User                    @relation("RequestedBy", fields: [requestedById], references: [id])
+
+  assignedToId    String?
+  assignedTo      User?                   @relation("AssignedTo", fields: [assignedToId], references: [id])
+
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  @@index([requestedById])
+  @@index([assignedToId])
+  @@index([status])
+  @@index([priority])
 }

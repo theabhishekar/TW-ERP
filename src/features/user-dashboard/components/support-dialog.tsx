@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
 import { PDProject, FabProOrder } from '@/types/dashboard';
 
 interface SupportDialogProps {
@@ -34,25 +35,46 @@ export function SupportDialog({
 
     setIsSubmitting(true);
     try {
-      // TODO: Implement API call to submit support request
-      console.log('Support request:', {
-        type,
-        recordId:
-          type === 'project'
-            ? (record as PDProject).projectId
-            : (record as FabProOrder).orderId,
-        message
+      const recordId =
+        type === 'project'
+          ? (record as PDProject).projectId
+          : (record as FabProOrder).orderId;
+
+      const recordName =
+        type === 'project'
+          ? (record as PDProject).projectName
+          : (record as FabProOrder).orderName;
+
+      const response = await fetch('/api/support-requests', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          title: `Support for ${type === 'project' ? 'Project' : 'Order'}: ${recordName}`,
+          description: message,
+          priority: 'MEDIUM',
+          category: type === 'project' ? 'Project Support' : 'Order Support',
+          relatedId: recordId,
+          relatedType: type
+        })
       });
 
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const result = await response.json();
 
-      setMessage('');
-      onOpenChange(false);
-      // TODO: Show success toast
-    } catch (error) {
+      if (response.ok && result.success) {
+        setMessage('');
+        onOpenChange(false);
+
+        toast.success(
+          'Support request submitted successfully! Our team will get back to you soon.'
+        );
+      } else {
+        throw new Error(result.error || 'Failed to submit support request');
+      }
+    } catch (error: any) {
       console.error('Failed to submit support request:', error);
-      // TODO: Show error toast
+      toast.error(error.message || 'Failed to submit support request');
     } finally {
       setIsSubmitting(false);
     }
