@@ -248,6 +248,15 @@ export default function SignInViewPage() {
                       'Sign in to T-Works'
                     )}
                   </Button>
+
+                  <div className='text-center'>
+                    <Link
+                      href='/auth/forgot-password'
+                      className='text-sm text-gray-600 underline hover:text-gray-800'
+                    >
+                      Forgot your password?
+                    </Link>
+                  </div>
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOTP} className='space-y-4'>
