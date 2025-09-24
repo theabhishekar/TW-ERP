@@ -15,7 +15,15 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Upload,
+  CheckCircle,
+  Plus,
+  Trash2,
+  ChevronDown,
+  ChevronUp
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 
@@ -57,6 +65,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   // No longer using local storage for fab-pro orders - using database API via onSubmit
   const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [showAcknowledgment, setShowAcknowledgment] = useState(false);
+  const [showAdvancedRequirements, setShowAdvancedRequirements] =
+    useState(false);
   const [formData, setFormData] = useState<FabProFormData>({
     partName: '',
     quantity: '',
@@ -127,15 +137,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       return;
     }
 
-    // If QC is required, additional fields and files are mandatory
+    // If QC is required, specific fields are mandatory
     if (formData.requiresQC === 'yes') {
-      if (
-        !formData.qcNotes ||
-        !selectedFiles.advanced ||
-        !selectedFiles.drawing2d
-      ) {
+      if (!formData.qcNotes || !selectedFiles.drawing2d) {
         alert(
-          'QC verification requires QC notes, advanced documentation, and 2D file upload.'
+          'When QC verification is "Yes", QC Notes & Remarks and 2D File are required.'
         );
         return;
       }
@@ -337,8 +343,42 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           </CardContent>
         </Card>
 
-        {/* Process & Requirements Review (only if QC is required) */}
+        {/* QC Requirements Review (only if QC is required) */}
         {formData.requiresQC === 'yes' && (
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center space-x-2'>
+                <CheckCircle className='h-5 w-5 text-green-500' />
+                <span>QC Requirements</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-4'>
+              <div className='space-y-4'>
+                <div>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    QC Notes & Remarks *
+                  </Label>
+                  <p className='mt-1 text-sm whitespace-pre-wrap'>
+                    {formData.qcNotes || 'Not provided'}
+                  </p>
+                </div>
+                <div>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    Attach 2D File *
+                  </Label>
+                  <p className='mt-1 text-sm'>
+                    {selectedFiles.drawing2d
+                      ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)`
+                      : 'No file uploaded'}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Process & Requirements Review (only if Advanced Requirements were shown) */}
+        {showAdvancedRequirements && (
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center space-x-2'>
@@ -367,29 +407,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </div>
                 <div>
                   <Label className='text-muted-foreground text-sm font-medium'>
-                    QC Notes & Remarks
-                  </Label>
-                  <p className='mt-1 text-sm whitespace-pre-wrap'>
-                    {formData.qcNotes || 'Not provided'}
-                  </p>
-                </div>
-                <div>
-                  <Label className='text-muted-foreground text-sm font-medium'>
-                    Upload Advanced Documentation *
+                    Upload Advanced Documentation
                   </Label>
                   <p className='mt-1 text-sm'>
                     {selectedFiles.advanced
                       ? `${selectedFiles.advanced.name} (${(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)`
-                      : 'No file uploaded'}
-                  </p>
-                </div>
-                <div>
-                  <Label className='text-muted-foreground text-sm font-medium'>
-                    Attach 2D File *
-                  </Label>
-                  <p className='mt-1 text-sm'>
-                    {selectedFiles.drawing2d
-                      ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)`
                       : 'No file uploaded'}
                   </p>
                 </div>
@@ -612,44 +634,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   </p>
                 </div>
 
-                {/* Conditional QC Fields */}
+                {/* Required QC Fields (shown when QC is Yes) */}
                 {formData.requiresQC === 'yes' && (
                   <>
-                    {/* Material Grade / Specification */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='materialGrade'>
-                        Desired Material Grade / Specification
-                      </Label>
-                      <Input
-                        id='materialGrade'
-                        value={formData.materialGrade}
-                        onChange={(e) =>
-                          handleInputChange('materialGrade', e.target.value)
-                        }
-                        placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
-                      />
-                      <p className='text-muted-foreground text-xs'>
-                        Optional - specify if you have specific grade
-                        requirements
-                      </p>
-                    </div>
-
-                    {/* Post Processing */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='postProcessing'>
-                        Post Processing Requirements
-                      </Label>
-                      <Textarea
-                        id='postProcessing'
-                        value={formData.postProcessing}
-                        onChange={(e) =>
-                          handleInputChange('postProcessing', e.target.value)
-                        }
-                        placeholder='e.g. Heat Treatment, Polishing, Surface Coating, Anodizing, Painting, Deburring, etc.'
-                        rows={3}
-                      />
-                    </div>
-
                     {/* QC Notes */}
                     <div className='space-y-2'>
                       <Label htmlFor='qcNotes'>QC Notes & Remarks *</Label>
@@ -664,48 +651,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         required
                       />
                       <p className='text-muted-foreground text-xs'>
-                        This is a required question
-                      </p>
-                    </div>
-
-                    {/* Advanced Documentation Upload */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='advancedUpload'>
-                        Upload Advanced Documentation *
-                      </Label>
-                      <div className='flex items-center space-x-2'>
-                        <Input
-                          id='advancedUpload'
-                          type='file'
-                          onChange={(e) => handleFileChange('advanced', e)}
-                          accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
-                          className='hidden'
-                        />
-                        <Button
-                          type='button'
-                          variant='outline'
-                          onClick={() =>
-                            document.getElementById('advancedUpload')?.click()
-                          }
-                          className='flex items-center space-x-2'
-                        >
-                          <Upload className='h-4 w-4' />
-                          <span>Upload Advanced File</span>
-                        </Button>
-                        {selectedFiles.advanced && (
-                          <span className='text-muted-foreground text-sm'>
-                            {selectedFiles.advanced.name} (
-                            {(
-                              selectedFiles.advanced.size /
-                              1024 /
-                              1024
-                            ).toFixed(2)}{' '}
-                            MB)
-                          </span>
-                        )}
-                      </div>
-                      <p className='text-muted-foreground text-xs'>
-                        Required when QC verification is selected. Max 10 MB.
+                        This is a required question when QC verification is
+                        "Yes"
                       </p>
                     </div>
 
@@ -745,7 +692,107 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         )}
                       </div>
                       <p className='text-muted-foreground text-xs'>
-                        Required when QC verification is selected. Max 10 MB.
+                        Required when QC verification is "Yes". Max 10 MB.
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Advance Requirements Button */}
+                <div className='space-y-3'>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    onClick={() =>
+                      setShowAdvancedRequirements(!showAdvancedRequirements)
+                    }
+                    className='flex w-full items-center justify-center space-x-2'
+                  >
+                    {showAdvancedRequirements ? (
+                      <ChevronUp className='h-4 w-4' />
+                    ) : (
+                      <ChevronDown className='h-4 w-4' />
+                    )}
+                    <span>Advance Requirements</span>
+                  </Button>
+                </div>
+
+                {/* Advanced Requirements Section */}
+                {showAdvancedRequirements && (
+                  <>
+                    {/* Material Grade / Specification */}
+                    <div className='space-y-2'>
+                      <Label htmlFor='materialGrade'>
+                        Desired Material Grade / Specification
+                      </Label>
+                      <Input
+                        id='materialGrade'
+                        value={formData.materialGrade}
+                        onChange={(e) =>
+                          handleInputChange('materialGrade', e.target.value)
+                        }
+                        placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
+                      />
+                      <p className='text-muted-foreground text-xs'>
+                        Optional - specify if you have specific grade
+                        requirements
+                      </p>
+                    </div>
+
+                    {/* Post Processing */}
+                    <div className='space-y-2'>
+                      <Label htmlFor='postProcessing'>
+                        Post Processing Requirements
+                      </Label>
+                      <Textarea
+                        id='postProcessing'
+                        value={formData.postProcessing}
+                        onChange={(e) =>
+                          handleInputChange('postProcessing', e.target.value)
+                        }
+                        placeholder='e.g. Heat Treatment, Polishing, Surface Coating, Anodizing, Painting, Deburring, etc.'
+                        rows={3}
+                      />
+                    </div>
+
+                    {/* Advanced Documentation Upload */}
+                    <div className='space-y-2'>
+                      <Label htmlFor='advancedUpload'>
+                        Upload Advanced Documentation
+                      </Label>
+                      <div className='flex items-center space-x-2'>
+                        <Input
+                          id='advancedUpload'
+                          type='file'
+                          onChange={(e) => handleFileChange('advanced', e)}
+                          accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
+                          className='hidden'
+                        />
+                        <Button
+                          type='button'
+                          variant='outline'
+                          onClick={() =>
+                            document.getElementById('advancedUpload')?.click()
+                          }
+                          className='flex items-center space-x-2'
+                        >
+                          <Upload className='h-4 w-4' />
+                          <span>Upload Advanced File</span>
+                        </Button>
+                        {selectedFiles.advanced && (
+                          <span className='text-muted-foreground text-sm'>
+                            {selectedFiles.advanced.name} (
+                            {(
+                              selectedFiles.advanced.size /
+                              1024 /
+                              1024
+                            ).toFixed(2)}{' '}
+                            MB)
+                          </span>
+                        )}
+                      </div>
+                      <p className='text-muted-foreground text-xs'>
+                        Optional - Upload additional documentation. Max 10 MB.
                       </p>
                     </div>
 
@@ -885,6 +932,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     { id: '3', step: '' },
                     { id: '4', step: '' }
                   ]);
+                  setShowAdvancedRequirements(false);
 
                   // Show table view
                   setShowTableView(true);
