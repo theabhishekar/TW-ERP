@@ -45,6 +45,7 @@ interface ValidationFormData {
   backgroundWork: string;
   fundingSource: string;
   otherFunding: string;
+  agreeToDisclaimer: boolean;
 }
 
 interface ValidationFormProps {
@@ -85,7 +86,8 @@ export default function ValidationForm({
     parallelProducts: '',
     backgroundWork: '',
     fundingSource: '',
-    otherFunding: ''
+    otherFunding: '',
+    agreeToDisclaimer: false
   });
 
   const [selectedFiles, setSelectedFiles] = useState<{
@@ -123,7 +125,8 @@ export default function ValidationForm({
       formData.technicalChallenges.trim() !== '' &&
       formData.parallelProducts.trim() !== '' &&
       formData.backgroundWork.trim() !== '' &&
-      formData.fundingSource !== ''
+      formData.fundingSource !== '' &&
+      formData.agreeToDisclaimer
     );
   };
 
@@ -605,6 +608,28 @@ export default function ValidationForm({
                   {formData.fundingSource === 'other' &&
                     formData.otherFunding &&
                     ` - ${formData.otherFunding}`}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Disclaimer Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Disclaimer Agreement</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4'>
+              <div>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Disclaimer Agreement
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.agreeToDisclaimer ? '✅ Agreed' : '❌ Not agreed'}
                 </p>
               </div>
             </div>
@@ -1361,6 +1386,39 @@ export default function ValidationForm({
                       placeholder='Please specify funding source'
                     />
                   )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Disclaimer</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                <div className='bg-muted rounded-lg p-4'>
+                  <p className='text-muted-foreground text-sm leading-relaxed'>
+                    The deliverables provided at this stage—research
+                    documentation, product requirement definitions, and
+                    architectural diagrams—are intended solely to help define
+                    and structure your project requirements. These outputs do
+                    not represent a finalized product but serve as a foundation
+                    to assess feasibility and enable progression to the next
+                    stage. By engaging with this process, you acknowledge that
+                    the current scope is limited to these preparatory
+                    deliverables for product development.
+                  </p>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <Checkbox
+                    id='disclaimer'
+                    checked={formData.agreeToDisclaimer}
+                    onCheckedChange={(checked) =>
+                      handleInputChange('agreeToDisclaimer', !!checked)
+                    }
+                  />
+                  <Label htmlFor='disclaimer' className='text-sm'>
+                    I agree to the disclaimer above *
+                  </Label>
                 </div>
               </CardContent>
             </Card>
