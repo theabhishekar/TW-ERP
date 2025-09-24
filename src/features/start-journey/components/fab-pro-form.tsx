@@ -54,7 +54,7 @@ interface FabProFormProps {
 
 export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const router = useRouter();
-  const { addFabProOrder } = useDashboardStore();
+  // No longer using local storage for fab-pro orders - using database API via onSubmit
   const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [showAcknowledgment, setShowAcknowledgment] = useState(false);
   const [formData, setFormData] = useState<FabProFormData>({
@@ -146,23 +146,16 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   };
 
   const handleFinalSubmit = () => {
-    // Add the order to dashboard store
-    addFabProOrder({
-      orderName: formData.partName,
-      customerName: 'Current User', // TODO: Get actual user name
-      startDate: new Date().toISOString(),
-      dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days from now
-      quantity: formData.quantity,
-      materialType: formData.materialType,
-      processFlow: formData.processFlow
-    });
-
+    // Just show acknowledgment, the actual submission will be handled by onSubmit
     setShowAcknowledgment(true);
   };
 
-  const handleAcknowledgmentClose = () => {
+  const handleAcknowledgmentClose = async () => {
     setShowAcknowledgment(false);
-    onSubmit(formData);
+
+    // Submit the form data through the parent component's onSubmit handler
+    // This will call submitFabProOrder which saves to database
+    await onSubmit(formData);
     router.push('/dashboard/user-dashboard');
   };
 
@@ -908,21 +901,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   <div className='flex items-center justify-between'>
                     <CardTitle>Recorded Parts</CardTitle>
                     <Button
-                      onClick={() => {
-                        // Submit all recorded forms to dashboard
-                        recordedForms.forEach((record) => {
-                          addFabProOrder({
-                            orderName: record.formData.partName,
-                            customerName: 'Current User', // TODO: Get actual user name
-                            startDate: new Date().toISOString(),
-                            dueDate: new Date(
-                              Date.now() + 30 * 24 * 60 * 60 * 1000
-                            ).toISOString(),
-                            quantity: record.formData.quantity,
-                            materialType: record.formData.materialType,
-                            processFlow: record.formData.processFlow
-                          });
-                        });
+                      onClick={async () => {
+                        // Submit all recorded forms to dashboard via API
+                        for (const record of recordedForms) {
+                          await onSubmit(record.formData);
+                        }
 
                         alert(
                           `Successfully submitted ${recordedForms.length} Fab & Pro orders`
