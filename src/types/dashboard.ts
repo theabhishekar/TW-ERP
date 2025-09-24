@@ -33,12 +33,12 @@ export interface FabProOrder {
   dueDate: string;
   createdAt: string;
   status: ProjectStatus;
-  // Form submission data
+  // Form submission data - basic fields
   quantity?: string;
   materialType?: string;
   processFlow?: string;
-  // Original form data for detailed view
-  formData?: any;
+  // Extended form data (can include any fields from the submitted form)
+  [key: string]: any;
 }
 
 export type DashboardDataType = 'pd' | 'fab-pro';

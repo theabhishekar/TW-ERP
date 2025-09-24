@@ -14,7 +14,8 @@ import {
   IdeationFormView,
   POCFormView,
   ProductionReadyFormView,
-  ValidationFormView
+  ValidationFormView,
+  FabProOrderView
 } from '@/features/user-dashboard/components/form-views';
 
 interface FormViewModalProps {
@@ -65,15 +66,16 @@ export default function FormViewModal({
 
   const renderFormView = () => {
     if (type === 'FAB_PRO') {
-      // Handle FAB_PRO orders - for now return a placeholder
-      return (
-        <div className='p-6 text-center'>
-          <h3 className='text-lg font-medium'>Fab & Pro Order Details</h3>
-          <p className='text-muted-foreground mt-2'>
-            Form view for Fab & Pro orders is not yet implemented.
-          </p>
-        </div>
-      );
+      // Handle FAB_PRO orders
+      const order = data as FabProOrder;
+
+      // Transform order data to include form submission data
+      const orderData = {
+        ...order,
+        ...(order as any) // Include any additional form data stored in the order object
+      };
+
+      return <FabProOrderView orderData={orderData} />;
     }
 
     const project = data as PDProject;

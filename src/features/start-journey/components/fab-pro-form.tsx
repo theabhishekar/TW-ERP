@@ -161,9 +161,40 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const handleAcknowledgmentClose = async () => {
     setShowAcknowledgment(false);
 
+    // Prepare form data with file information
+    const formDataWithFiles = {
+      ...formData,
+      // Include file metadata (name, size, type) for display in view
+      selectedFiles: {
+        engineeringDesign: selectedFiles.engineeringDesign
+          ? {
+              name: selectedFiles.engineeringDesign.name,
+              size: selectedFiles.engineeringDesign.size,
+              type: selectedFiles.engineeringDesign.type
+            }
+          : null,
+        drawing2d: selectedFiles.drawing2d
+          ? {
+              name: selectedFiles.drawing2d.name,
+              size: selectedFiles.drawing2d.size,
+              type: selectedFiles.drawing2d.type
+            }
+          : null,
+        advanced: selectedFiles.advanced
+          ? {
+              name: selectedFiles.advanced.name,
+              size: selectedFiles.advanced.size,
+              type: selectedFiles.advanced.type
+            }
+          : null
+      },
+      // Include process steps
+      processSteps: processSteps.filter((step) => step.step.trim())
+    };
+
     // Submit the form data through the parent component's onSubmit handler
     // This will call submitFabProOrder which saves to database
-    await onSubmit(formData);
+    await onSubmit(formDataWithFiles);
     router.push('/dashboard/user-dashboard');
   };
 

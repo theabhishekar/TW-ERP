@@ -201,14 +201,10 @@ export default function StartJourneyPage() {
   const handleFabProFormSubmit = (data: any) => {
     console.log('FAB & PRO form submitted:', data);
 
-    // Add to User Dashboard
+    // Add to User Dashboard - pass ALL form data
     submitFabProOrder(
-      {
-        quantity: data.quantity || '1',
-        materialType: data.materialType || 'Custom Material',
-        processFlow: data.processFlow || 'Custom Process'
-      },
-      `${data.materialType || 'Custom'} Manufacturing Order`
+      data, // Pass the complete form data instead of just a subset
+      `${data.partName || data.materialType || 'Custom'} Manufacturing Order`
     );
 
     alert(
@@ -221,12 +217,16 @@ export default function StartJourneyPage() {
   const handleAssemblyFormSubmit = (data: any) => {
     console.log('Assembly form submitted:', data);
 
-    // Add to dashboard as Fab Pro order
+    // Add to dashboard as Fab Pro order - pass all form data with defaults for required fields
     submitFabProOrder(
       {
+        ...data, // Include all form data
+        partName: data.partName || `${data.assemblyType || 'Custom'} Assembly`,
         quantity: data.quantity || '1',
-        materialType: 'Assembly Components',
-        processFlow: 'Assembly Process'
+        materialType: data.materialType || 'Assembly Components',
+        requiresQC: data.requiresQC || 'no',
+        processFlow: data.processFlow || 'Assembly Process',
+        formType: 'ASSEMBLY' // Indicate this is an assembly form
       },
       `Assembly Order - ${data.assemblyType || 'Custom Assembly'}`
     );

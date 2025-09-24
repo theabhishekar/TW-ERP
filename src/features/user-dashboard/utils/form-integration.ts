@@ -14,18 +14,25 @@ export interface PDFormSubmission {
   // Add other fields as needed
 }
 
-// Fab Pro Form Data Interface
+// Fab Pro Form Data Interface (matches FabProForm component)
 export interface FabProFormSubmission {
-  partName?: string;
+  partName: string;
   quantity: string;
   materialType: string;
   materialGrade?: string;
-  requiresQC?: string;
+  requiresQC: string;
   processFlow: string;
   subProcess?: string;
   postProcessing?: string;
   qcNotes?: string;
-  // Add other fields as needed
+  // Advanced requirements fields
+  processSteps?: Array<{ id: string; step: string }>;
+  // File information from form (we'll store file metadata, not actual files)
+  selectedFiles?: {
+    engineeringDesign?: { name: string; size: number; type: string } | null;
+    drawing2d?: { name: string; size: number; type: string } | null;
+    advanced?: { name: string; size: number; type: string } | null;
+  };
 }
 
 // Hook to handle form submissions
@@ -131,21 +138,21 @@ export const useFormIntegration = () => {
           // ignore, fallback to client-generated id
         }
 
+        // Store complete form data in orderData field for view component
         const payload = {
           userId,
           orderName,
-          partName: formData.partName,
-          quantity: formData.quantity,
-          materialType: formData.materialType,
-          materialGrade: formData.materialGrade,
-          requiresQC: formData.requiresQC,
-          processFlow: formData.processFlow,
-          subProcess: formData.subProcess,
-          postProcessing: formData.postProcessing,
-          qcNotes: formData.qcNotes,
           startDate,
           dueDate: dueDate.toISOString().split('T')[0],
-          serviceType: 'FABRICATION_PROTOTYPING'
+          serviceType: 'FABRICATION_PROTOTYPING',
+          // Store ALL form data in orderData for the view component
+          orderData: {
+            ...formData, // Include all original form fields
+            orderName,
+            startDate,
+            dueDate: dueDate.toISOString().split('T')[0],
+            submittedAt: new Date().toISOString()
+          }
         };
 
         console.log('Sending payload to /api/orders:', payload);

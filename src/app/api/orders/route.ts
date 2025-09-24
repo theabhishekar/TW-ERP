@@ -40,7 +40,8 @@ export async function POST(req: Request) {
         createdById: body.userId, // For now, user creates their own orders
         serviceType: body.serviceType || 'FABRICATION_PROTOTYPING',
         status: body.status || 'SUBMITTED',
-        orderData: body
+        // Store complete order data in orderData JSON field
+        orderData: body.orderData || body
       },
       include: {
         project: {
