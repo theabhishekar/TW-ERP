@@ -36,6 +36,15 @@ export default function StartJourneyPage() {
   const { crmIntake, isCRMIntakeComplete, isLoading } =
     useCRMIntake(shouldCheckCRM);
 
+  // Debug logging
+  console.log('Start Journey Debug:');
+  console.log('- User loading:', userLoading);
+  console.log('- User:', user);
+  console.log('- Should check CRM:', shouldCheckCRM);
+  console.log('- CRM intake loading:', isLoading);
+  console.log('- CRM intake complete:', isCRMIntakeComplete);
+  console.log('- CRM intake data:', crmIntake);
+
   const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
   const [showPDStages, setShowPDStages] = useState(false);
   const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
@@ -57,22 +66,35 @@ export default function StartJourneyPage() {
   );
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
+    console.log('Journey selected:', journey);
+    console.log('User:', user);
+    console.log('User role:', user?.role);
+    console.log('Is CRM intake complete:', isCRMIntakeComplete);
+    console.log('CRM intake data:', crmIntake);
+    console.log('Should check CRM:', shouldCheckCRM);
+
     // Admin and internal users can proceed without CRM intake
     if (user?.role === 'ADMIN' || user?.role === 'INTERNAL_USER') {
+      console.log('Admin/Internal user - proceeding without CRM check');
       proceedWithJourney(journey);
       return;
     }
 
     // Only check CRM completion for CLIENT users
     if (user?.role === 'CLIENT') {
+      console.log('CLIENT user detected - checking CRM intake status');
       if (!isCRMIntakeComplete) {
+        console.log('CRM intake not complete - showing modal');
         setPendingJourney(journey);
         setShowCRMIntakeModal(true);
         return;
+      } else {
+        console.log('CRM intake already complete - proceeding');
       }
     }
 
     // Proceed with journey
+    console.log('Proceeding with journey directly');
     proceedWithJourney(journey);
   };
 
@@ -218,6 +240,21 @@ export default function StartJourneyPage() {
           <div className='text-center'>
             <div className='mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600'></div>
             <p className='text-muted-foreground'>Loading...</p>
+          </div>
+        </div>
+      </PageContainer>
+    );
+  }
+
+  // Show login message if no user is found
+  if (!user) {
+    return (
+      <PageContainer>
+        <div className='flex min-h-[400px] items-center justify-center'>
+          <div className='text-center'>
+            <p className='text-muted-foreground'>
+              Please log in to access the journey selection.
+            </p>
           </div>
         </div>
       </PageContainer>
@@ -611,6 +648,23 @@ export default function StartJourneyPage() {
           journeyType={pendingJourney || 'PD'}
         />
       )}
+
+      {/* Debug info */}
+      <div className='fixed right-4 bottom-4 z-50 rounded bg-black p-2 text-xs text-white opacity-75'>
+        <div>User Role: {user?.role || 'Loading...'}</div>
+        <div>Show Modal: {showCRMIntakeModal.toString()}</div>
+        <div>CRM Complete: {isCRMIntakeComplete.toString()}</div>
+        <div>Pending Journey: {pendingJourney || 'None'}</div>
+        <button
+          onClick={() => {
+            setPendingJourney('PD');
+            setShowCRMIntakeModal(true);
+          }}
+          className='mt-2 rounded bg-red-500 px-2 py-1 text-xs'
+        >
+          Test Modal
+        </button>
+      </div>
     </PageContainer>
   );
 }

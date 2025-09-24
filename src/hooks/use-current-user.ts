@@ -19,13 +19,23 @@ export function useCurrentUser() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
+        console.log('useCurrentUser - Fetching user data');
         const response = await fetch('/api/auth/me');
+        console.log('useCurrentUser - Response:', response.status, response.ok);
+
         if (response.ok) {
           const userData = await response.json();
-          setUser(userData);
+          console.log('useCurrentUser - Raw user data:', userData);
+
+          // The API returns user data nested in a 'user' property
+          const user = userData.user || userData;
+          console.log('useCurrentUser - Setting user:', user);
+          setUser(user);
+        } else {
+          console.log('useCurrentUser - Response not ok:', response.status);
         }
       } catch (error) {
-        console.error('Failed to fetch user:', error);
+        console.error('useCurrentUser - Failed to fetch user:', error);
       } finally {
         setLoading(false);
       }
