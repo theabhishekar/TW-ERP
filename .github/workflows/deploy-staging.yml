@@ -16,8 +16,8 @@ jobs:
         key: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
         script: |
           cd ~/client-portal/tw-client-portal
-          git checkout staging
-          git pull origin staging
+          git checkout merge_test
+          git pull origin merge_test
 
           docker compose down
           docker image prune -f
