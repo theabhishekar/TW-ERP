@@ -26,7 +26,10 @@ export async function GET() {
     }
 
     const projects = await db.project.findMany({
-      where: { userId: user.id },
+      where: {
+        userId: user.id,
+        serviceType: 'PRODUCT_DEVELOPMENT'
+      },
       orderBy: { createdAt: 'desc' },
       include: {
         user: {
