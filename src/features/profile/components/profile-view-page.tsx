@@ -12,7 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Mail, Calendar, Shield } from 'lucide-react';
+import { User, Mail, Calendar, Shield, FileText } from 'lucide-react';
+import CRMViewModal from '@/components/modal/crm-view-modal';
 
 interface UserData {
   id: string;
@@ -31,6 +32,7 @@ interface UserData {
 export default function ProfileViewPage() {
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showCRMModal, setShowCRMModal] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -95,20 +97,31 @@ export default function ProfileViewPage() {
           <CardDescription>
             Your basic account information and details.
           </CardDescription>
-          {!user.crmIntake && (
-            <div className='mt-4'>
+          <div className='mt-4 flex gap-3'>
+            {!user.crmIntake ? (
+              <div>
+                <Button
+                  onClick={() => (window.location.href = '/crm-intake')}
+                  className='bg-blue-600 hover:bg-blue-700'
+                >
+                  Complete Profile
+                </Button>
+                <p className='text-muted-foreground mt-2 text-sm'>
+                  Complete your profile to access all features and start
+                  creating projects.
+                </p>
+              </div>
+            ) : (
               <Button
-                onClick={() => (window.location.href = '/crm-intake')}
-                className='bg-blue-600 hover:bg-blue-700'
+                onClick={() => setShowCRMModal(true)}
+                variant='outline'
+                className='flex items-center gap-2'
               >
-                Complete Profile
+                <FileText className='h-4 w-4' />
+                View CRM Form
               </Button>
-              <p className='text-muted-foreground mt-2 text-sm'>
-                Complete your profile to access all features and start creating
-                projects.
-              </p>
-            </div>
-          )}
+            )}
+          </div>
         </CardHeader>
         <CardContent className='space-y-4'>
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -233,6 +246,12 @@ export default function ProfileViewPage() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* CRM View Modal */}
+      <CRMViewModal
+        isOpen={showCRMModal}
+        onClose={() => setShowCRMModal(false)}
+      />
     </div>
   );
 }
