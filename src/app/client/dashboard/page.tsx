@@ -96,13 +96,15 @@ export default async function ClientDashboard() {
               Complete Your Profile
             </CardTitle>
             <CardDescription className='text-yellow-700'>
-              Please complete your CRM intake form to start creating projects
-              and orders.
+              Complete your profile to unlock all features and start creating
+              projects and orders.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Link href='/crm-intake'>
-              <Button>Complete CRM Intake</Button>
+              <Button className='bg-yellow-600 hover:bg-yellow-700'>
+                Complete Profile
+              </Button>
             </Link>
           </CardContent>
         </Card>

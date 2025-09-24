@@ -100,13 +100,19 @@ export default function CRMIntakePage() {
       const result = await response.json();
       console.log('Form submitted successfully:', result);
 
-      // Redirect based on service type
+      // Redirect based on service type or return to previous page
       if (service === 'fabrication') {
         router.push('/fabrication-form');
       } else if (service === 'product-development') {
         router.push('/product-development-form');
       } else {
-        router.push('/client/dashboard');
+        // Check if there's a return URL in the search params
+        const returnUrl = searchParams.get('returnUrl');
+        if (returnUrl) {
+          router.push(returnUrl);
+        } else {
+          router.push('/client/dashboard');
+        }
       }
     } catch (error) {
       console.error('Error submitting form:', error);

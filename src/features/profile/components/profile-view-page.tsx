@@ -95,6 +95,20 @@ export default function ProfileViewPage() {
           <CardDescription>
             Your basic account information and details.
           </CardDescription>
+          {!user.crmIntake && (
+            <div className='mt-4'>
+              <Button
+                onClick={() => (window.location.href = '/crm-intake')}
+                className='bg-blue-600 hover:bg-blue-700'
+              >
+                Complete Profile
+              </Button>
+              <p className='text-muted-foreground mt-2 text-sm'>
+                Complete your profile to access all features and start creating
+                projects.
+              </p>
+            </div>
+          )}
         </CardHeader>
         <CardContent className='space-y-4'>
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>

@@ -99,7 +99,7 @@ export default function SignUpViewPage() {
         throw new Error(data.error || 'Verification failed');
       }
 
-      router.push('/crm-intake');
+      router.push('/client/dashboard');
     } catch (error: any) {
       setError(error.message);
     } finally {

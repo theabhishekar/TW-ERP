@@ -7,10 +7,8 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
-import { useProfileStore } from '@/stores/profile-store';
-import ProfileCompletionModal, {
-  ProfileData
-} from '@/components/modal/profile-completion-modal';
+import { useCRMIntake } from '@/hooks/use-crm-intake';
+import CRMIntakeModal from '@/components/modal/crm-intake-modal';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
@@ -30,7 +28,7 @@ type FabProType = 'part' | 'assembly' | null;
 
 export default function StartJourneyPage() {
   const { submitPDProject, submitFabProOrder } = useFormIntegration();
-  const { profile, isProfileComplete, setProfile } = useProfileStore();
+  const { crmIntake, isCRMIntakeComplete, isLoading } = useCRMIntake();
 
   const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
   const [showPDStages, setShowPDStages] = useState(false);
@@ -46,21 +44,21 @@ export default function StartJourneyPage() {
     useState<FabProType>(null);
   const [showAssemblyForm, setShowAssemblyForm] = useState(false);
 
-  // Profile completion modal state - updated role names
-  const [showProfileModal, setShowProfileModal] = useState(false);
+  // CRM intake completion modal state
+  const [showCRMIntakeModal, setShowCRMIntakeModal] = useState(false);
   const [pendingJourney, setPendingJourney] = useState<'PD' | 'FAB_PRO' | null>(
     null
   );
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
-    // Check if profile is complete
-    if (!isProfileComplete) {
+    // Check if CRM intake is complete
+    if (!isCRMIntakeComplete) {
       setPendingJourney(journey);
-      setShowProfileModal(true);
+      setShowCRMIntakeModal(true);
       return;
     }
 
-    // Profile is complete, proceed with journey
+    // CRM intake is complete, proceed with journey
     proceedWithJourney(journey);
   };
 
@@ -74,19 +72,16 @@ export default function StartJourneyPage() {
     console.log(`Selected journey: ${journey}`);
   };
 
-  const handleProfileComplete = (profileData: ProfileData) => {
-    setProfile(profileData);
-    setShowProfileModal(false);
+  const handleCRMIntakeComplete = () => {
+    setShowCRMIntakeModal(false);
 
-    // Proceed with the pending journey
-    if (pendingJourney) {
-      proceedWithJourney(pendingJourney);
-      setPendingJourney(null);
-    }
+    // Redirect to CRM intake form with return URL
+    const returnUrl = encodeURIComponent('/dashboard/start-journey');
+    window.location.href = `/crm-intake?returnUrl=${returnUrl}`;
   };
 
-  const handleProfileModalClose = () => {
-    setShowProfileModal(false);
+  const handleCRMIntakeModalClose = () => {
+    setShowCRMIntakeModal(false);
     setPendingJourney(null);
   };
 
@@ -145,11 +140,11 @@ export default function StartJourneyPage() {
   const handlePDFormSubmit = (data: any) => {
     console.log('PD form submitted:', data);
 
-    // Add to dashboard with profile information
+    // Add to dashboard with CRM intake information
     submitPDProject({
       projectTitle: data.projectTitle || 'Untitled Project',
       organizationName:
-        profile?.organizationName ||
+        crmIntake?.organizationName ||
         data.organizationName ||
         data.companyName ||
         'Unknown Organization',
@@ -176,7 +171,9 @@ export default function StartJourneyPage() {
       `${data.materialType || 'Custom'} Manufacturing Order`
     );
 
-    alert('FAB & PRO order submitted successfully and added to User Dashboard!');
+    alert(
+      'FAB & PRO order submitted successfully and added to User Dashboard!'
+    );
     // Navigate back to main page
     handleBackToJourneys();
   };
@@ -198,6 +195,20 @@ export default function StartJourneyPage() {
     // Navigate back to main page
     handleBackToJourneys();
   };
+
+  // Show loading state while checking CRM intake status
+  if (isLoading) {
+    return (
+      <PageContainer>
+        <div className='flex min-h-[400px] items-center justify-center'>
+          <div className='text-center'>
+            <div className='mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600'></div>
+            <p className='text-muted-foreground'>Loading...</p>
+          </div>
+        </div>
+      </PageContainer>
+    );
+  }
 
   const pdStages = [
     {
@@ -577,11 +588,11 @@ export default function StartJourneyPage() {
         )}
       </div>
 
-      {/* Profile Completion Modal */}
-      <ProfileCompletionModal
-        isOpen={showProfileModal}
-        onClose={handleProfileModalClose}
-        onComplete={handleProfileComplete}
+      {/* CRM Intake Completion Modal */}
+      <CRMIntakeModal
+        isOpen={showCRMIntakeModal}
+        onClose={handleCRMIntakeModalClose}
+        onComplete={handleCRMIntakeComplete}
         journeyType={pendingJourney || 'PD'}
       />
     </PageContainer>
