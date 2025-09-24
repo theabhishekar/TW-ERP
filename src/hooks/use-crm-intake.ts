@@ -12,12 +12,17 @@ interface CRMIntakeData {
   // Add other fields as needed
 }
 
-export function useCRMIntake() {
+export function useCRMIntake(shouldCheck: boolean = true) {
   const [crmIntake, setCrmIntake] = useState<CRMIntakeData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(shouldCheck);
   const [error, setError] = useState<string | null>(null);
 
   const checkCRMIntakeStatus = async () => {
+    if (!shouldCheck) {
+      setIsLoading(false);
+      return;
+    }
+
     try {
       setIsLoading(true);
       const response = await fetch('/api/crm-intake');
@@ -38,9 +43,9 @@ export function useCRMIntake() {
 
   useEffect(() => {
     checkCRMIntakeStatus();
-  }, []);
+  }, [shouldCheck]);
 
-  const isCRMIntakeComplete = crmIntake !== null;
+  const isCRMIntakeComplete = shouldCheck ? crmIntake !== null : true;
 
   return {
     crmIntake,

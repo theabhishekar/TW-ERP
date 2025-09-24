@@ -11,20 +11,39 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useCRMIntake } from '@/hooks/use-crm-intake';
+import { useCurrentUser } from '@/hooks/use-current-user';
 
 export default function FabricationFormPage() {
   const router = useRouter();
-  const { isCRMIntakeComplete, isLoading } = useCRMIntake();
+  const { user, loading: userLoading } = useCurrentUser();
+  const shouldCheckCRM = user?.role === 'CLIENT';
+  const { isCRMIntakeComplete, isLoading } = useCRMIntake(shouldCheckCRM);
 
   useEffect(() => {
-    if (!isLoading && !isCRMIntakeComplete) {
+    // Don't redirect if still loading user data
+    if (userLoading || (shouldCheckCRM && isLoading)) return;
+
+    // Skip CRM requirement for admin and internal users
+    if (user?.role === 'ADMIN' || user?.role === 'INTERNAL_USER') {
+      return;
+    }
+
+    // For client users, check if CRM intake is complete
+    if (user?.role === 'CLIENT' && !isCRMIntakeComplete) {
       // Redirect to CRM intake if not completed
       const returnUrl = encodeURIComponent('/fabrication-form');
       router.push(`/crm-intake?returnUrl=${returnUrl}`);
     }
-  }, [isCRMIntakeComplete, isLoading, router]);
+  }, [
+    isCRMIntakeComplete,
+    isLoading,
+    userLoading,
+    user,
+    router,
+    shouldCheckCRM
+  ]);
 
-  if (isLoading) {
+  if ((shouldCheckCRM && isLoading) || userLoading) {
     return (
       <div className='container mx-auto px-4 py-10'>
         <div className='flex min-h-[400px] items-center justify-center'>
@@ -37,7 +56,12 @@ export default function FabricationFormPage() {
     );
   }
 
-  if (!isCRMIntakeComplete) {
+  // Only show CRM requirement for client users
+  if (
+    !isCRMIntakeComplete &&
+    user?.role !== 'ADMIN' &&
+    user?.role !== 'INTERNAL_USER'
+  ) {
     return (
       <div className='container mx-auto px-4 py-10'>
         <Card className='mx-auto max-w-3xl border-yellow-200 bg-yellow-50'>

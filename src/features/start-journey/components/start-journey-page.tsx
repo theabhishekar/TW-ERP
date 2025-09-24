@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
 import { useCRMIntake } from '@/hooks/use-crm-intake';
+import { useCurrentUser } from '@/hooks/use-current-user';
 import CRMIntakeModal from '@/components/modal/crm-intake-modal';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
@@ -28,7 +29,12 @@ type FabProType = 'part' | 'assembly' | null;
 
 export default function StartJourneyPage() {
   const { submitPDProject, submitFabProOrder } = useFormIntegration();
-  const { crmIntake, isCRMIntakeComplete, isLoading } = useCRMIntake();
+  const { user, loading: userLoading } = useCurrentUser();
+
+  // Only check CRM intake for CLIENT users
+  const shouldCheckCRM = user?.role === 'CLIENT';
+  const { crmIntake, isCRMIntakeComplete, isLoading } =
+    useCRMIntake(shouldCheckCRM);
 
   const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
   const [showPDStages, setShowPDStages] = useState(false);
@@ -51,14 +57,22 @@ export default function StartJourneyPage() {
   );
 
   const handleJourneySelect = (journey: 'PD' | 'FAB_PRO') => {
-    // Check if CRM intake is complete
-    if (!isCRMIntakeComplete) {
-      setPendingJourney(journey);
-      setShowCRMIntakeModal(true);
+    // Admin and internal users can proceed without CRM intake
+    if (user?.role === 'ADMIN' || user?.role === 'INTERNAL_USER') {
+      proceedWithJourney(journey);
       return;
     }
 
-    // CRM intake is complete, proceed with journey
+    // Only check CRM completion for CLIENT users
+    if (user?.role === 'CLIENT') {
+      if (!isCRMIntakeComplete) {
+        setPendingJourney(journey);
+        setShowCRMIntakeModal(true);
+        return;
+      }
+    }
+
+    // Proceed with journey
     proceedWithJourney(journey);
   };
 
@@ -196,8 +210,8 @@ export default function StartJourneyPage() {
     handleBackToJourneys();
   };
 
-  // Show loading state while checking CRM intake status
-  if (isLoading) {
+  // Show loading state while checking user and CRM intake status (only if needed)
+  if (userLoading || (shouldCheckCRM && isLoading)) {
     return (
       <PageContainer>
         <div className='flex min-h-[400px] items-center justify-center'>
@@ -588,13 +602,15 @@ export default function StartJourneyPage() {
         )}
       </div>
 
-      {/* CRM Intake Completion Modal */}
-      <CRMIntakeModal
-        isOpen={showCRMIntakeModal}
-        onClose={handleCRMIntakeModalClose}
-        onComplete={handleCRMIntakeComplete}
-        journeyType={pendingJourney || 'PD'}
-      />
+      {/* CRM Intake Completion Modal - Only for CLIENT users */}
+      {user?.role === 'CLIENT' && (
+        <CRMIntakeModal
+          isOpen={showCRMIntakeModal}
+          onClose={handleCRMIntakeModalClose}
+          onComplete={handleCRMIntakeComplete}
+          journeyType={pendingJourney || 'PD'}
+        />
+      )}
     </PageContainer>
   );
 }

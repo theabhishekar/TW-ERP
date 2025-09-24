@@ -12,7 +12,20 @@ const baseConfig: NextConfig = {
       }
     ]
   },
-  transpilePackages: ['geist']
+  transpilePackages: ['geist'],
+  // Enable React strict mode
+  reactStrictMode: true,
+  // Webpack configuration to handle hydration issues
+  webpack: (config, { dev, isServer }) => {
+    // Help resolve hydration issues in development
+    if (dev && !isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false
+      };
+    }
+    return config;
+  }
 };
 
 let configWithPlugins = baseConfig;
