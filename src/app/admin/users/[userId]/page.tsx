@@ -79,41 +79,53 @@ export default async function UserDetailsPage({
     CLIENT: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
   };
 
-  const pdProjects: PDProject[] = userData.projects.map((project) => ({
-    id: project.id,
-    projectId: project.projectNumber,
-    projectName: project.title,
-    customerName: `${userData.firstName} ${userData.lastName}`,
-    startDate: project.createdAt.toISOString().split('T')[0],
-    dueDate: '', // No due date in current schema
-    createdAt: project.createdAt.toISOString(),
-    status: project.status.replace('_', ' ') as ProjectStatus,
-    briefOverview: project.description,
-    applicationUseCase: '',
-    projectDuration: '',
-    organizationName: userData.crmIntake?.organizationName || '',
-    description: project.description,
-    requirements: '',
-    budget: 0,
-    timeline: '',
-    serviceType: project.serviceType,
-    updatedAt: project.updatedAt.toISOString()
-  }));
+  const pdProjects: PDProject[] = userData.projects
+    .filter((project) => project.serviceType === 'PRODUCT_DEVELOPMENT')
+    .map((project) => {
+      const formData = project.formData as any;
+      return {
+        id: project.id,
+        projectId: project.projectNumber,
+        projectName: project.title,
+        customerName: `${userData.firstName} ${userData.lastName}`,
+        startDate: project.createdAt.toISOString().split('T')[0],
+        dueDate: formData?.dueDate || '',
+        createdAt: project.createdAt.toISOString(),
+        status: project.status.replace('_', ' ') as ProjectStatus,
+        briefOverview: project.description,
+        applicationUseCase: formData?.applicationUseCase || '',
+        projectDuration: formData?.projectDuration || '',
+        organizationName:
+          userData.crmIntake?.organizationName ||
+          formData?.organizationName ||
+          '',
+        description: project.description,
+        requirements: '',
+        budget: 0,
+        timeline: '',
+        serviceType: project.serviceType,
+        updatedAt: project.updatedAt.toISOString(),
+        // Include all form data for the form view functionality
+        ...formData
+      };
+    });
 
   const fabProOrders: FabProOrder[] = userData.orders.map((order) => {
     const orderData = order.orderData as any;
     return {
       id: order.id,
       orderId: order.orderNumber,
-      orderName: order.project?.title || 'Order',
+      orderName: orderData?.orderName || order.project?.title || 'Order',
       customerName: `${userData.firstName} ${userData.lastName}`,
       startDate: order.createdAt.toISOString().split('T')[0],
-      dueDate: '', // No due date in current schema
+      dueDate: orderData?.dueDate || '',
       createdAt: order.createdAt.toISOString(),
       status: order.status.replace('_', ' ') as ProjectStatus,
       quantity: orderData?.quantity || '',
       materialType: orderData?.materialType || '',
-      processFlow: orderData?.processFlow || ''
+      processFlow: orderData?.processFlow || '',
+      // Include all form data for the form view functionality
+      ...orderData
     };
   });
 

@@ -20,6 +20,8 @@ export interface PDProject {
   applicationUseCase?: string;
   projectDuration?: string;
   organizationName?: string;
+  // Original form data for detailed view
+  formData?: any;
 }
 
 export interface FabProOrder {
@@ -35,6 +37,8 @@ export interface FabProOrder {
   quantity?: string;
   materialType?: string;
   processFlow?: string;
+  // Original form data for detailed view
+  formData?: any;
 }
 
 export type DashboardDataType = 'pd' | 'fab-pro';

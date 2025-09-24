@@ -662,12 +662,12 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
       {/* Upload Modal */}
       {showUploadModal && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
-          <div className='mx-4 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg'>
+          <div className='bg-background mx-4 w-full max-w-lg rounded-lg border p-6 shadow-lg'>
             <div className='mb-6'>
               <h3 className='mb-2 text-lg font-semibold'>
                 Upload Assembly Data
               </h3>
-              <p className='text-sm text-gray-600'>
+              <p className='text-muted-foreground text-sm'>
                 Upload your assembly data in the following format. You can
                 download our template to get started.
               </p>
@@ -675,13 +675,13 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
 
             <div className='space-y-4'>
               {/* Download Template Button */}
-              <div className='rounded-lg border border-green-200 bg-green-50 p-4'>
+              <div className='bg-muted rounded-lg p-4'>
                 <div className='flex items-center justify-between'>
                   <div>
-                    <h4 className='font-medium text-green-800'>
+                    <h4 className='text-foreground font-medium'>
                       Step 1: Download Template
                     </h4>
-                    <p className='text-sm text-green-600'>
+                    <p className='text-muted-foreground text-sm'>
                       Get our Excel template with the correct format and column
                       headers
                     </p>
@@ -698,12 +698,12 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
               </div>
 
               {/* Upload File Section */}
-              <div className='rounded-lg border border-blue-200 bg-blue-50 p-4'>
+              <div className='bg-muted rounded-lg p-4'>
                 <div className='mb-3'>
-                  <h4 className='font-medium text-blue-800'>
+                  <h4 className='text-foreground font-medium'>
                     Step 2: Upload Your File
                   </h4>
-                  <p className='text-sm text-blue-600'>
+                  <p className='text-muted-foreground text-sm'>
                     Upload your completed Excel file (.xlsx format)
                   </p>
                 </div>
@@ -731,7 +731,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
       {/* Acknowledgment Modal */}
       {showAcknowledgment && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
-          <div className='mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-lg'>
+          <div className='bg-background mx-4 w-full max-w-md rounded-lg border p-6 shadow-lg'>
             <div className='mb-6 text-center'>
               <CheckCircle className='mx-auto mb-4 h-16 w-16 text-green-500' />
               <h3 className='mb-2 text-lg font-semibold'>
