@@ -67,7 +67,9 @@ export async function GET() {
         budget: 0,
         timeline: '',
         serviceType: project.serviceType,
-        updatedAt: project.updatedAt.toISOString()
+        updatedAt: project.updatedAt.toISOString(),
+        // Include all form data for the form view functionality
+        ...formData
       };
     });
 

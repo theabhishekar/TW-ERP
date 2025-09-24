@@ -68,12 +68,11 @@ export const useFormIntegration = () => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            // Include all form data fields first
+            ...formData,
+            // Then override with specific API fields
             userId,
             projectName,
-            briefOverview: formData.briefOverview,
-            organizationName: formData.organizationName,
-            projectDuration: formData.projectDuration,
-            applicationUseCase: formData.applicationUseCase,
             startDate,
             dueDate: dueDate.toISOString().split('T')[0]
           })

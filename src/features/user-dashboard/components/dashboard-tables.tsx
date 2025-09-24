@@ -9,7 +9,7 @@ import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
 import { createPDColumns } from './pd-columns';
 import { createFabProColumns } from './fab-pro-columns';
-import FormSubmissionModal from '@/components/modal/form-submission-modal';
+import FormViewModal from '@/components/modal/form-view-modal';
 import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { SupportDialog } from './support-dialog';
 import {
@@ -278,8 +278,8 @@ export default function DashboardTables() {
         </CardContent>
       </Card>
 
-      {/* Form Submission Modal */}
-      <FormSubmissionModal
+      {/* Form View Modal */}
+      <FormViewModal
         isOpen={showFormModal}
         onClose={handleCloseModal}
         data={selectedFormData}

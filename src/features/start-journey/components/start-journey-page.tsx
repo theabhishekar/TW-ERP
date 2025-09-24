@@ -176,8 +176,10 @@ export default function StartJourneyPage() {
   const handlePDFormSubmit = (data: any) => {
     console.log('PD form submitted:', data);
 
-    // Add to dashboard with CRM intake information
-    submitPDProject({
+    // Add to dashboard with CRM intake information and complete form data
+    const completeFormData = {
+      ...data,
+      // Ensure basic fields are set with fallbacks
       projectTitle: data.projectTitle || 'Untitled Project',
       organizationName:
         crmIntake?.organizationName ||
@@ -187,7 +189,9 @@ export default function StartJourneyPage() {
       projectDuration: data.projectDuration || data.timeline || '6 months',
       briefOverview: data.briefOverview || data.description,
       applicationUseCase: data.applicationUseCase || data.useCase
-    });
+    };
+
+    submitPDProject(completeFormData);
 
     alert('PD Project submitted successfully and added to User Dashboard!');
     // Navigate back to main page
