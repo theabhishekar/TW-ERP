@@ -22,6 +22,10 @@ interface UserData {
   role: string;
   isVerified: boolean;
   createdAt: string;
+  crmIntake?: {
+    organizationName?: string;
+    userType: string;
+  };
 }
 
 export default function ProfileViewPage() {
@@ -125,6 +129,44 @@ export default function ProfileViewPage() {
               disabled
               className='bg-muted'
             />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Additional Profile Information */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Profile Information</CardTitle>
+          <CardDescription>Your detailed account information</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className='space-y-2'>
+            <div>
+              <p className='text-sm font-medium'>Email</p>
+              <p className='text-muted-foreground text-sm'>{user.email}</p>
+            </div>
+            <div>
+              <p className='text-sm font-medium'>Name</p>
+              <p className='text-muted-foreground text-sm'>
+                {user.firstName} {user.lastName}
+              </p>
+            </div>
+            {user.crmIntake && (
+              <>
+                <div>
+                  <p className='text-sm font-medium'>Organization</p>
+                  <p className='text-muted-foreground text-sm'>
+                    {user.crmIntake.organizationName || 'Not specified'}
+                  </p>
+                </div>
+                <div>
+                  <p className='text-sm font-medium'>User Type</p>
+                  <p className='text-muted-foreground text-sm'>
+                    {user.crmIntake.userType.replace('_', ' ')}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </CardContent>
       </Card>

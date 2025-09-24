@@ -108,55 +108,6 @@ export default async function ClientDashboard() {
         </Card>
       )}
 
-      {/* Overview Stats */}
-      <div className='mb-8 grid gap-6 md:grid-cols-3'>
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>My Projects</CardTitle>
-            <Package className='text-muted-foreground h-4 w-4' />
-          </CardHeader>
-          <CardContent>
-            <div className='text-2xl font-bold'>{userData._count.projects}</div>
-            <p className='text-muted-foreground text-xs'>Active projects</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>My Orders</CardTitle>
-            <FileText className='text-muted-foreground h-4 w-4' />
-          </CardHeader>
-          <CardContent>
-            <div className='text-2xl font-bold'>{userData._count.orders}</div>
-            <p className='text-muted-foreground text-xs'>Total orders</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>
-              Profile Status
-            </CardTitle>
-            <User className='text-muted-foreground h-4 w-4' />
-          </CardHeader>
-          <CardContent>
-            <div className='flex items-center'>
-              {userData.crmIntake ? (
-                <>
-                  <CheckCircle className='mr-2 h-5 w-5 text-green-500' />
-                  <span className='text-sm font-medium'>Complete</span>
-                </>
-              ) : (
-                <>
-                  <Clock className='mr-2 h-5 w-5 text-yellow-500' />
-                  <span className='text-sm font-medium'>Incomplete</span>
-                </>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
       <div className='grid gap-6 md:grid-cols-2'>
         {/* Recent Projects */}
         <Card>
@@ -223,7 +174,7 @@ export default async function ClientDashboard() {
                       </Badge>
                       {order.totalAmount && (
                         <span className='text-muted-foreground text-xs'>
-                          ₹{order.totalAmount}
+                          ₹{order.totalAmount?.toString()}
                         </span>
                       )}
                     </div>
@@ -235,46 +186,6 @@ export default async function ClientDashboard() {
                 No orders yet. Start with creating a project!
               </p>
             )}
-          </CardContent>
-        </Card>
-
-        {/* Profile Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Profile Information</CardTitle>
-            <CardDescription>Your account details</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className='space-y-2'>
-              <div>
-                <p className='text-sm font-medium'>Email</p>
-                <p className='text-muted-foreground text-sm'>
-                  {userData.email}
-                </p>
-              </div>
-              <div>
-                <p className='text-sm font-medium'>Name</p>
-                <p className='text-muted-foreground text-sm'>
-                  {userData.firstName} {userData.lastName}
-                </p>
-              </div>
-              {userData.crmIntake && (
-                <>
-                  <div>
-                    <p className='text-sm font-medium'>Organization</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {userData.crmIntake.organizationName || 'Not specified'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className='text-sm font-medium'>User Type</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {userData.crmIntake.userType.replace('_', ' ')}
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
           </CardContent>
         </Card>
       </div>

@@ -46,7 +46,8 @@ export const navItems: NavItem[] = [
         title: 'Login',
         shortcut: ['l', 'l'],
         url: '/',
-        icon: 'login'
+        icon: 'login',
+        adminOnly: true // Only show for admin and internal users
       }
     ]
   },

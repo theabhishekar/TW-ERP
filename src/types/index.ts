@@ -11,6 +11,7 @@ export interface NavItem {
   description?: string;
   isActive?: boolean;
   items?: NavItem[];
+  adminOnly?: boolean; // Only show for admin and internal users
 }
 
 export interface NavItemWithChildren extends NavItem {

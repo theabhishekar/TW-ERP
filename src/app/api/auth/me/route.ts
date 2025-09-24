@@ -16,7 +16,9 @@ export async function GET() {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
-        isVerified: user.isVerified
+        isVerified: user.isVerified,
+        createdAt: user.createdAt,
+        crmIntake: user.crmIntake
       }
     });
   } catch (error) {
