@@ -648,23 +648,6 @@ export default function StartJourneyPage() {
           journeyType={pendingJourney || 'PD'}
         />
       )}
-
-      {/* Debug info */}
-      <div className='fixed right-4 bottom-4 z-50 rounded bg-black p-2 text-xs text-white opacity-75'>
-        <div>User Role: {user?.role || 'Loading...'}</div>
-        <div>Show Modal: {showCRMIntakeModal.toString()}</div>
-        <div>CRM Complete: {isCRMIntakeComplete.toString()}</div>
-        <div>Pending Journey: {pendingJourney || 'None'}</div>
-        <button
-          onClick={() => {
-            setPendingJourney('PD');
-            setShowCRMIntakeModal(true);
-          }}
-          className='mt-2 rounded bg-red-500 px-2 py-1 text-xs'
-        >
-          Test Modal
-        </button>
-      </div>
     </PageContainer>
   );
 }
