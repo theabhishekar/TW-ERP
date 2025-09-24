@@ -206,42 +206,6 @@ export default async function AdminDashboard() {
             </div>
           </CardContent>
         </Card>
-
-        {/* Recent Projects */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Projects</CardTitle>
-            <CardDescription>Latest project submissions</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className='space-y-4'>
-              {analytics.recentProjects.map((project) => (
-                <div
-                  key={project.id}
-                  className='flex items-center justify-between'
-                >
-                  <div>
-                    <p className='font-medium'>{project.title}</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {project.user.firstName} {project.user.lastName}
-                    </p>
-                    <p className='text-muted-foreground text-xs'>
-                      {project.projectNumber}
-                    </p>
-                  </div>
-                  <div className='flex flex-col items-end space-y-1'>
-                    <Badge className={statusColors[project.status]}>
-                      {project.status.replace('_', ' ')}
-                    </Badge>
-                    <Badge variant='outline' className='text-xs'>
-                      {project.serviceType.replace('_', ' & ')}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Role Distribution */}
