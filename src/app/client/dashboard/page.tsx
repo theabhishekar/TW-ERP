@@ -79,12 +79,43 @@ export default async function ClientDashboard() {
   return (
     <div className='container mx-auto px-4 py-10'>
       <div className='mb-8'>
-        <h1 className='mb-2 text-3xl font-bold'>
-          Welcome, {userData.firstName} {userData.lastName}
-        </h1>
-        <p className='text-muted-foreground'>
-          Manage your projects and track your orders
-        </p>
+        <div>
+          <h1 className='mb-2 text-3xl font-bold'>
+            Welcome, {userData.firstName} {userData.lastName}
+          </h1>
+          <p className='text-muted-foreground'>
+            Manage your projects and track your orders
+          </p>
+        </div>
+      </div>
+
+      <div className='mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
+        {/* Statistics Cards */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center'>
+              <FileText className='mr-2 h-5 w-5' />
+              Projects
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='text-2xl font-bold'>{userData._count.projects}</div>
+            <p className='text-muted-foreground text-sm'>Total projects</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center'>
+              <Package className='mr-2 h-5 w-5' />
+              Orders
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='text-2xl font-bold'>{userData._count.orders}</div>
+            <p className='text-muted-foreground text-sm'>Total orders</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* CRM Status Alert */}

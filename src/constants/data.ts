@@ -67,6 +67,15 @@ export const navItems: NavItem[] = [
     shortcut: ['u', 'd'],
     isActive: false,
     items: [] // No child items
+  },
+  {
+    title: 'Support',
+    url: '/dashboard/support',
+    icon: 'help',
+    shortcut: ['s', 'u'],
+    isActive: false,
+    clientOnly: true, // Only show for client users
+    items: [] // No child items
   }
 ];
 

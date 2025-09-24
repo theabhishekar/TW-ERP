@@ -104,11 +104,18 @@ export default function AppSidebar() {
           <SidebarMenu>
             {navItems
               .filter((item) => {
-                // Hide Dashboard, Product, and Kanban menus for CLIENT users
+                // For CLIENT users: hide Dashboard, Product, Kanban, and Support (Support will be floating button)
                 if (user?.role === 'CLIENT') {
-                  return !['Dashboard', 'Product', 'Kanban'].includes(
-                    item.title
-                  );
+                  return ![
+                    'Dashboard',
+                    'Product',
+                    'Kanban',
+                    'Support'
+                  ].includes(item.title);
+                }
+                // For non-CLIENT users: hide client-only items like Support
+                if (user?.role !== 'CLIENT' && item.clientOnly) {
+                  return false;
                 }
                 return true;
               })
