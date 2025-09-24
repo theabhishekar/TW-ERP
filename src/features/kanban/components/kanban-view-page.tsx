@@ -15,8 +15,8 @@ export default function KanbanViewPage() {
   const { user, isClient } = useCurrentUser();
 
   return (
-    <PageContainer>
-      <div className='space-y-4'>
+    <PageContainer scrollable={false}>
+      <div className='w-full space-y-4'>
         <div className='flex items-start justify-between'>
           <Heading
             title={`Kanban`}
@@ -45,7 +45,16 @@ export default function KanbanViewPage() {
           </Button>
         </div>
 
-        <KanbanBoard viewType={activeView} isReadOnly={isClient} />
+        {/* Help Text */}
+        <div className='text-muted-foreground mb-2 text-sm'>
+          💡 Tip: Use arrow buttons, scroll horizontally, or Ctrl + arrow keys
+          to navigate between columns
+        </div>
+
+        {/* Kanban Board Container */}
+        <div className='w-full overflow-hidden'>
+          <KanbanBoard viewType={activeView} isReadOnly={isClient} />
+        </div>
       </div>
     </PageContainer>
   );

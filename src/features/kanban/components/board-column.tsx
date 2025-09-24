@@ -66,7 +66,7 @@ export function BoardColumn({
   };
 
   const variants = cva(
-    'h-[75vh] max-h-[75vh] w-[350px] max-w-full bg-secondary flex flex-col shrink-0 snap-center',
+    'h-[75vh] max-h-[75vh] w-[350px] min-w-[300px] max-w-full bg-secondary flex flex-col shrink-0 snap-center',
     {
       variants: {
         dragging: {
@@ -119,8 +119,10 @@ export function BoardContainer({ children }: { children: React.ReactNode }) {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
-  const variations = cva('px-2  pb-4 md:px-0 flex lg:justify-start', {
+  const variations = cva('px-2 pb-4 md:px-0 flex lg:justify-start', {
     variants: {
       dragging: {
         default: '',
@@ -134,21 +136,66 @@ export function BoardContainer({ children }: { children: React.ReactNode }) {
       '[data-radix-scroll-area-viewport]'
     );
     if (scrollArea) {
-      setCanScrollLeft(scrollArea.scrollLeft > 0);
-      setCanScrollRight(
-        scrollArea.scrollLeft < scrollArea.scrollWidth - scrollArea.clientWidth
-      );
+      const { scrollLeft, scrollWidth, clientWidth } = scrollArea;
+      setCanScrollLeft(scrollLeft > 5); // Add small buffer for better UX
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 5);
     }
   };
 
   useEffect(() => {
-    checkScrollability();
     const scrollArea = scrollAreaRef.current?.querySelector(
       '[data-radix-scroll-area-viewport]'
     );
+
+    // Initial check
+    const initialCheck = () => {
+      setTimeout(checkScrollability, 100); // Allow time for content to render
+    };
+    initialCheck();
+
     if (scrollArea) {
       scrollArea.addEventListener('scroll', checkScrollability);
-      return () => scrollArea.removeEventListener('scroll', checkScrollability);
+
+      // Also check on resize
+      const resizeObserver = new ResizeObserver(checkScrollability);
+      resizeObserver.observe(scrollArea);
+
+      // Keyboard navigation
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.target === scrollArea || scrollArea.contains(e.target as Node)) {
+          if (e.key === 'ArrowLeft' && e.ctrlKey) {
+            e.preventDefault();
+            scrollLeft();
+          } else if (e.key === 'ArrowRight' && e.ctrlKey) {
+            e.preventDefault();
+            scrollRight();
+          }
+        }
+      };
+
+      // Horizontal wheel scrolling
+      const handleWheel = (e: Event) => {
+        const wheelEvent = e as WheelEvent;
+        if (Math.abs(wheelEvent.deltaX) > Math.abs(wheelEvent.deltaY)) {
+          // Horizontal scroll
+          e.preventDefault();
+          scrollArea.scrollBy({ left: wheelEvent.deltaX, behavior: 'smooth' });
+        } else if (wheelEvent.shiftKey) {
+          // Shift + vertical wheel = horizontal scroll
+          e.preventDefault();
+          scrollArea.scrollBy({ left: wheelEvent.deltaY, behavior: 'smooth' });
+        }
+      };
+
+      document.addEventListener('keydown', handleKeyDown);
+      scrollArea.addEventListener('wheel', handleWheel, { passive: false });
+
+      return () => {
+        scrollArea.removeEventListener('scroll', checkScrollability);
+        resizeObserver.disconnect();
+        document.removeEventListener('keydown', handleKeyDown);
+        scrollArea.removeEventListener('wheel', handleWheel);
+      };
     }
   }, [children]);
 
@@ -157,7 +204,7 @@ export function BoardContainer({ children }: { children: React.ReactNode }) {
       '[data-radix-scroll-area-viewport]'
     );
     if (scrollArea) {
-      scrollArea.scrollBy({ left: -350, behavior: 'smooth' });
+      scrollArea.scrollBy({ left: -370, behavior: 'smooth' }); // Slightly more than column width for better positioning
     }
   };
 
@@ -166,48 +213,86 @@ export function BoardContainer({ children }: { children: React.ReactNode }) {
       '[data-radix-scroll-area-viewport]'
     );
     if (scrollArea) {
-      scrollArea.scrollBy({ left: 350, behavior: 'smooth' });
+      scrollArea.scrollBy({ left: 370, behavior: 'smooth' }); // Slightly more than column width for better positioning
+    }
+  };
+
+  // Touch handlers for swipe gestures
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+
+    if (isLeftSwipe && canScrollRight) {
+      scrollRight();
+    }
+    if (isRightSwipe && canScrollLeft) {
+      scrollLeft();
     }
   };
 
   return (
     <div className='relative'>
+      {/* Left scroll gradient and button */}
       {canScrollLeft && (
-        <Button
-          variant='outline'
-          size='icon'
-          className='bg-background/80 absolute top-1/2 left-2 z-10 -translate-y-1/2 backdrop-blur-sm'
-          onClick={scrollLeft}
-        >
-          <ChevronLeft className='h-4 w-4' />
-        </Button>
+        <>
+          <div className='from-background pointer-events-none absolute top-0 bottom-0 left-0 z-10 w-8 bg-gradient-to-r to-transparent' />
+          <Button
+            variant='outline'
+            size='icon'
+            className='bg-background/95 hover:bg-background/100 absolute top-1/2 left-2 z-20 -translate-y-1/2 border-2 shadow-lg transition-all duration-200'
+            onClick={scrollLeft}
+            title='Scroll left (Ctrl + ←)'
+          >
+            <ChevronLeft className='h-4 w-4' />
+          </Button>
+        </>
       )}
 
+      {/* Right scroll gradient and button */}
       {canScrollRight && (
-        <Button
-          variant='outline'
-          size='icon'
-          className='bg-background/80 absolute top-1/2 right-2 z-10 -translate-y-1/2 backdrop-blur-sm'
-          onClick={scrollRight}
-        >
-          <ChevronRight className='h-4 w-4' />
-        </Button>
+        <>
+          <div className='from-background pointer-events-none absolute top-0 right-0 bottom-0 z-10 w-8 bg-gradient-to-l to-transparent' />
+          <Button
+            variant='outline'
+            size='icon'
+            className='bg-background/95 hover:bg-background/100 absolute top-1/2 right-2 z-20 -translate-y-1/2 border-2 shadow-lg transition-all duration-200'
+            onClick={scrollRight}
+            title='Scroll right (Ctrl + →)'
+          >
+            <ChevronRight className='h-4 w-4' />
+          </Button>
+        </>
       )}
 
       <ScrollArea
         ref={scrollAreaRef}
-        className='w-full rounded-md whitespace-nowrap'
+        className='w-full rounded-md'
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <div
           className={variations({
             dragging: dndContext.active ? 'active' : 'default'
           })}
         >
-          <div className='flex flex-row items-start justify-center gap-4'>
+          <div className='flex min-w-fit flex-row items-start gap-4 px-4'>
             {children}
           </div>
         </div>
-        <ScrollBar orientation='horizontal' />
+        <ScrollBar orientation='horizontal' className='h-3' />
       </ScrollArea>
     </div>
   );
