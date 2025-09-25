@@ -15,7 +15,7 @@ import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
 import ValidationForm from './validation-form';
 import ProductionReadyForm from './production-ready-form';
-import AssemblyForm from './assembly-form';
+import AssemblyFormWithPopup from './assembly-form-with-popup';
 
 type JourneyType = 'PD' | 'FAB_PRO' | null;
 type PDStageType =
@@ -409,7 +409,7 @@ export default function StartJourneyPage() {
     return (
       <PageContainer>
         <div className='mx-auto max-w-4xl'>
-          <AssemblyForm
+          <AssemblyFormWithPopup
             onBack={handleBackToFabProStages}
             onSubmit={handleAssemblyFormSubmit}
           />
