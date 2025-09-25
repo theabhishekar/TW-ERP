@@ -152,8 +152,33 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     setCurrentStep('review');
   };
 
-  const handleFinalSubmit = () => {
-    setShowAcknowledgment(true);
+  const handleFinalSubmit = async () => {
+    try {
+      // Send email with form data and attachments
+      const { sendPDFormEmailViaAPI } = await import(
+        '@/lib/utils/pd-form-email-utils'
+      );
+
+      // Prepare files object - convert to the expected format
+      const files: { [key: string]: File | null } = {
+        pocReference: selectedFiles.pocReference,
+        featuresList: selectedFiles.featuresList,
+        additional: selectedFiles.additional
+      };
+
+      // Send email
+      await sendPDFormEmailViaAPI('poc', formData, files);
+
+      console.log('POC form email sent successfully');
+      setShowAcknowledgment(true);
+    } catch (error) {
+      console.error('Failed to send POC form email:', error);
+      // Still show acknowledgment but log the error
+      alert(
+        'Form submitted successfully, but there was an issue sending the email notification.'
+      );
+      setShowAcknowledgment(true);
+    }
   };
 
   const handleAcknowledgmentClose = () => {

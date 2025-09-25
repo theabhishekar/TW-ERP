@@ -166,8 +166,32 @@ export default function ProductionReadyForm({
     }
   };
 
-  const handleFinalSubmit = () => {
-    setShowAcknowledgment(true);
+  const handleFinalSubmit = async () => {
+    try {
+      // Send email with form data and attachments
+      const { sendPDFormEmailViaAPI } = await import(
+        '@/lib/utils/pd-form-email-utils'
+      );
+
+      // Prepare files object - convert to the expected format
+      const files: { [key: string]: File | null } = {
+        bom: selectedFiles.bom,
+        additional: selectedFiles.additional
+      };
+
+      // Send email
+      await sendPDFormEmailViaAPI('production-ready', formData, files);
+
+      console.log('Production Ready form email sent successfully');
+      setShowAcknowledgment(true);
+    } catch (error) {
+      console.error('Failed to send Production Ready form email:', error);
+      // Still show acknowledgment but log the error
+      alert(
+        'Form submitted successfully, but there was an issue sending the email notification.'
+      );
+      setShowAcknowledgment(true);
+    }
   };
 
   const handleAcknowledgmentClose = () => {

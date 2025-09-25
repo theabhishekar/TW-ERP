@@ -161,8 +161,32 @@ export default function ValidationForm({
     }
   };
 
-  const handleFinalSubmit = () => {
-    setShowAcknowledgment(true);
+  const handleFinalSubmit = async () => {
+    try {
+      // Send email with form data and attachments
+      const { sendPDFormEmailViaAPI } = await import(
+        '@/lib/utils/pd-form-email-utils'
+      );
+
+      // Prepare files object - convert to the expected format
+      const files: { [key: string]: File | null } = {
+        mvpReference: selectedFiles.mvpReference,
+        additional: selectedFiles.additional
+      };
+
+      // Send email
+      await sendPDFormEmailViaAPI('validation', formData, files);
+
+      console.log('Validation form email sent successfully');
+      setShowAcknowledgment(true);
+    } catch (error) {
+      console.error('Failed to send validation form email:', error);
+      // Still show acknowledgment but log the error
+      alert(
+        'Form submitted successfully, but there was an issue sending the email notification.'
+      );
+      setShowAcknowledgment(true);
+    }
   };
 
   const handleAcknowledgmentClose = () => {

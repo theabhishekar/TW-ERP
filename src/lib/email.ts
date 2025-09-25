@@ -33,6 +33,35 @@ export const sendEmail = async (
   }
 };
 
+// Enhanced email sending with file attachments
+export const sendEmailWithAttachments = async (
+  to: string,
+  subject: string,
+  text: string,
+  html: string,
+  attachments?: Array<{
+    filename: string;
+    content: Buffer;
+    contentType: string;
+  }>
+) => {
+  try {
+    await transporter.sendMail({
+      from: `"T-Works Client Portal" <${process.env.EMAIL_USER}>`,
+      to,
+      subject,
+      text,
+      html,
+      attachments: attachments || []
+    });
+
+    console.log(`Email with attachments sent to ${to}: ${subject}`);
+  } catch (error) {
+    console.error(`Failed to send email with attachments to ${to}:`, error);
+    throw error;
+  }
+};
+
 export const sendOTPEmail = async (
   to: string,
   otp: string,
