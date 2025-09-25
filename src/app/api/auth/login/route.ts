@@ -33,6 +33,13 @@ export async function POST(request: Request) {
       )
     }
 
+    if (user.isDisabled) {
+      return NextResponse.json(
+        { error: "Your account has been disabled. Please contact support." },
+        { status: 403 }
+      )
+    }
+
     if (!user.password) {
       return NextResponse.json(
         { error: "Password not set. Please reset your password." },

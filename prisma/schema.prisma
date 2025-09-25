@@ -66,6 +66,7 @@ model User {
   lastName      String?
   role          UserRole   @default(CLIENT)
   isVerified    Boolean    @default(false)
+  isDisabled    Boolean    @default(false)
 
   // Relations
   crmIntake     CRMIntake?
