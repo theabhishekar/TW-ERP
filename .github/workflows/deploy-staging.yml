@@ -1,0 +1,27 @@
+name: Deploy to Staging
+on:
+  push:
+    branches: [ merge_test ]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Deploy using SSH
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.STAGING_HOST }}
+        username: ${{ secrets.STAGING_USERNAME }}
+        key: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+        script: |
+          cd ~/client-portal/tw-client-portal
+          git checkout merge_test
+          git pull origin merge_test
+          docker compose down
+          docker image prune -f
+          
+          docker compose up -d --build
+          echo "Waiting for services to start..."
+          sleep 10
+          
+          docker compose ps
+          # docker compose exec app pnpm prisma migrate deploy
