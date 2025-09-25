@@ -102,12 +102,15 @@ export default function UserDashboardPage() {
                 </Button>
               </Link>
             )}
-            <Link href='/dashboard/start-journey'>
-              <Button>
-                <Plus className='mr-2 h-4 w-4' />
-                New Project
-              </Button>
-            </Link>
+            {/* Hide New Project button for disabled users */}
+            {!user?.isDisabled && (
+              <Link href='/dashboard/start-journey'>
+                <Button>
+                  <Plus className='mr-2 h-4 w-4' />
+                  New Project
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
 

@@ -182,24 +182,14 @@ export async function deleteSession(token: string): Promise<void> {
 export async function requireActiveUser() {
   const user = await requireAuth();
 
-  console.log('requireActiveUser - User details:', {
-    id: user.id,
-    email: user.email,
-    role: user.role,
-    isDisabled: user.isDisabled
-  });
-
   if (user.isDisabled) {
-    console.log('requireActiveUser - User is disabled, throwing error');
     throw new Error(
       'Account disabled. Your account has been disabled by an administrator. Please contact support for assistance.'
     );
   }
 
-  console.log('requireActiveUser - User is active, proceeding');
   return user;
 }
-
 export async function cleanupExpiredSessions(): Promise<void> {
   await db.session.deleteMany({
     where: {

@@ -106,6 +106,11 @@ export default function AppSidebar() {
             <SidebarMenu>
               {navItems
                 .filter((item) => {
+                  // Hide "Start journey" for disabled users
+                  if (user?.isDisabled && item.title === 'Start journey') {
+                    return false;
+                  }
+
                   // For CLIENT users: hide Dashboard, Product, Kanban, and Support (Support will be floating button)
                   if (user?.role === 'CLIENT') {
                     return ![
