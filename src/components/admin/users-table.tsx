@@ -135,6 +135,10 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
     currentDisabledStatus: boolean
   ) => {
     const action = currentDisabledStatus ? 'enable' : 'disable';
+    console.log(
+      `Attempting to ${action} user ${userId}, current status: ${currentDisabledStatus}`
+    );
+
     if (
       !confirm(
         `Are you sure you want to ${action} this user? ${!currentDisabledStatus ? 'They will not be able to create projects or orders.' : ''}`
@@ -144,6 +148,7 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
 
     setLoading(userId);
     try {
+      console.log(`Making request to /api/admin/users/${userId}/disable`);
       const response = await fetch(`/api/admin/users/${userId}/disable`, {
         method: 'PATCH',
         headers: {
@@ -151,13 +156,19 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         }
       });
 
+      console.log('Response status:', response.status);
+      const responseData = await response.json();
+      console.log('Response data:', responseData);
+
       if (response.ok) {
+        console.log(`Successfully ${action}d user`);
         window.location.reload();
       } else {
-        const error = await response.json();
-        alert(error.error || `Failed to ${action} user`);
+        console.error('Error response:', responseData);
+        alert(responseData.error || `Failed to ${action} user`);
       }
     } catch (error) {
+      console.error(`Error ${action}ing user:`, error);
       alert(`Error ${action}ing user`);
     } finally {
       setLoading(null);
