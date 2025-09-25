@@ -8,7 +8,7 @@ const createUserSchema = z.object({
   password: z.string().min(6),
   firstName: z.string().min(1),
   lastName: z.string().min(1),
-  role: z.enum(['ADMIN', 'INTERNAL_USER', 'CLIENT'])
+  role: z.enum(['ADMIN', 'MANAGER', 'INTERNAL_USER', 'CLIENT'])
 });
 
 export async function POST(request: Request) {

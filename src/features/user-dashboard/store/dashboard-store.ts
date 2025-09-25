@@ -137,6 +137,14 @@ export const useDashboardStore = create<DashboardStore>()(
           ...orderData,
           id: `fp-${Date.now()}`,
           orderId: orderId,
+          orderName: (orderData as any).orderName || 'Untitled Order',
+          customerName: (orderData as any).customerName || 'Unknown Customer',
+          startDate:
+            (orderData as any).startDate ||
+            new Date().toISOString().split('T')[0],
+          dueDate:
+            (orderData as any).dueDate ||
+            new Date().toISOString().split('T')[0],
           status: 'RFQ Submitted' as ProjectStatus,
           createdAt: new Date().toISOString()
         };

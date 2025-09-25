@@ -33,12 +33,39 @@ export function OrgSwitcher({
   const [selectedTenant, setSelectedTenant] = React.useState<
     Tenant | undefined
   >(defaultTenant || (tenants.length > 0 ? tenants[0] : undefined));
+  const [user, setUser] = React.useState<any>(null);
+
+  React.useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData.user);
+        }
+      } catch (error) {
+        console.error('Failed to fetch user:', error);
+      }
+    };
+
+    fetchUser();
+  }, []);
 
   const handleTenantSwitch = (tenant: Tenant) => {
     setSelectedTenant(tenant);
     if (onTenantSwitch) {
       onTenantSwitch(tenant.id);
     }
+  };
+
+  // Determine portal title based on user role
+  const getPortalTitle = () => {
+    if (user?.role === 'INTERNAL_USER') {
+      return 'INTERNAL PORTAL';
+    } else if (user?.role === 'ADMIN') {
+      return 'ADMIN PORTAL';
+    }
+    return 'Client Portal';
   };
 
   if (!selectedTenant) {
@@ -57,7 +84,7 @@ export function OrgSwitcher({
                 <GalleryVerticalEnd className='size-4' />
               </div>
               <div className='flex flex-col gap-0.5 leading-none'>
-                <span className='font-semibold'>Client Portal</span>
+                <span className='font-semibold'>{getPortalTitle()}</span>
                 <span className=''>T-Works</span>
               </div>
               <ChevronsUpDown className='ml-auto' />
@@ -74,7 +101,7 @@ export function OrgSwitcher({
                   <GalleryVerticalEnd className='size-4' />
                 </div>
                 <div className='flex flex-col gap-0.5 leading-none'>
-                  <span className='font-semibold'>Client Portal</span>
+                  <span className='font-semibold'>{getPortalTitle()}</span>
                   <span className=''>T-Works</span>
                 </div>
                 <ChevronsUpDown className='ml-auto' />

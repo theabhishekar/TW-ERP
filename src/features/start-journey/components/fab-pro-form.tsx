@@ -15,7 +15,16 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Upload,
+  CheckCircle,
+  Plus,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  Edit
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 
@@ -57,6 +66,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   // No longer using local storage for fab-pro orders - using database API via onSubmit
   const [currentStep, setCurrentStep] = useState<'form' | 'review'>('form');
   const [showAcknowledgment, setShowAcknowledgment] = useState(false);
+  const [showAdvancedRequirements, setShowAdvancedRequirements] =
+    useState(false);
   const [formData, setFormData] = useState<FabProFormData>({
     partName: '',
     quantity: '',
@@ -89,6 +100,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [recordedForms, setRecordedForms] = useState<RecordedForm[]>([]);
   const [showTableView, setShowTableView] = useState(false);
   const [showAdvanceForm, setShowAdvanceForm] = useState(false);
+  const [editingFormId, setEditingFormId] = useState<string | null>(null);
 
   const handleInputChange = (field: keyof FabProFormData, value: string) => {
     setFormData((prev) => ({
@@ -127,15 +139,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       return;
     }
 
-    // If QC is required, additional fields and files are mandatory
+    // If QC is required, specific fields are mandatory
     if (formData.requiresQC === 'yes') {
-      if (
-        !formData.qcNotes ||
-        !selectedFiles.advanced ||
-        !selectedFiles.drawing2d
-      ) {
+      if (!formData.qcNotes || !selectedFiles.drawing2d) {
         alert(
-          'QC verification requires QC notes, advanced documentation, and 2D file upload.'
+          'When QC verification is "Yes", QC Notes & Remarks and 2D File are required.'
         );
         return;
       }
@@ -153,10 +161,107 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const handleAcknowledgmentClose = async () => {
     setShowAcknowledgment(false);
 
+    // Prepare form data with file information
+    const formDataWithFiles = {
+      ...formData,
+      // Include file metadata (name, size, type) for display in view
+      selectedFiles: {
+        engineeringDesign: selectedFiles.engineeringDesign
+          ? {
+              name: selectedFiles.engineeringDesign.name,
+              size: selectedFiles.engineeringDesign.size,
+              type: selectedFiles.engineeringDesign.type
+            }
+          : null,
+        drawing2d: selectedFiles.drawing2d
+          ? {
+              name: selectedFiles.drawing2d.name,
+              size: selectedFiles.drawing2d.size,
+              type: selectedFiles.drawing2d.type
+            }
+          : null,
+        advanced: selectedFiles.advanced
+          ? {
+              name: selectedFiles.advanced.name,
+              size: selectedFiles.advanced.size,
+              type: selectedFiles.advanced.type
+            }
+          : null
+      },
+      // Include process steps
+      processSteps: processSteps.filter((step) => step.step.trim())
+    };
+
     // Submit the form data through the parent component's onSubmit handler
     // This will call submitFabProOrder which saves to database
-    await onSubmit(formData);
+    await onSubmit(formDataWithFiles);
     router.push('/dashboard/user-dashboard');
+  };
+
+  const handleEditForm = (recordId: string) => {
+    const recordToEdit = recordedForms.find((record) => record.id === recordId);
+    if (recordToEdit) {
+      // Populate form with existing data
+      setFormData(recordToEdit.formData);
+      setSelectedFiles(recordToEdit.selectedFiles);
+      setProcessSteps(recordToEdit.processSteps);
+      setEditingFormId(recordId);
+
+      // Hide table view and show form
+      setShowTableView(false);
+
+      // Show advanced requirements if QC is required
+      if (recordToEdit.formData.requiresQC === 'yes') {
+        setShowAdvancedRequirements(true);
+      }
+    }
+  };
+
+  const handleUpdateForm = () => {
+    if (!editingFormId) return;
+
+    // Update the specific record
+    setRecordedForms((prev) =>
+      prev.map((record) =>
+        record.id === editingFormId
+          ? {
+              ...record,
+              formData: { ...formData },
+              selectedFiles: { ...selectedFiles },
+              processSteps: [...processSteps]
+            }
+          : record
+      )
+    );
+
+    // Reset form and editing state
+    setFormData({
+      partName: '',
+      quantity: '',
+      materialType: '',
+      materialGrade: '',
+      requiresQC: '',
+      processFlow: '',
+      subProcess: '',
+      postProcessing: '',
+      qcNotes: ''
+    });
+    setSelectedFiles({
+      advanced: null,
+      drawing2d: null,
+      engineeringDesign: null
+    });
+    setProcessSteps([
+      { id: '1', step: '' },
+      { id: '2', step: '' },
+      { id: '3', step: '' },
+      { id: '4', step: '' }
+    ]);
+    setShowAdvancedRequirements(false);
+    setEditingFormId(null);
+
+    // Show table view again
+    setShowTableView(true);
   };
 
   // Helper functions for display formatting
@@ -337,8 +442,42 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           </CardContent>
         </Card>
 
-        {/* Process & Requirements Review (only if QC is required) */}
+        {/* QC Requirements Review (only if QC is required) */}
         {formData.requiresQC === 'yes' && (
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center space-x-2'>
+                <CheckCircle className='h-5 w-5 text-green-500' />
+                <span>QC Requirements</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-4'>
+              <div className='space-y-4'>
+                <div>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    QC Notes & Remarks *
+                  </Label>
+                  <p className='mt-1 text-sm whitespace-pre-wrap'>
+                    {formData.qcNotes || 'Not provided'}
+                  </p>
+                </div>
+                <div>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    Attach 2D File *
+                  </Label>
+                  <p className='mt-1 text-sm'>
+                    {selectedFiles.drawing2d
+                      ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)`
+                      : 'No file uploaded'}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Process & Requirements Review (only if Advanced Requirements were shown) */}
+        {showAdvancedRequirements && (
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center space-x-2'>
@@ -367,29 +506,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </div>
                 <div>
                   <Label className='text-muted-foreground text-sm font-medium'>
-                    QC Notes & Remarks
-                  </Label>
-                  <p className='mt-1 text-sm whitespace-pre-wrap'>
-                    {formData.qcNotes || 'Not provided'}
-                  </p>
-                </div>
-                <div>
-                  <Label className='text-muted-foreground text-sm font-medium'>
-                    Upload Advanced Documentation *
+                    Upload Advanced Documentation
                   </Label>
                   <p className='mt-1 text-sm'>
                     {selectedFiles.advanced
                       ? `${selectedFiles.advanced.name} (${(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)`
-                      : 'No file uploaded'}
-                  </p>
-                </div>
-                <div>
-                  <Label className='text-muted-foreground text-sm font-medium'>
-                    Attach 2D File *
-                  </Label>
-                  <p className='mt-1 text-sm'>
-                    {selectedFiles.drawing2d
-                      ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)`
                       : 'No file uploaded'}
                   </p>
                 </div>
@@ -477,7 +598,16 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           <form onSubmit={handleSubmit} className='space-y-6'>
             <Card>
               <CardHeader>
-                <CardTitle>Basic Information</CardTitle>
+                <CardTitle>
+                  {editingFormId
+                    ? 'Edit Part Information'
+                    : 'Basic Information'}
+                  {editingFormId && (
+                    <span className='ml-2 text-sm font-normal text-blue-600'>
+                      (Editing Mode)
+                    </span>
+                  )}
+                </CardTitle>
               </CardHeader>
               <CardContent className='space-y-4'>
                 {/* Part Name */}
@@ -612,44 +742,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   </p>
                 </div>
 
-                {/* Conditional QC Fields */}
+                {/* Required QC Fields (shown when QC is Yes) */}
                 {formData.requiresQC === 'yes' && (
                   <>
-                    {/* Material Grade / Specification */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='materialGrade'>
-                        Desired Material Grade / Specification
-                      </Label>
-                      <Input
-                        id='materialGrade'
-                        value={formData.materialGrade}
-                        onChange={(e) =>
-                          handleInputChange('materialGrade', e.target.value)
-                        }
-                        placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
-                      />
-                      <p className='text-muted-foreground text-xs'>
-                        Optional - specify if you have specific grade
-                        requirements
-                      </p>
-                    </div>
-
-                    {/* Post Processing */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='postProcessing'>
-                        Post Processing Requirements
-                      </Label>
-                      <Textarea
-                        id='postProcessing'
-                        value={formData.postProcessing}
-                        onChange={(e) =>
-                          handleInputChange('postProcessing', e.target.value)
-                        }
-                        placeholder='e.g. Heat Treatment, Polishing, Surface Coating, Anodizing, Painting, Deburring, etc.'
-                        rows={3}
-                      />
-                    </div>
-
                     {/* QC Notes */}
                     <div className='space-y-2'>
                       <Label htmlFor='qcNotes'>QC Notes & Remarks *</Label>
@@ -664,48 +759,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         required
                       />
                       <p className='text-muted-foreground text-xs'>
-                        This is a required question
-                      </p>
-                    </div>
-
-                    {/* Advanced Documentation Upload */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='advancedUpload'>
-                        Upload Advanced Documentation *
-                      </Label>
-                      <div className='flex items-center space-x-2'>
-                        <Input
-                          id='advancedUpload'
-                          type='file'
-                          onChange={(e) => handleFileChange('advanced', e)}
-                          accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
-                          className='hidden'
-                        />
-                        <Button
-                          type='button'
-                          variant='outline'
-                          onClick={() =>
-                            document.getElementById('advancedUpload')?.click()
-                          }
-                          className='flex items-center space-x-2'
-                        >
-                          <Upload className='h-4 w-4' />
-                          <span>Upload Advanced File</span>
-                        </Button>
-                        {selectedFiles.advanced && (
-                          <span className='text-muted-foreground text-sm'>
-                            {selectedFiles.advanced.name} (
-                            {(
-                              selectedFiles.advanced.size /
-                              1024 /
-                              1024
-                            ).toFixed(2)}{' '}
-                            MB)
-                          </span>
-                        )}
-                      </div>
-                      <p className='text-muted-foreground text-xs'>
-                        Required when QC verification is selected. Max 10 MB.
+                        This is a required question when QC verification is
+                        "Yes"
                       </p>
                     </div>
 
@@ -745,7 +800,107 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         )}
                       </div>
                       <p className='text-muted-foreground text-xs'>
-                        Required when QC verification is selected. Max 10 MB.
+                        Required when QC verification is "Yes". Max 10 MB.
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Advance Requirements Button */}
+                <div className='space-y-3'>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    onClick={() =>
+                      setShowAdvancedRequirements(!showAdvancedRequirements)
+                    }
+                    className='flex w-full items-center justify-center space-x-2'
+                  >
+                    {showAdvancedRequirements ? (
+                      <ChevronUp className='h-4 w-4' />
+                    ) : (
+                      <ChevronDown className='h-4 w-4' />
+                    )}
+                    <span>Advance Requirements</span>
+                  </Button>
+                </div>
+
+                {/* Advanced Requirements Section */}
+                {showAdvancedRequirements && (
+                  <>
+                    {/* Material Grade / Specification */}
+                    <div className='space-y-2'>
+                      <Label htmlFor='materialGrade'>
+                        Desired Material Grade / Specification
+                      </Label>
+                      <Input
+                        id='materialGrade'
+                        value={formData.materialGrade}
+                        onChange={(e) =>
+                          handleInputChange('materialGrade', e.target.value)
+                        }
+                        placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
+                      />
+                      <p className='text-muted-foreground text-xs'>
+                        Optional - specify if you have specific grade
+                        requirements
+                      </p>
+                    </div>
+
+                    {/* Post Processing */}
+                    <div className='space-y-2'>
+                      <Label htmlFor='postProcessing'>
+                        Post Processing Requirements
+                      </Label>
+                      <Textarea
+                        id='postProcessing'
+                        value={formData.postProcessing}
+                        onChange={(e) =>
+                          handleInputChange('postProcessing', e.target.value)
+                        }
+                        placeholder='e.g. Heat Treatment, Polishing, Surface Coating, Anodizing, Painting, Deburring, etc.'
+                        rows={3}
+                      />
+                    </div>
+
+                    {/* Advanced Documentation Upload */}
+                    <div className='space-y-2'>
+                      <Label htmlFor='advancedUpload'>
+                        Upload Advanced Documentation
+                      </Label>
+                      <div className='flex items-center space-x-2'>
+                        <Input
+                          id='advancedUpload'
+                          type='file'
+                          onChange={(e) => handleFileChange('advanced', e)}
+                          accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
+                          className='hidden'
+                        />
+                        <Button
+                          type='button'
+                          variant='outline'
+                          onClick={() =>
+                            document.getElementById('advancedUpload')?.click()
+                          }
+                          className='flex items-center space-x-2'
+                        >
+                          <Upload className='h-4 w-4' />
+                          <span>Upload Advanced File</span>
+                        </Button>
+                        {selectedFiles.advanced && (
+                          <span className='text-muted-foreground text-sm'>
+                            {selectedFiles.advanced.name} (
+                            {(
+                              selectedFiles.advanced.size /
+                              1024 /
+                              1024
+                            ).toFixed(2)}{' '}
+                            MB)
+                          </span>
+                        )}
+                      </div>
+                      <p className='text-muted-foreground text-xs'>
+                        Optional - Upload additional documentation. Max 10 MB.
                       </p>
                     </div>
 
@@ -846,52 +1001,131 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             </Card>
 
             {/* Plus button outside card */}
-            <div className='flex justify-center'>
+            <div className='flex justify-center gap-4'>
               <Button
                 type='button'
                 variant='outline'
                 size='lg'
-                className='h-12 w-12 rounded-full p-0'
+                className={
+                  editingFormId
+                    ? 'h-auto px-4 py-2'
+                    : 'h-12 w-12 rounded-full p-0'
+                }
                 onClick={() => {
-                  // Record current form data
-                  const newRecord: RecordedForm = {
-                    id: Date.now().toString(),
-                    formData: { ...formData },
-                    selectedFiles: { ...selectedFiles },
-                    processSteps: [...processSteps]
-                  };
-                  setRecordedForms([...recordedForms, newRecord]);
+                  // Basic validation
+                  if (
+                    !formData.partName ||
+                    !formData.quantity ||
+                    !formData.materialType ||
+                    !formData.requiresQC
+                  ) {
+                    alert('Please fill in all required fields.');
+                    return;
+                  }
 
-                  // Reset form
-                  setFormData({
-                    partName: '',
-                    quantity: '',
-                    materialType: '',
-                    materialGrade: '',
-                    requiresQC: '',
-                    processFlow: '',
-                    subProcess: '',
-                    postProcessing: '',
-                    qcNotes: ''
-                  });
-                  setSelectedFiles({
-                    advanced: null,
-                    drawing2d: null,
-                    engineeringDesign: null
-                  });
-                  setProcessSteps([
-                    { id: '1', step: '' },
-                    { id: '2', step: '' },
-                    { id: '3', step: '' },
-                    { id: '4', step: '' }
-                  ]);
+                  // If QC is required, specific fields are mandatory
+                  if (formData.requiresQC === 'yes') {
+                    if (!formData.qcNotes || !selectedFiles.drawing2d) {
+                      alert(
+                        'When QC verification is "Yes", QC Notes & Remarks and 2D File are required.'
+                      );
+                      return;
+                    }
+                  }
 
-                  // Show table view
-                  setShowTableView(true);
+                  if (editingFormId) {
+                    // Update existing record
+                    handleUpdateForm();
+                  } else {
+                    // Record current form data as new record
+                    const newRecord: RecordedForm = {
+                      id: Date.now().toString(),
+                      formData: { ...formData },
+                      selectedFiles: { ...selectedFiles },
+                      processSteps: [...processSteps]
+                    };
+                    setRecordedForms([...recordedForms, newRecord]);
+
+                    // Reset form
+                    setFormData({
+                      partName: '',
+                      quantity: '',
+                      materialType: '',
+                      materialGrade: '',
+                      requiresQC: '',
+                      processFlow: '',
+                      subProcess: '',
+                      postProcessing: '',
+                      qcNotes: ''
+                    });
+                    setSelectedFiles({
+                      advanced: null,
+                      drawing2d: null,
+                      engineeringDesign: null
+                    });
+                    setProcessSteps([
+                      { id: '1', step: '' },
+                      { id: '2', step: '' },
+                      { id: '3', step: '' },
+                      { id: '4', step: '' }
+                    ]);
+                    setShowAdvancedRequirements(false);
+
+                    // Show table view
+                    setShowTableView(true);
+                  }
                 }}
               >
-                <Plus className='h-6 w-6' />
+                {editingFormId ? (
+                  <>
+                    <CheckCircle className='mr-2 h-4 w-4' />
+                    Done
+                  </>
+                ) : (
+                  <Plus className='h-6 w-6' />
+                )}
               </Button>
+
+              {editingFormId && (
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='lg'
+                  className='h-auto px-4 py-2'
+                  onClick={() => {
+                    // Reset form and editing state
+                    setFormData({
+                      partName: '',
+                      quantity: '',
+                      materialType: '',
+                      materialGrade: '',
+                      requiresQC: '',
+                      processFlow: '',
+                      subProcess: '',
+                      postProcessing: '',
+                      qcNotes: ''
+                    });
+                    setSelectedFiles({
+                      advanced: null,
+                      drawing2d: null,
+                      engineeringDesign: null
+                    });
+                    setProcessSteps([
+                      { id: '1', step: '' },
+                      { id: '2', step: '' },
+                      { id: '3', step: '' },
+                      { id: '4', step: '' }
+                    ]);
+                    setShowAdvancedRequirements(false);
+                    setEditingFormId(null);
+
+                    // Show table view again
+                    setShowTableView(true);
+                  }}
+                >
+                  Cancel
+                </Button>
+              )}
             </div>
 
             {/* Recorded Forms Table View */}
@@ -945,6 +1179,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                           <th className='border border-gray-300 px-4 py-2 text-left'>
                             Process Steps
                           </th>
+                          <th className='border border-gray-300 px-4 py-2 text-center'>
+                            Actions
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
@@ -977,6 +1214,13 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                                 {record.selectedFiles.drawing2d && (
                                   <div>2D File: ✓</div>
                                 )}
+                                {!record.selectedFiles.engineeringDesign &&
+                                  !record.selectedFiles.advanced &&
+                                  !record.selectedFiles.drawing2d && (
+                                    <div className='text-gray-500'>
+                                      No files
+                                    </div>
+                                  )}
                               </div>
                             </td>
                             <td className='border border-gray-300 px-4 py-2'>
@@ -986,10 +1230,30 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                                   .map((step, index) => (
                                     <div key={step.id}>
                                       Step {index + 1}:{' '}
-                                      {step.step.substring(0, 30)}...
+                                      {step.step.length > 30
+                                        ? `${step.step.substring(0, 30)}...`
+                                        : step.step}
                                     </div>
                                   ))}
+                                {record.processSteps.filter((step) =>
+                                  step.step.trim()
+                                ).length === 0 && (
+                                  <div className='text-gray-500'>
+                                    No process steps
+                                  </div>
+                                )}
                               </div>
+                            </td>
+                            <td className='border border-gray-300 px-4 py-2 text-center'>
+                              <Button
+                                variant='outline'
+                                size='sm'
+                                onClick={() => handleEditForm(record.id)}
+                                className='flex items-center gap-1'
+                              >
+                                <Edit className='h-4 w-4' />
+                                Edit
+                              </Button>
                             </td>
                           </tr>
                         ))}

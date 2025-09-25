@@ -53,6 +53,8 @@ export async function GET() {
     // Transform database orders to FabProOrder format
     const fabProOrders = orders.map((order) => {
       const orderData = order.orderData as any;
+      console.log('Order ID:', order.orderNumber, 'Raw orderData:', orderData);
+
       return {
         id: order.id,
         orderId: order.orderNumber,
@@ -66,7 +68,9 @@ export async function GET() {
         status: mapDatabaseStatusToFrontend(order.status),
         quantity: orderData?.quantity || '',
         materialType: orderData?.materialType || '',
-        processFlow: orderData?.processFlow || ''
+        processFlow: orderData?.processFlow || '',
+        // Include all form data from orderData JSON field
+        ...orderData
       };
     });
 

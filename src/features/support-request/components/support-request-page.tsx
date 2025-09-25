@@ -50,6 +50,10 @@ interface SupportRequest {
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
   category: string;
+  relatedRecordId?: string | null;
+  relatedRecordType?: string | null;
+  relatedRecordSubType?: string | null;
+  relatedRecordTitle?: string | null;
   requestedBy: {
     firstName: string;
     lastName: string;
@@ -220,11 +224,73 @@ export default function SupportRequestPage() {
         <CardHeader className='pb-3'>
           <div className='flex items-start justify-between'>
             <div className='flex-1'>
-              <CardTitle className='mb-2 text-lg'>{request.title}</CardTitle>
-              <CardDescription className='line-clamp-2'>
-                {request.description}
-              </CardDescription>
+              {/* Record ID prominently displayed at top */}
+              <div className='mb-3'>
+                <Badge
+                  variant='outline'
+                  className='px-3 py-1 text-lg font-semibold'
+                >
+                  Record ID:{' '}
+                  {(() => {
+                    // If we have relatedRecordId, use it
+                    if (request.relatedRecordId) return request.relatedRecordId;
+
+                    // Try to extract order ID from description or title
+                    const orderMatch = (
+                      request.description +
+                      ' ' +
+                      request.title
+                    ).match(/TW\/[A-Z]+\/\d+\/\d+/);
+                    if (orderMatch) return orderMatch[0];
+
+                    // Fallback to database ID
+                    return request.id;
+                  })()}
+                </Badge>
+              </div>
+
+              {/* Project Type and Related Information */}
+              <div className='mb-3 space-y-2'>
+                {(request.relatedRecordType ||
+                  request.title.includes('Order')) && (
+                  <div className='flex flex-wrap items-center gap-2'>
+                    <Badge className='border-blue-200 bg-blue-100 text-blue-800'>
+                      {request.relatedRecordType === 'PROJECT'
+                        ? 'PD'
+                        : 'FAB & PRO'}
+                    </Badge>
+
+                    {request.relatedRecordTitle && (
+                      <span className='text-sm font-medium text-gray-700'>
+                        {request.relatedRecordTitle}
+                      </span>
+                    )}
+
+                    {(request.relatedRecordType === 'ORDER' ||
+                      request.title.includes('Order')) &&
+                      request.relatedRecordSubType && (
+                        <Badge
+                          variant='secondary'
+                          className='border-green-200 bg-green-100 text-green-800'
+                        >
+                          {request.relatedRecordSubType}
+                        </Badge>
+                      )}
+                  </div>
+                )}
+              </div>
+
+              {/* Support Request Title - Updated to show correct project type */}
+              <CardTitle className='mb-2 text-lg text-gray-800'>
+                {request.relatedRecordType === 'PROJECT'
+                  ? 'Support for PD'
+                  : request.relatedRecordType === 'ORDER' ||
+                      request.title.includes('Order')
+                    ? 'Support for FAB & PRO'
+                    : request.title}
+              </CardTitle>
             </div>
+
             <div className='flex flex-col items-end gap-2'>
               <Badge className={priorityColors[request.priority]}>
                 {request.priority}
@@ -236,7 +302,16 @@ export default function SupportRequestPage() {
             </div>
           </div>
         </CardHeader>
+
         <CardContent>
+          {/* User Query Text */}
+          <div className='mb-4 rounded-lg border-l-4 border-blue-500 bg-gray-50 p-3'>
+            <p className='text-sm whitespace-pre-wrap text-gray-700'>
+              {request.description}
+            </p>
+          </div>
+
+          {/* Record Details */}
           <div className='grid grid-cols-1 gap-4 text-sm text-gray-600 md:grid-cols-2'>
             <div className='flex items-center gap-2'>
               <IconUser className='h-4 w-4' />
@@ -313,6 +388,79 @@ export default function SupportRequestPage() {
             <Button onClick={fetchSupportRequests} variant='outline' size='sm'>
               <IconRefresh className='mr-2 h-4 w-4' />
               Refresh
+            </Button>
+
+            <Button
+              size='sm'
+              variant='outline'
+              onClick={async () => {
+                // Create sample support request with related data
+                const sampleRequest = {
+                  title:
+                    'Support for Order: carbon-fiber Manufacturing Order sdfg',
+                  description:
+                    'I need help with my carbon fiber manufacturing order. There seems to be an issue with the specifications.',
+                  category: 'Order Support',
+                  priority: 'HIGH',
+                  relatedRecordId: 'TW/FP/25/2441',
+                  relatedRecordType: 'ORDER',
+                  relatedRecordSubType: 'PART',
+                  relatedRecordTitle: 'Carbon Fiber Manufacturing Order'
+                };
+
+                try {
+                  const response = await fetch('/api/admin/support-requests', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(sampleRequest)
+                  });
+
+                  if (response.ok) {
+                    toast.success('Sample request created');
+                    fetchSupportRequests();
+                  }
+                } catch (error) {
+                  console.error('Error creating sample:', error);
+                }
+              }}
+            >
+              Create Sample FAB&PRO Request
+            </Button>
+
+            <Button
+              size='sm'
+              variant='outline'
+              onClick={async () => {
+                // Create sample PD request
+                const sampleRequest = {
+                  title: 'Support for Project: Advanced Materials Research',
+                  description:
+                    'Need assistance with the advanced materials research project timeline and resource allocation.',
+                  category: 'Project Support',
+                  priority: 'MEDIUM',
+                  relatedRecordId: 'PD/2025/001',
+                  relatedRecordType: 'PROJECT',
+                  relatedRecordSubType: null,
+                  relatedRecordTitle: 'Advanced Materials Research'
+                };
+
+                try {
+                  const response = await fetch('/api/admin/support-requests', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(sampleRequest)
+                  });
+
+                  if (response.ok) {
+                    toast.success('Sample PD request created');
+                    fetchSupportRequests();
+                  }
+                } catch (error) {
+                  console.error('Error creating sample:', error);
+                }
+              }}
+            >
+              Create Sample PD Request
             </Button>
 
             <Dialog

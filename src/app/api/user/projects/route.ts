@@ -26,7 +26,10 @@ export async function GET() {
     }
 
     const projects = await db.project.findMany({
-      where: { userId: user.id },
+      where: {
+        userId: user.id,
+        serviceType: 'PRODUCT_DEVELOPMENT'
+      },
       orderBy: { createdAt: 'desc' },
       include: {
         user: {
@@ -67,7 +70,9 @@ export async function GET() {
         budget: 0,
         timeline: '',
         serviceType: project.serviceType,
-        updatedAt: project.updatedAt.toISOString()
+        updatedAt: project.updatedAt.toISOString(),
+        // Include all form data for the form view functionality
+        ...formData
       };
     });
 

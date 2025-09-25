@@ -53,6 +53,8 @@ export default function SignInViewPage() {
       // Use window.location to ensure cookies are sent with navigation
       if (data.user.role === 'ADMIN') {
         window.location.href = '/dashboard';
+      } else if (data.user.role === 'MANAGER') {
+        window.location.href = '/dashboard';
       } else if (data.user.role === 'INTERNAL_USER') {
         window.location.href = '/dashboard';
       } else {
@@ -106,6 +108,8 @@ export default function SignInViewPage() {
 
       // Use window.location to ensure cookies are sent with navigation
       if (data.user.role === 'ADMIN') {
+        window.location.href = '/dashboard';
+      } else if (data.user.role === 'MANAGER') {
         window.location.href = '/dashboard';
       } else if (data.user.role === 'INTERNAL_USER') {
         window.location.href = '/dashboard';
@@ -248,6 +252,15 @@ export default function SignInViewPage() {
                       'Sign in to T-Works'
                     )}
                   </Button>
+
+                  <div className='text-center'>
+                    <Link
+                      href='/auth/forgot-password'
+                      className='text-sm text-gray-600 underline hover:text-gray-800'
+                    >
+                      Forgot your password?
+                    </Link>
+                  </div>
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOTP} className='space-y-4'>

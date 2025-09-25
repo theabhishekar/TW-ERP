@@ -8,7 +8,7 @@ import { FileText, Package } from 'lucide-react';
 import { DataTable } from '@/features/user-dashboard/components/data-table';
 import { createPDColumns } from '@/features/user-dashboard/components/pd-columns';
 import { createFabProColumns } from '@/features/user-dashboard/components/fab-pro-columns';
-import FormSubmissionModal from '@/components/modal/form-submission-modal';
+import FormViewModal from '@/components/modal/form-view-modal';
 import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { SupportDialog } from '@/features/user-dashboard/components/support-dialog';
 import { PDProject, FabProOrder, ProjectStatus } from '@/types/dashboard';
@@ -229,7 +229,7 @@ export function UserProjectsAndOrders({
 
       {/* Modals */}
       {showFormModal && selectedFormData && (
-        <FormSubmissionModal
+        <FormViewModal
           isOpen={showFormModal}
           onClose={handleCloseModal}
           data={selectedFormData}

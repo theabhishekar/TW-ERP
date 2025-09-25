@@ -3,14 +3,11 @@ import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
 // PATCH - Update a support request (for INTERNAL_USER and ADMIN only)
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, context: any) {
   try {
     const user = await requireInternalRole();
     const body = await request.json();
-    const { id } = params;
+    const { id } = context?.params || {};
 
     const { status, assignedToId, priority } = body;
 
@@ -71,13 +68,10 @@ export async function PATCH(
 }
 
 // GET - Get a specific support request (for INTERNAL_USER and ADMIN only)
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, context: any) {
   try {
     await requireInternalRole();
-    const { id } = params;
+    const { id } = context?.params || {};
 
     const supportRequest = await db.supportRequest.findUnique({
       where: { id },

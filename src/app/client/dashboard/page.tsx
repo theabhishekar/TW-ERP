@@ -79,12 +79,43 @@ export default async function ClientDashboard() {
   return (
     <div className='container mx-auto px-4 py-10'>
       <div className='mb-8'>
-        <h1 className='mb-2 text-3xl font-bold'>
-          Welcome, {userData.firstName} {userData.lastName}
-        </h1>
-        <p className='text-muted-foreground'>
-          Manage your projects and track your orders
-        </p>
+        <div>
+          <h1 className='mb-2 text-3xl font-bold'>
+            Welcome, {userData.firstName} {userData.lastName}
+          </h1>
+          <p className='text-muted-foreground'>
+            Manage your projects and track your orders
+          </p>
+        </div>
+      </div>
+
+      <div className='mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
+        {/* Statistics Cards */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center'>
+              <FileText className='mr-2 h-5 w-5' />
+              Projects
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='text-2xl font-bold'>{userData._count.projects}</div>
+            <p className='text-muted-foreground text-sm'>Total projects</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center'>
+              <Package className='mr-2 h-5 w-5' />
+              Orders
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='text-2xl font-bold'>{userData._count.orders}</div>
+            <p className='text-muted-foreground text-sm'>Total orders</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* CRM Status Alert */}
@@ -109,88 +140,6 @@ export default async function ClientDashboard() {
           </CardContent>
         </Card>
       )}
-
-      <div className='grid gap-6 md:grid-cols-2'>
-        {/* Recent Projects */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Projects</CardTitle>
-            <CardDescription>Your latest projects</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {userData.projects.length > 0 ? (
-              <div className='space-y-4'>
-                {userData.projects.map((project) => (
-                  <div
-                    key={project.id}
-                    className='flex items-center justify-between'
-                  >
-                    <div>
-                      <p className='font-medium'>{project.title}</p>
-                      <p className='text-muted-foreground text-xs'>
-                        {project.projectNumber}
-                      </p>
-                    </div>
-                    <div className='flex flex-col items-end space-y-1'>
-                      <Badge className={statusColors[project.status]}>
-                        {project.status.replace('_', ' ')}
-                      </Badge>
-                      <Badge variant='outline' className='text-xs'>
-                        {project.serviceType.replace('_', ' & ')}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className='text-muted-foreground text-sm'>
-                No projects yet. Create your first project to get started!
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Recent Orders */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Orders</CardTitle>
-            <CardDescription>Your latest orders</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {userData.orders.length > 0 ? (
-              <div className='space-y-4'>
-                {userData.orders.map((order) => (
-                  <div
-                    key={order.id}
-                    className='flex items-center justify-between'
-                  >
-                    <div>
-                      <p className='font-medium'>{order.project.title}</p>
-                      <p className='text-muted-foreground text-xs'>
-                        {order.orderNumber}
-                      </p>
-                    </div>
-                    <div className='flex flex-col items-end space-y-1'>
-                      <Badge className={statusColors[order.status]}>
-                        {order.status.replace('_', ' ')}
-                      </Badge>
-                      {order.totalAmount && (
-                        <span className='text-muted-foreground text-xs'>
-                          ₹{order.totalAmount.toString()}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className='text-muted-foreground text-sm'>
-                No orders yet. Start with creating a project!
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }

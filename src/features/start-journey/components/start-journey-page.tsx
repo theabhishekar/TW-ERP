@@ -73,8 +73,12 @@ export default function StartJourneyPage() {
     console.log('CRM intake data:', crmIntake);
     console.log('Should check CRM:', shouldCheckCRM);
 
-    // Admin and internal users can proceed without CRM intake
-    if (user?.role === 'ADMIN' || user?.role === 'INTERNAL_USER') {
+    // Admin, manager, and internal users can proceed without CRM intake
+    if (
+      user?.role === 'ADMIN' ||
+      user?.role === 'MANAGER' ||
+      user?.role === 'INTERNAL_USER'
+    ) {
       console.log('Admin/Internal user - proceeding without CRM check');
       proceedWithJourney(journey);
       return;
@@ -176,8 +180,10 @@ export default function StartJourneyPage() {
   const handlePDFormSubmit = (data: any) => {
     console.log('PD form submitted:', data);
 
-    // Add to dashboard with CRM intake information
-    submitPDProject({
+    // Add to dashboard with CRM intake information and complete form data
+    const completeFormData = {
+      ...data,
+      // Ensure basic fields are set with fallbacks
       projectTitle: data.projectTitle || 'Untitled Project',
       organizationName:
         crmIntake?.organizationName ||
@@ -187,7 +193,9 @@ export default function StartJourneyPage() {
       projectDuration: data.projectDuration || data.timeline || '6 months',
       briefOverview: data.briefOverview || data.description,
       applicationUseCase: data.applicationUseCase || data.useCase
-    });
+    };
+
+    submitPDProject(completeFormData);
 
     alert('PD Project submitted successfully and added to User Dashboard!');
     // Navigate back to main page
@@ -197,14 +205,10 @@ export default function StartJourneyPage() {
   const handleFabProFormSubmit = (data: any) => {
     console.log('FAB & PRO form submitted:', data);
 
-    // Add to User Dashboard
+    // Add to User Dashboard - pass ALL form data
     submitFabProOrder(
-      {
-        quantity: data.quantity || '1',
-        materialType: data.materialType || 'Custom Material',
-        processFlow: data.processFlow || 'Custom Process'
-      },
-      `${data.materialType || 'Custom'} Manufacturing Order`
+      data, // Pass the complete form data instead of just a subset
+      `${data.partName || data.materialType || 'Custom'} Manufacturing Order`
     );
 
     alert(
@@ -217,12 +221,16 @@ export default function StartJourneyPage() {
   const handleAssemblyFormSubmit = (data: any) => {
     console.log('Assembly form submitted:', data);
 
-    // Add to dashboard as Fab Pro order
+    // Add to dashboard as Fab Pro order - pass all form data with defaults for required fields
     submitFabProOrder(
       {
+        ...data, // Include all form data
+        partName: data.partName || `${data.assemblyType || 'Custom'} Assembly`,
         quantity: data.quantity || '1',
-        materialType: 'Assembly Components',
-        processFlow: 'Assembly Process'
+        materialType: data.materialType || 'Assembly Components',
+        requiresQC: data.requiresQC || 'no',
+        processFlow: data.processFlow || 'Assembly Process',
+        formType: 'ASSEMBLY' // Indicate this is an assembly form
       },
       `Assembly Order - ${data.assemblyType || 'Custom Assembly'}`
     );

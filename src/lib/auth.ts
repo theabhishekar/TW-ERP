@@ -126,13 +126,23 @@ export async function requireRole(role: UserRole) {
 }
 
 export async function requireAdminRole() {
-  return await requireRole('ADMIN');
+  const user = await requireAuth();
+  if (user.role !== 'ADMIN' && user.role !== 'MANAGER') {
+    throw new Error('Access denied. Admin or Manager role required');
+  }
+  return user;
 }
 
 export async function requireInternalRole() {
   const user = await requireAuth();
-  if (user.role !== 'ADMIN' && user.role !== 'INTERNAL_USER') {
-    throw new Error('Access denied. Admin or Internal User role required');
+  if (
+    user.role !== 'ADMIN' &&
+    user.role !== 'MANAGER' &&
+    user.role !== 'INTERNAL_USER'
+  ) {
+    throw new Error(
+      'Access denied. Admin, Manager, or Internal User role required'
+    );
   }
   return user;
 }
@@ -148,11 +158,15 @@ export function hasRole(
 }
 
 export function isAdmin(userRole: UserRole): boolean {
-  return userRole === 'ADMIN';
+  return userRole === 'ADMIN' || userRole === 'MANAGER';
 }
 
 export function isInternal(userRole: UserRole): boolean {
-  return userRole === 'ADMIN' || userRole === 'INTERNAL_USER';
+  return (
+    userRole === 'ADMIN' ||
+    userRole === 'MANAGER' ||
+    userRole === 'INTERNAL_USER'
+  );
 }
 
 export function isClient(userRole: UserRole): boolean {
