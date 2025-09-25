@@ -236,13 +236,7 @@ export default function SupportPage() {
                           </span>
                         </div>
                       </div>
-                      <div className='flex gap-2 pt-2'>
-                        <Link href={`/dashboard/support/${ticket.id}`}>
-                          <Button variant='outline' size='sm'>
-                            View Details
-                          </Button>
-                        </Link>
-                      </div>
+                      {/* View Details removed - inline details page removed for client users */}
                     </div>
                   </CardContent>
                 </Card>
@@ -321,13 +315,7 @@ export default function SupportPage() {
                           </span>
                         </div>
                       </div>
-                      <div className='flex gap-2 pt-2'>
-                        <Link href={`/dashboard/support/${ticket.id}`}>
-                          <Button variant='outline' size='sm'>
-                            View Details
-                          </Button>
-                        </Link>
-                      </div>
+                      {/* View Details removed - inline details page removed for client users */}
                     </div>
                   </CardContent>
                 </Card>
@@ -399,13 +387,7 @@ export default function SupportPage() {
                           </span>
                         </div>
                       </div>
-                      <div className='flex gap-2 pt-2'>
-                        <Link href={`/dashboard/support/${ticket.id}`}>
-                          <Button variant='outline' size='sm'>
-                            View Details
-                          </Button>
-                        </Link>
-                      </div>
+                      {/* View Details removed - inline details page removed for client users */}
                     </div>
                   </CardContent>
                 </Card>
