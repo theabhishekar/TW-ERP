@@ -222,10 +222,10 @@ export default async function InternalDashboard() {
           </CardHeader>
           <CardContent>
             <div className='grid gap-4 md:grid-cols-3'>
-              <Link href='/services'>
+              <Link href='/internal/client-forms'>
                 <Button className='w-full'>
                   <Plus className='mr-2 h-4 w-4' />
-                  Create Order for Client
+                  Fill Forms for Clients
                 </Button>
               </Link>
 

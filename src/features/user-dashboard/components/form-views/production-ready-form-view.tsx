@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 import { CheckCircle } from 'lucide-react';
 
 interface ProductionReadyFormData {
@@ -32,6 +33,12 @@ interface ProductionReadyFormData {
     bom: { name: string; size: number } | null;
     additional: { name: string; size: number } | null;
   };
+
+  // Internal submission information
+  submittedByInternal?: boolean;
+  submittedByInternalUserId?: string;
+  submittedByInternalUserName?: string;
+  submittedAt?: string;
 }
 
 interface ProductionReadyFormViewProps {
@@ -77,8 +84,45 @@ export default function ProductionReadyFormView({
     return typeMap[value] || value;
   };
 
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'Not specified';
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
   return (
     <div className='mx-auto max-w-4xl space-y-6'>
+      {/* Internal Submission Attribution */}
+      {formData.submittedByInternal && (
+        <Card className='border-blue-200 bg-blue-50'>
+          <CardContent className='p-4'>
+            <div className='flex items-center gap-2'>
+              <Badge
+                variant='outline'
+                className='border-blue-300 bg-blue-100 text-blue-800'
+              >
+                Internal Submission
+              </Badge>
+              <span className='text-sm text-blue-700'>
+                This project was submitted by{' '}
+                <span className='font-medium'>
+                  {formData.submittedByInternalUserName || 'Internal User'}
+                </span>
+                {formData.submittedAt && (
+                  <span className='text-blue-600'>
+                    {' '}
+                    on {formatDate(formData.submittedAt)}
+                  </span>
+                )}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Header */}
       <div className='mb-6'>
         <h1 className='text-3xl font-bold'>

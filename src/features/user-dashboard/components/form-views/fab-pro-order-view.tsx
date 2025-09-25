@@ -78,6 +78,12 @@ interface FabProOrderData {
 
   // Legacy uploaded documents
   uploadedDocuments?: any[];
+
+  // Internal submission information
+  submittedByInternal?: boolean;
+  submittedByInternalUserId?: string;
+  submittedByInternalUserName?: string;
+  submittedAt?: string;
 }
 
 interface FabProOrderViewProps {
@@ -231,6 +237,34 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
 
   return (
     <div className='mx-auto max-w-4xl space-y-6'>
+      {/* Internal Submission Attribution */}
+      {orderData.submittedByInternal && (
+        <Card className='border-blue-200 bg-blue-50'>
+          <CardContent className='p-4'>
+            <div className='flex items-center gap-2'>
+              <Badge
+                variant='outline'
+                className='border-blue-300 bg-blue-100 text-blue-800'
+              >
+                Internal Submission
+              </Badge>
+              <span className='text-sm text-blue-700'>
+                This order was submitted by{' '}
+                <span className='font-medium'>
+                  {orderData.submittedByInternalUserName || 'Internal User'}
+                </span>
+                {orderData.submittedAt && (
+                  <span className='text-blue-600'>
+                    {' '}
+                    on {formatDate(orderData.submittedAt)}
+                  </span>
+                )}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Header */}
       <div className='mb-6'>
         <div className='flex items-center justify-between'>
