@@ -1,16 +1,14 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { requireActiveUser } from '@/lib/auth';
 
 export async function POST(req: Request) {
   try {
+    // Ensure user is authenticated and not disabled
+    const user = await requireActiveUser();
+
     const body = await req.json();
     console.log('Orders API received:', body);
-
-    if (!body || !body.userId) {
-      console.log('No userId provided, using fallback');
-      // For testing - use a fallback userId
-      body.userId = 'test-user-id';
-    }
 
     // Generate order number - TODO: Replace with your fiscal year logic
     const orderNumber = `TW/FP/${new Date().getFullYear().toString().slice(-2)}/${Date.now().toString().slice(-4)}`;
@@ -24,7 +22,7 @@ export async function POST(req: Request) {
           projectNumber: `TW/PD/25/${Date.now().toString().slice(-4)}`,
           title: body.orderName || 'Fab & Pro Order',
           description: `Project for ${body.orderName || 'order'}`,
-          userId: body.userId,
+          userId: user.id, // Use authenticated user's ID
           serviceType: 'FABRICATION_PROTOTYPING',
           status: 'SUBMITTED'
         }
@@ -36,8 +34,8 @@ export async function POST(req: Request) {
       data: {
         orderNumber,
         projectId,
-        userId: body.userId,
-        createdById: body.userId, // For now, user creates their own orders
+        userId: user.id, // Use authenticated user's ID
+        createdById: user.id, // Use authenticated user's ID
         serviceType: body.serviceType || 'FABRICATION_PROTOTYPING',
         status: body.status || 'SUBMITTED',
         // Store complete order data in orderData JSON field

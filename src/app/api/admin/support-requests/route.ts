@@ -8,7 +8,17 @@ export async function GET() {
     const user = await requireInternalRole();
 
     const requests = await db.supportRequest.findMany({
-      include: {
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        category: true,
+        priority: true,
+        status: true,
+        requestedById: true,
+        assignedToId: true,
+        createdAt: true,
+        updatedAt: true,
         requestedBy: {
           select: {
             firstName: true,
@@ -51,16 +61,7 @@ export async function POST(request: NextRequest) {
     const user = await requireInternalRole();
     const body = await request.json();
 
-    const {
-      title,
-      description,
-      priority,
-      category,
-      relatedRecordId,
-      relatedRecordType,
-      relatedRecordSubType,
-      relatedRecordTitle
-    } = body;
+    const { title, description, priority, category } = body;
 
     if (!title || !description || !category) {
       return NextResponse.json(
@@ -79,11 +80,7 @@ export async function POST(request: NextRequest) {
         priority: priority || 'MEDIUM',
         category,
         status: 'OPEN',
-        requestedById: user.id,
-        relatedRecordId: relatedRecordId || null,
-        relatedRecordType: relatedRecordType || null,
-        relatedRecordSubType: relatedRecordSubType || null,
-        relatedRecordTitle: relatedRecordTitle || null
+        requestedById: user.id
       },
       include: {
         requestedBy: {

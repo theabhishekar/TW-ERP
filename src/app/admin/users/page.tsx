@@ -15,7 +15,15 @@ import { redirect } from 'next/navigation';
 
 async function getUsers() {
   const users = await db.user.findMany({
-    include: {
+    select: {
+      id: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      role: true,
+      isVerified: true,
+      isDisabled: true,
+      createdAt: true,
       crmIntake: true,
       _count: {
         select: {

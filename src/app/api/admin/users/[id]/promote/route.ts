@@ -3,9 +3,9 @@ import { db } from '@/lib/db';
 import { requireAdminRole } from '@/lib/auth';
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 // PATCH - Promote a CLIENT user to INTERNAL_USER (MANAGER only)
@@ -24,9 +24,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { id } = params;
-
-    // Get the user to be promoted
+    const { id } = await params; // Get the user to be promoted
     const userToPromote = await db.user.findUnique({
       where: { id }
     });

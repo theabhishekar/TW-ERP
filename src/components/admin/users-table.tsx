@@ -25,7 +25,9 @@ import {
   Pencil,
   Trash,
   Search,
-  TrendingUp
+  TrendingUp,
+  UserX,
+  UserCheck
 } from 'lucide-react';
 
 interface User {
@@ -35,6 +37,7 @@ interface User {
   lastName: string | null;
   role: string;
   isVerified: boolean;
+  isDisabled: boolean;
   createdAt: Date;
   crmIntake: any;
   _count: {
@@ -127,6 +130,40 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
     }
   };
 
+  const handleDisableUser = async (
+    userId: string,
+    currentDisabledStatus: boolean
+  ) => {
+    const action = currentDisabledStatus ? 'enable' : 'disable';
+    if (
+      !confirm(
+        `Are you sure you want to ${action} this user? ${!currentDisabledStatus ? 'They will not be able to create projects or orders.' : ''}`
+      )
+    )
+      return;
+
+    setLoading(userId);
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/disable`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        window.location.reload();
+      } else {
+        const error = await response.json();
+        alert(error.error || `Failed to ${action} user`);
+      }
+    } catch (error) {
+      alert(`Error ${action}ing user`);
+    } finally {
+      setLoading(null);
+    }
+  };
+
   const roleColors = {
     ADMIN: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
     MANAGER:
@@ -186,16 +223,26 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge
-                    variant='outline'
-                    className={
-                      user.isVerified
-                        ? 'border-green-200 bg-green-100 text-green-800 dark:border-green-800 dark:bg-green-900 dark:text-green-300'
-                        : 'border-red-200 bg-red-100 text-red-800 dark:border-red-800 dark:bg-red-900 dark:text-red-300'
-                    }
-                  >
-                    {user.isVerified ? 'Verified' : 'Not Verified'}
-                  </Badge>
+                  <div className='flex flex-col gap-1'>
+                    <Badge
+                      variant='outline'
+                      className={
+                        user.isVerified
+                          ? 'border-green-200 bg-green-100 text-green-800 dark:border-green-800 dark:bg-green-900 dark:text-green-300'
+                          : 'border-red-200 bg-red-100 text-red-800 dark:border-red-800 dark:bg-red-900 dark:text-red-300'
+                      }
+                    >
+                      {user.isVerified ? 'Verified' : 'Not Verified'}
+                    </Badge>
+                    {user.isDisabled && (
+                      <Badge
+                        variant='outline'
+                        className='border-orange-200 bg-orange-100 text-orange-800 dark:border-orange-800 dark:bg-orange-900 dark:text-orange-300'
+                      >
+                        Disabled
+                      </Badge>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell>{user._count.projects}</TableCell>
                 <TableCell>{user._count.orders}</TableCell>
@@ -232,6 +279,34 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                             {loading === user.id
                               ? 'Promoting...'
                               : 'Promote to Internal User'}
+                          </DropdownMenuItem>
+                        )}
+                      {/* Disable/Enable button - only for MANAGER users and only for CLIENT users */}
+                      {currentUser?.role === 'MANAGER' &&
+                        user.role === 'CLIENT' && (
+                          <DropdownMenuItem
+                            onClick={() =>
+                              handleDisableUser(user.id, user.isDisabled)
+                            }
+                            className={
+                              user.isDisabled
+                                ? 'text-green-600'
+                                : 'text-orange-600'
+                            }
+                            disabled={loading === user.id}
+                          >
+                            {user.isDisabled ? (
+                              <UserCheck className='mr-2 h-4 w-4' />
+                            ) : (
+                              <UserX className='mr-2 h-4 w-4' />
+                            )}
+                            {loading === user.id
+                              ? user.isDisabled
+                                ? 'Enabling...'
+                                : 'Disabling...'
+                              : user.isDisabled
+                                ? 'Enable User'
+                                : 'Disable User'}
                           </DropdownMenuItem>
                         )}
                       <DropdownMenuItem

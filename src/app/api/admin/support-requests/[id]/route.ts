@@ -3,11 +3,14 @@ import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
 // PATCH - Update a support request (for INTERNAL_USER and ADMIN only)
-export async function PATCH(request: NextRequest, context: any) {
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     const user = await requireInternalRole();
     const body = await request.json();
-    const { id } = context?.params || {};
+    const { id } = await params;
 
     const { status, assignedToId, priority } = body;
 

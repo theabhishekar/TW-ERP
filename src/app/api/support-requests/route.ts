@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
 
     // Generate title based on related project/order if not provided explicitly
     let supportTitle = title;
-    if (relatedId && relatedType && !title.trim()) {
+    if (relatedId && relatedType && (!title || !title.trim())) {
       if (relatedType === 'project') {
         // Try to find project details
         const project = await db.project.findUnique({
@@ -47,21 +47,22 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Enhance description with related record info if available
+    const enhancedDescription =
+      relatedId && relatedType
+        ? `${description}\n\n---\nRelated ${relatedType}: ${relatedId}`
+        : description;
+
     const supportRequest = await db.supportRequest.create({
       data: {
         title: supportTitle,
-        description,
+        description: enhancedDescription,
         priority: priority || 'MEDIUM',
         category:
           category ||
           (relatedType === 'project' ? 'Project Support' : 'Order Support'),
         status: 'OPEN',
-        requestedById: user.id,
-        // Store related project/order information in description if needed
-        ...(relatedId &&
-          relatedType && {
-            description: `${description}\n\n---\nRelated ${relatedType}: ${relatedId}`
-          })
+        requestedById: user.id
       },
       include: {
         requestedBy: {
