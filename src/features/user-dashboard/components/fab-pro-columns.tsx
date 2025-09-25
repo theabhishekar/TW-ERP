@@ -75,6 +75,42 @@ export const createFabProColumns = (
       }
     },
     {
+      accessorKey: 'materialType',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Material Type' />
+      ),
+      cell: ({ row }) => {
+        const materialType = row.getValue('materialType') as string;
+
+        // Format material type for better display
+        const formatMaterialType = (type: string) => {
+          if (!type) return 'N/A';
+
+          const materialMap: { [key: string]: string } = {
+            steel: 'Steel',
+            aluminum: 'Aluminum',
+            plastic: 'Plastic',
+            copper: 'Copper',
+            brass: 'Brass',
+            titanium: 'Titanium',
+            'carbon-fiber': 'Carbon Fiber',
+            wood: 'Wood',
+            ceramic: 'Ceramic',
+            composite: 'Composite',
+            other: 'Other'
+          };
+
+          return materialMap[type] || type;
+        };
+
+        return (
+          <div className='max-w-[120px] truncate font-medium'>
+            {formatMaterialType(materialType)}
+          </div>
+        );
+      }
+    },
+    {
       accessorKey: 'status',
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Status' />
