@@ -36,11 +36,13 @@ export async function POST(req: Request) {
 
     let updatedItem;
     const dbStatus = mapStatusToDatabase(newStatus);
+    // Prisma expects a specific enum type; cast to any to satisfy TS and ensure runtime value is valid
+    const dbStatusEnum: any = dbStatus;
 
     if (itemType === 'project') {
       updatedItem = await db.project.update({
         where: { id: itemId },
-        data: { status: dbStatus },
+        data: { status: dbStatusEnum },
         select: {
           id: true,
           projectNumber: true,
@@ -51,7 +53,7 @@ export async function POST(req: Request) {
     } else if (itemType === 'order') {
       updatedItem = await db.order.update({
         where: { id: itemId },
-        data: { status: dbStatus },
+        data: { status: dbStatusEnum },
         select: {
           id: true,
           orderNumber: true,

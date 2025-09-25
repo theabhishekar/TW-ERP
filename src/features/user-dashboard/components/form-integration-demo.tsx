@@ -44,7 +44,17 @@ export default function FormIntegrationDemo() {
       return;
     }
 
-    submitFabProOrder(fabProFormData, 'Sample Fab Order');
+    // Provide minimal required fields expected by submitFabProOrder
+    submitFabProOrder(
+      {
+        partName: 'Demo Part',
+        quantity: fabProFormData.quantity || '1',
+        materialType: fabProFormData.materialType,
+        requiresQC: 'no',
+        processFlow: fabProFormData.processFlow
+      },
+      'Sample Fab Order'
+    );
     toast.success('Fab & Pro Order added to dashboard!');
     setFabProFormData({
       quantity: '',

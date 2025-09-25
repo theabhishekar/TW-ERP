@@ -59,10 +59,11 @@ export async function POST(request: Request) {
 
     // Handle validation errors
     if (error instanceof z.ZodError) {
+      // Zod exposes validation issues on the `issues` property
       return NextResponse.json(
         {
           error: 'Validation failed',
-          details: error.errors
+          details: error.issues
         },
         { status: 400 }
       );
