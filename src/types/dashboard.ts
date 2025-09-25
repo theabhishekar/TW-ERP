@@ -24,6 +24,28 @@ export interface PDProject {
   formData?: any;
 }
 
+export interface FabProPart {
+  id: string;
+  partName: string;
+  quantity: string;
+  materialType: string;
+  materialGrade: string;
+  requiresQC: string;
+  processFlow: string;
+  subProcess: string;
+  postProcessing: string;
+  qcNotes: string;
+  processSteps: Array<{
+    id: string;
+    step: string;
+  }>;
+  files?: {
+    advanced: File | null;
+    drawing2d: File | null;
+    engineeringDesign: File | null;
+  };
+}
+
 export interface FabProOrder {
   id: string;
   orderId: string;
@@ -33,7 +55,9 @@ export interface FabProOrder {
   dueDate: string;
   createdAt: string;
   status: ProjectStatus;
-  // Form submission data - basic fields
+  // Multiple parts support
+  parts: FabProPart[];
+  // Legacy fields for backward compatibility
   quantity?: string;
   materialType?: string;
   processFlow?: string;

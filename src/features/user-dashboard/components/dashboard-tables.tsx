@@ -83,6 +83,8 @@ export default function DashboardTables() {
     'project' | 'order'
   >('project');
 
+  // Parts details now handled by dedicated page
+
   const handleViewChange = (view: DashboardDataType) => {
     setCurrentView(view);
   };
@@ -134,6 +136,13 @@ export default function DashboardTables() {
     setShowSupportDialog(true);
   };
 
+  const handleViewParts = (order: FabProOrder) => {
+    // Navigate to the parts details page
+    window.location.href = `/dashboard/user-dashboard/orders/${order.id}/parts`;
+  };
+
+  // Removed parts modal handlers since we're using a dedicated page now
+
   const isPDView = currentView === 'pd';
 
   // Memoize columns with handlers
@@ -154,7 +163,8 @@ export default function DashboardTables() {
         (order) => handleViewForm(order, 'FAB_PRO'),
         (order) => handleStatusUpdate(order, 'FAB_PRO'),
         (order) => handleSupportRequest(order, 'order'),
-        user?.role
+        user?.role,
+        (order) => handleViewParts(order)
       ),
     [user?.role]
   );
@@ -306,6 +316,8 @@ export default function DashboardTables() {
         record={selectedSupportItem}
         type={supportDialogType}
       />
+
+      {/* Parts details now handled by dedicated page */}
     </div>
   );
 }

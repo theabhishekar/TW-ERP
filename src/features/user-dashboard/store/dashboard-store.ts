@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import {
   PDProject,
   FabProOrder,
+  FabProPart,
   DashboardDataType,
   ProjectStatus
 } from '@/types/dashboard';
@@ -26,6 +27,10 @@ interface DashboardStore {
   ) => void;
   addFabProOrder: (
     order: Omit<FabProOrder, 'id' | 'createdAt' | 'status'>
+  ) => void;
+  addFabProOrderWithParts: (
+    orderName: string,
+    parts: Omit<FabProPart, 'id'>[]
   ) => void;
   updatePDProjectStatus: (projectId: string, status: ProjectStatus) => void;
   updateFabProOrderStatus: (orderId: string, status: ProjectStatus) => void;
@@ -146,7 +151,8 @@ export const useDashboardStore = create<DashboardStore>()(
             (orderData as any).dueDate ||
             new Date().toISOString().split('T')[0],
           status: 'RFQ Submitted' as ProjectStatus,
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          parts: [] // Default empty parts array for backward compatibility
         };
 
         // Add to dashboard
@@ -200,6 +206,56 @@ export const useDashboardStore = create<DashboardStore>()(
         );
         const kanbanStore = useTaskStore.getState();
         kanbanStore.updateTaskStatus(orderId, dashboardToKanbanStatus(status));
+      },
+
+      addFabProOrderWithParts: (orderName, parts) => {
+        const state = get();
+        const orderId = generateFabProId(state.fabProOrders);
+        const partsWithIds: FabProPart[] = parts.map((part, index) => ({
+          ...part,
+          id: `part-${Date.now()}-${index}`
+        }));
+
+        const newOrder: FabProOrder = {
+          id: `fp-${Date.now()}`,
+          orderId: orderId,
+          orderName,
+          customerName: 'Customer',
+          startDate: new Date().toISOString().split('T')[0],
+          dueDate: (() => {
+            const date = new Date();
+            date.setMonth(date.getMonth() + 3);
+            return date.toISOString().split('T')[0];
+          })(),
+          status: 'RFQ Submitted' as ProjectStatus,
+          createdAt: new Date().toISOString(),
+          parts: partsWithIds,
+          // Legacy fields for backward compatibility
+          quantity: partsWithIds
+            .reduce((sum, part) => sum + parseInt(part.quantity || '0'), 0)
+            .toString(),
+          materialType: partsWithIds.map((p) => p.materialType).join(', '),
+          processFlow: partsWithIds.map((p) => p.processFlow).join(', ')
+        };
+
+        // Add to dashboard
+        set((state) => ({
+          fabProOrders: [newOrder, ...state.fabProOrders]
+        }));
+
+        // Sync with kanban store
+        const kanbanStore = useTaskStore.getState();
+        console.log(
+          'Adding Fab Pro order with parts to kanban:',
+          newOrder.orderName,
+          newOrder.id
+        );
+        kanbanStore.addProjectTask(
+          newOrder.id,
+          newOrder.orderName,
+          'FAB_PRO',
+          dashboardToKanbanStatus(newOrder.status)
+        );
       },
 
       clearAllData: () =>
