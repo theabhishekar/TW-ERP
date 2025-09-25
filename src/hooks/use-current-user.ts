@@ -44,5 +44,12 @@ export function useCurrentUser() {
     fetchUser();
   }, []);
 
-  return { user, loading, isClient: user?.role === 'CLIENT' };
+  return {
+    user,
+    loading,
+    isClient: user?.role === 'CLIENT',
+    isManager: user?.role === 'MANAGER',
+    isAdmin: user?.role === 'ADMIN',
+    isInternalUser: user?.role === 'INTERNAL_USER'
+  };
 }
