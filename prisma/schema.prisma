@@ -240,6 +240,12 @@ model SupportRequest {
   priority        SupportRequestPriority  @default(MEDIUM)
   status          SupportRequestStatus    @default(OPEN)
 
+  // Related record information
+  relatedRecordId   String?               // Order ID or Project ID
+  relatedRecordType String?               // "ORDER" or "PROJECT"  
+  relatedRecordSubType String?            // For orders: "PART" or "ASSEMBLY", for projects: project type
+  relatedRecordTitle String?             // Order name or project title
+
   requestedById   String
   requestedBy     User                    @relation("RequestedBy", fields: [requestedById], references: [id])
 
@@ -253,4 +259,5 @@ model SupportRequest {
   @@index([assignedToId])
   @@index([status])
   @@index([priority])
+  @@index([relatedRecordId])
 }

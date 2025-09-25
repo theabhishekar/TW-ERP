@@ -51,7 +51,16 @@ export async function POST(request: NextRequest) {
     const user = await requireInternalRole();
     const body = await request.json();
 
-    const { title, description, priority, category } = body;
+    const {
+      title,
+      description,
+      priority,
+      category,
+      relatedRecordId,
+      relatedRecordType,
+      relatedRecordSubType,
+      relatedRecordTitle
+    } = body;
 
     if (!title || !description || !category) {
       return NextResponse.json(
@@ -70,7 +79,11 @@ export async function POST(request: NextRequest) {
         priority: priority || 'MEDIUM',
         category,
         status: 'OPEN',
-        requestedById: user.id
+        requestedById: user.id,
+        relatedRecordId: relatedRecordId || null,
+        relatedRecordType: relatedRecordType || null,
+        relatedRecordSubType: relatedRecordSubType || null,
+        relatedRecordTitle: relatedRecordTitle || null
       },
       include: {
         requestedBy: {
