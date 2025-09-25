@@ -45,10 +45,12 @@ export async function POST(request: NextRequest) {
       case 'ideation':
         // Convert file data back to File object if present
         let selectedFile: File | null = null;
-        if (fileData) {
-          const { name, size, type, data } = fileData;
-          const buffer = Buffer.from(data, 'base64');
-          selectedFile = new File([buffer], name, { type });
+        if (fileData && fileData.selectedFile) {
+          const { name, size, type, data } = fileData.selectedFile;
+          if (data) {
+            const buffer = Buffer.from(data, 'base64');
+            selectedFile = new File([buffer], name, { type });
+          }
         }
 
         emailResult = await sendIdeationFormEmail(
@@ -70,12 +72,14 @@ export async function POST(request: NextRequest) {
           for (const [key, file] of Object.entries(fileData)) {
             if (file && typeof file === 'object' && 'data' in file) {
               const { name, size, type, data } = file as any;
-              const buffer = Buffer.from(data, 'base64');
-              pocFiles[key as keyof typeof pocFiles] = new File(
-                [buffer],
-                name,
-                { type }
-              );
+              if (data) {
+                const buffer = Buffer.from(data, 'base64');
+                pocFiles[key as keyof typeof pocFiles] = new File(
+                  [buffer],
+                  name,
+                  { type }
+                );
+              }
             }
           }
         }
@@ -95,12 +99,14 @@ export async function POST(request: NextRequest) {
           for (const [key, file] of Object.entries(fileData)) {
             if (file && typeof file === 'object' && 'data' in file) {
               const { name, size, type, data } = file as any;
-              const buffer = Buffer.from(data, 'base64');
-              validationFiles[key as keyof typeof validationFiles] = new File(
-                [buffer],
-                name,
-                { type }
-              );
+              if (data) {
+                const buffer = Buffer.from(data, 'base64');
+                validationFiles[key as keyof typeof validationFiles] = new File(
+                  [buffer],
+                  name,
+                  { type }
+                );
+              }
             }
           }
         }
@@ -120,12 +126,14 @@ export async function POST(request: NextRequest) {
           for (const [key, file] of Object.entries(fileData)) {
             if (file && typeof file === 'object' && 'data' in file) {
               const { name, size, type, data } = file as any;
-              const buffer = Buffer.from(data, 'base64');
-              productionFiles[key as keyof typeof productionFiles] = new File(
-                [buffer],
-                name,
-                { type }
-              );
+              if (data) {
+                const buffer = Buffer.from(data, 'base64');
+                productionFiles[key as keyof typeof productionFiles] = new File(
+                  [buffer],
+                  name,
+                  { type }
+                );
+              }
             }
           }
         }

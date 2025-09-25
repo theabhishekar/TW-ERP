@@ -119,7 +119,11 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
     setCurrentStep('review');
   };
 
-  const handleFinalSubmit = async () => {
+  const handleFinalSubmit = () => {
+    setShowAcknowledgment(true);
+  };
+
+  const handleAcknowledgmentClose = async () => {
     try {
       // Send email with form data and attachments
       const { sendPDFormEmailViaAPI } = await import(
@@ -135,21 +139,20 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
       await sendPDFormEmailViaAPI('ideation', formData, files);
 
       console.log('Ideation form email sent successfully');
-      setShowAcknowledgment(true);
+
+      setShowAcknowledgment(false);
+      onSubmit(formData);
+      router.push('/dashboard/user-dashboard');
     } catch (error) {
       console.error('Failed to send ideation form email:', error);
-      // Still show acknowledgment but log the error
+      // Still proceed with form submission and navigation, but show error
       alert(
         'Form submitted successfully, but there was an issue sending the email notification.'
       );
-      setShowAcknowledgment(true);
+      setShowAcknowledgment(false);
+      onSubmit(formData);
+      router.push('/dashboard/user-dashboard');
     }
-  };
-
-  const handleAcknowledgmentClose = () => {
-    setShowAcknowledgment(false);
-    onSubmit(formData);
-    router.push('/dashboard/user-dashboard');
   };
 
   // Acknowledgment Popup Component
