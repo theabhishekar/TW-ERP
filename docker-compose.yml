@@ -24,7 +24,7 @@ services:
     container_name: tw-nextjs-app
     restart: unless-stopped
     working_dir: /app
-    command: sh -c "npm install && npx prisma generate && npm run dev"
+    command: sh -c "npm install -g pnpm && pnpm install && pnpm prisma generate && pnpm dev"
     env_file:
       - .env.local
     environment:
