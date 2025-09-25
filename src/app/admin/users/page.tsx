@@ -1,4 +1,4 @@
-import { requireAdminRole } from '@/lib/auth';
+import { requireAdminRole, getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { UsersTable } from '@/components/admin/users-table';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,7 @@ export default async function UsersPage() {
     redirect('/auth/sign-in');
   }
 
+  const currentUser = await getCurrentUser();
   const users = await getUsers();
 
   return (
@@ -104,7 +105,7 @@ export default async function UsersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <UsersTable users={users} />
+          <UsersTable users={users} currentUser={currentUser} />
         </CardContent>
       </Card>
     </div>

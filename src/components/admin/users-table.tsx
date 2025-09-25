@@ -20,7 +20,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Pencil, Trash, Search } from 'lucide-react';
+import {
+  MoreHorizontal,
+  Pencil,
+  Trash,
+  Search,
+  TrendingUp
+} from 'lucide-react';
 
 interface User {
   id: string;
@@ -37,11 +43,20 @@ interface User {
   };
 }
 
-interface UsersTableProps {
-  users: User[];
+interface CurrentUser {
+  id: string;
+  role: 'ADMIN' | 'MANAGER' | 'INTERNAL_USER' | 'CLIENT';
+  firstName: string | null;
+  lastName: string | null;
+  email: string;
 }
 
-export function UsersTable({ users }: UsersTableProps) {
+interface UsersTableProps {
+  users: User[];
+  currentUser: CurrentUser | null;
+}
+
+export function UsersTable({ users, currentUser }: UsersTableProps) {
   const [loading, setLoading] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -79,6 +94,34 @@ export function UsersTable({ users }: UsersTableProps) {
       }
     } catch (error) {
       alert('Error deleting user');
+    } finally {
+      setLoading(null);
+    }
+  };
+
+  const handlePromoteUser = async (userId: string) => {
+    if (
+      !confirm('Are you sure you want to promote this user to Internal User?')
+    )
+      return;
+
+    setLoading(userId);
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/promote`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        window.location.reload();
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to promote user');
+      }
+    } catch (error) {
+      alert('Error promoting user');
     } finally {
       setLoading(null);
     }
@@ -177,6 +220,20 @@ export function UsersTable({ users }: UsersTableProps) {
                         <Pencil className='mr-2 h-4 w-4' />
                         Edit
                       </DropdownMenuItem>
+                      {/* Promote button - only for MANAGER users and only for CLIENT users */}
+                      {currentUser?.role === 'MANAGER' &&
+                        user.role === 'CLIENT' && (
+                          <DropdownMenuItem
+                            onClick={() => handlePromoteUser(user.id)}
+                            className='text-blue-600'
+                            disabled={loading === user.id}
+                          >
+                            <TrendingUp className='mr-2 h-4 w-4' />
+                            {loading === user.id
+                              ? 'Promoting...'
+                              : 'Promote to Internal User'}
+                          </DropdownMenuItem>
+                        )}
                       <DropdownMenuItem
                         onClick={() => handleDeleteUser(user.id)}
                         className='text-red-600'
