@@ -64,6 +64,8 @@ export function OrgSwitcher({
       return 'INTERNAL PORTAL';
     } else if (user?.role === 'ADMIN') {
       return 'ADMIN PORTAL';
+    } else if (user?.role === 'MANAGER') {
+      return 'MANAGER Portal';
     }
     return 'Client Portal';
   };
