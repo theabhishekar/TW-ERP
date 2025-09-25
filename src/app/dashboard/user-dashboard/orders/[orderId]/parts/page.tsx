@@ -1,0 +1,343 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import {
+  ArrowLeft,
+  Package,
+  FileText,
+  Settings,
+  AlertCircle
+} from 'lucide-react';
+import { FabProOrder } from '@/types/dashboard';
+import PageContainer from '@/components/layout/page-container';
+import { Heading } from '@/components/ui/heading';
+
+export default function OrderPartsDetailsPage() {
+  const params = useParams();
+  const router = useRouter();
+  const [order, setOrder] = useState<FabProOrder | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchOrderDetails() {
+      try {
+        setLoading(true);
+        const response = await fetch('/api/user/orders');
+        if (!response.ok) {
+          throw new Error('Failed to fetch orders');
+        }
+
+        const data = await response.json();
+        const foundOrder = data.orders.find(
+          (o: FabProOrder) => o.id === params.orderId
+        );
+
+        if (!foundOrder) {
+          setError('Order not found');
+          return;
+        }
+
+        setOrder(foundOrder);
+      } catch (err) {
+        console.error('Error fetching order details:', err);
+        setError('Failed to load order details');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (params.orderId) {
+      fetchOrderDetails();
+    }
+  }, [params.orderId]);
+
+  if (loading) {
+    return (
+      <PageContainer>
+        <div className='flex min-h-[400px] items-center justify-center'>
+          <div className='text-center'>
+            <div className='border-primary mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2'></div>
+            <p>Loading order details...</p>
+          </div>
+        </div>
+      </PageContainer>
+    );
+  }
+
+  if (error || !order) {
+    return (
+      <PageContainer>
+        <div className='py-8 text-center'>
+          <AlertCircle className='mx-auto mb-4 h-12 w-12 text-red-500' />
+          <h2 className='mb-2 text-xl font-semibold'>Error</h2>
+          <p className='text-muted-foreground mb-4'>
+            {error || 'Order not found'}
+          </p>
+          <Button onClick={() => router.back()}>
+            <ArrowLeft className='mr-2 h-4 w-4' />
+            Go Back
+          </Button>
+        </div>
+      </PageContainer>
+    );
+  }
+
+  const parts = order.parts || [];
+
+  return (
+    <PageContainer>
+      <div className='space-y-6'>
+        {/* Header */}
+        <div className='flex items-center justify-between'>
+          <div className='flex items-center gap-4'>
+            <Button variant='outline' onClick={() => router.back()}>
+              <ArrowLeft className='mr-2 h-4 w-4' />
+              Back to Dashboard
+            </Button>
+            <div>
+              <Heading
+                title={order.orderName}
+                description={`Order ID: ${order.orderId}`}
+              />
+            </div>
+          </div>
+          <Badge variant='outline' className='text-sm'>
+            {order.status}
+          </Badge>
+        </div>
+
+        {/* Order Summary */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <Package className='h-5 w-5' />
+              Order Summary
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='grid grid-cols-1 gap-6 md:grid-cols-4'>
+              <div className='text-center'>
+                <div className='text-2xl font-bold text-blue-600'>
+                  {parts.length}
+                </div>
+                <div className='text-muted-foreground text-sm'>Total Parts</div>
+              </div>
+              <div className='text-center'>
+                <div className='text-2xl font-bold text-green-600'>
+                  {parts.reduce(
+                    (sum, part) => sum + parseInt(part.quantity || '0'),
+                    0
+                  )}
+                </div>
+                <div className='text-muted-foreground text-sm'>
+                  Total Quantity
+                </div>
+              </div>
+              <div className='text-center'>
+                <div className='text-2xl font-bold text-purple-600'>
+                  {order.status}
+                </div>
+                <div className='text-muted-foreground text-sm'>Status</div>
+              </div>
+              <div className='text-center'>
+                <div className='text-2xl font-bold text-orange-600'>
+                  {order.startDate
+                    ? new Date(order.startDate).toLocaleDateString()
+                    : 'N/A'}
+                </div>
+                <div className='text-muted-foreground text-sm'>Start Date</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Parts List */}
+        <div className='space-y-4'>
+          <div className='flex items-center gap-2'>
+            <Package className='h-5 w-5' />
+            <h2 className='text-xl font-semibold'>Parts Details</h2>
+          </div>
+
+          {parts.map((part, index) => (
+            <Card key={part.id} className='border-l-4 border-l-blue-500'>
+              <CardHeader className='pb-3'>
+                <CardTitle className='flex items-center gap-2 text-lg'>
+                  <Package className='h-4 w-4' />
+                  Part {index + 1}: {part.partName || 'Unnamed Part'}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-6'>
+                {/* Basic Information */}
+                <div>
+                  <h4 className='text-muted-foreground mb-3 text-sm font-medium'>
+                    Basic Information
+                  </h4>
+                  <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                    <div>
+                      <div className='text-sm font-medium'>Quantity</div>
+                      <div className='text-lg font-semibold text-blue-600'>
+                        {part.quantity}
+                      </div>
+                    </div>
+                    <div>
+                      <div className='text-sm font-medium'>Material Type</div>
+                      <div>{part.materialType || 'Not specified'}</div>
+                    </div>
+                    <div>
+                      <div className='text-sm font-medium'>Material Grade</div>
+                      <div>{part.materialGrade || 'Not specified'}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Process Information */}
+                <div>
+                  <h4 className='text-muted-foreground mb-3 text-sm font-medium'>
+                    Process Information
+                  </h4>
+                  <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                    <div>
+                      <div className='text-sm font-medium'>Process Flow</div>
+                      <div>{part.processFlow || 'Not specified'}</div>
+                    </div>
+                    <div>
+                      <div className='text-sm font-medium'>Sub Process</div>
+                      <div>{part.subProcess || 'Not specified'}</div>
+                    </div>
+                    <div>
+                      <div className='text-sm font-medium'>Post Processing</div>
+                      <div>{part.postProcessing || 'Not specified'}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Quality Control */}
+                <div>
+                  <h4 className='text-muted-foreground mb-3 text-sm font-medium'>
+                    Quality Control
+                  </h4>
+                  <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                    <div>
+                      <div className='text-sm font-medium'>Requires QC</div>
+                      <Badge
+                        variant={
+                          part.requiresQC === 'yes' ? 'default' : 'secondary'
+                        }
+                        className='text-xs'
+                      >
+                        {part.requiresQC === 'yes' ? 'Yes' : 'No'}
+                      </Badge>
+                    </div>
+                    {part.qcNotes && (
+                      <div className='md:col-span-2'>
+                        <div className='text-sm font-medium'>QC Notes</div>
+                        <div className='mt-1 rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900'>
+                          {part.qcNotes}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Process Steps */}
+                {part.processSteps &&
+                  part.processSteps.some((step: any) => step.step?.trim()) && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className='text-muted-foreground mb-3 flex items-center gap-2 text-sm font-medium'>
+                          <Settings className='h-4 w-4' />
+                          Process Steps
+                        </h4>
+                        <div className='space-y-2'>
+                          {part.processSteps
+                            .filter((step: any) => step.step?.trim())
+                            .map((step: any, stepIndex: number) => (
+                              <div
+                                key={step.id || stepIndex}
+                                className='flex items-start gap-3'
+                              >
+                                <Badge
+                                  variant='outline'
+                                  className='min-w-fit text-xs'
+                                >
+                                  {stepIndex + 1}
+                                </Badge>
+                                <div className='text-sm'>{step.step}</div>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                {/* Files */}
+                {part.files &&
+                  (part.files.advanced ||
+                    part.files.drawing2d ||
+                    part.files.engineeringDesign) && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h4 className='text-muted-foreground mb-3 flex items-center gap-2 text-sm font-medium'>
+                          <FileText className='h-4 w-4' />
+                          Attached Files
+                        </h4>
+                        <div className='grid grid-cols-1 gap-3 md:grid-cols-3'>
+                          {part.files.advanced && (
+                            <div className='flex items-center gap-2 rounded bg-gray-50 p-2 text-sm dark:bg-gray-900'>
+                              <FileText className='h-4 w-4' />
+                              <div>
+                                <div className='font-medium'>Advanced</div>
+                                <div className='text-muted-foreground text-xs'>
+                                  {part.files.advanced.name}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          {part.files.drawing2d && (
+                            <div className='flex items-center gap-2 rounded bg-gray-50 p-2 text-sm dark:bg-gray-900'>
+                              <FileText className='h-4 w-4' />
+                              <div>
+                                <div className='font-medium'>2D Drawing</div>
+                                <div className='text-muted-foreground text-xs'>
+                                  {part.files.drawing2d.name}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          {part.files.engineeringDesign && (
+                            <div className='flex items-center gap-2 rounded bg-gray-50 p-2 text-sm dark:bg-gray-900'>
+                              <FileText className='h-4 w-4' />
+                              <div>
+                                <div className='font-medium'>
+                                  Engineering Design
+                                </div>
+                                <div className='text-muted-foreground text-xs'>
+                                  {part.files.engineeringDesign.name}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </PageContainer>
+  );
+}

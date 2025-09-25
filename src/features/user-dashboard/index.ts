@@ -3,5 +3,6 @@ export { useFormIntegration } from './utils/form-integration';
 export type {
   PDProject,
   FabProOrder,
+  FabProPart,
   DashboardDataType
 } from '@/types/dashboard';

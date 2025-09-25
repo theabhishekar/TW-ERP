@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
+import { FabProPart } from '@/types/dashboard';
 
 interface FabProFormData {
   partName: string;
@@ -1214,19 +1215,63 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <CardTitle>Recorded Parts</CardTitle>
                     <Button
                       onClick={async () => {
-                        // Submit all recorded forms to dashboard via API
-                        for (const record of recordedForms) {
-                          await onSubmit(record.formData);
-                        }
+                        try {
+                          // Convert recorded forms to parts
+                          const parts = recordedForms.map((record) => ({
+                            partName: record.formData.partName,
+                            quantity: record.formData.quantity,
+                            materialType: record.formData.materialType,
+                            materialGrade: record.formData.materialGrade,
+                            requiresQC: record.formData.requiresQC,
+                            processFlow: record.formData.processFlow,
+                            subProcess: record.formData.subProcess,
+                            postProcessing: record.formData.postProcessing,
+                            qcNotes: record.formData.qcNotes,
+                            processSteps: record.processSteps,
+                            files: record.selectedFiles
+                          }));
 
-                        alert(
-                          `Successfully submitted ${recordedForms.length} Fab & Pro orders`
-                        );
-                        // Reset after submission
-                        setRecordedForms([]);
-                        setShowTableView(false);
-                        // Navigate to dashboard
-                        router.push('/dashboard/user-dashboard');
+                          // Create a single order with multiple parts
+                          const orderName =
+                            parts.length > 1
+                              ? `Multi-Part Order (${parts.length} parts)`
+                              : parts[0]?.partName || 'Fabrication Order';
+
+                          // Submit to API
+                          const response = await fetch(
+                            '/api/orders/multi-part',
+                            {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json'
+                              },
+                              body: JSON.stringify({
+                                orderName,
+                                parts
+                              })
+                            }
+                          );
+
+                          if (!response.ok) {
+                            throw new Error('Failed to submit order');
+                          }
+
+                          const result = await response.json();
+                          console.log('Order submitted successfully:', result);
+
+                          alert(
+                            `Successfully submitted 1 order with ${recordedForms.length} part${recordedForms.length > 1 ? 's' : ''}`
+                          );
+
+                          // Reset after submission
+                          setRecordedForms([]);
+                          setShowTableView(false);
+                          // Navigate to dashboard
+                          router.push('/dashboard/user-dashboard');
+                        } catch (error) {
+                          console.error('Error submitting order:', error);
+                          alert('Failed to submit order. Please try again.');
+                        }
                       }}
                       variant='default'
                     >
