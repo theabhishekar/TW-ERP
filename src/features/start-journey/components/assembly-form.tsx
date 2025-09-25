@@ -185,7 +185,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
     }
 
     if (!formData.disclaimerAgreed) {
-      alert('Please agree to the terms and conditions before submitting.');
+      alert('Please agree to the disclaimer before submitting.');
       return;
     }
 
@@ -452,19 +452,19 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
           <CardHeader>
             <CardTitle className='flex items-center space-x-2'>
               <CheckCircle className='h-5 w-5 text-green-500' />
-              <span>Terms & Agreement</span>
+              <span>Disclaimer Agreement</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-sm'>
               <Label className='text-muted-foreground font-medium'>
-                Disclaimer Agreement
+                Agreement Status
               </Label>
               <p className='mt-1 flex items-center gap-2'>
                 {formData.disclaimerAgreed ? (
                   <>
                     <CheckCircle className='h-4 w-4 text-green-500' />
-                    <span className='text-green-600'>Agreed</span>
+                    <span className='text-green-600'>Agreed to disclaimer</span>
                   </>
                 ) : (
                   <>
@@ -884,33 +884,35 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
               </div>
 
               {/* Disclaimer Section */}
-              <div className='mt-6 space-y-4'>
-                <div className='border-t pt-4'>
-                  <h3 className='mb-3 text-lg font-semibold'>
-                    Terms & Agreement
-                  </h3>
-                  <div className='flex items-start space-x-2'>
-                    <Checkbox
-                      id='disclaimer'
-                      checked={formData.disclaimerAgreed}
-                      onCheckedChange={(checked) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          disclaimerAgreed: checked as boolean
-                        }))
-                      }
-                    />
-                    <Label
-                      htmlFor='disclaimer'
-                      className='text-sm leading-relaxed'
-                    >
-                      I acknowledge that the information provided is accurate
-                      and complete. I understand that T-Works will use this
-                      assembly specification for manufacturing and procurement
-                      purposes. Any changes to this specification may result in
-                      additional costs and timeline adjustments.
-                    </Label>
-                  </div>
+              <div className='border-t pt-6'>
+                <h3 className='mb-4 text-lg font-semibold'>Disclaimer</h3>
+                <div className='bg-muted mb-4 rounded-lg p-4'>
+                  <p className='text-muted-foreground text-sm leading-relaxed'>
+                    The deliverables provided at this stage—research
+                    documentation, product requirement definitions, and
+                    architectural diagrams—are intended solely to help define
+                    and structure your project requirements. These outputs do
+                    not represent a finalized product but serve as a foundation
+                    to assess feasibility and enable progression to the next
+                    stage. By engaging with this process, you acknowledge that
+                    the current scope is limited to these preparatory
+                    deliverables for product development.
+                  </p>
+                </div>
+                <div className='flex items-center space-x-2'>
+                  <Checkbox
+                    id='disclaimer'
+                    checked={formData.disclaimerAgreed}
+                    onCheckedChange={(checked) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        disclaimerAgreed: checked as boolean
+                      }))
+                    }
+                  />
+                  <Label htmlFor='disclaimer' className='text-sm'>
+                    I agree to the disclaimer above *
+                  </Label>
                 </div>
               </div>
 

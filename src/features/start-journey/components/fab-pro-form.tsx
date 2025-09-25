@@ -38,6 +38,7 @@ interface FabProFormData {
   subProcess: string;
   postProcessing: string;
   qcNotes: string;
+  agreeToDisclaimer: boolean;
 }
 
 interface ProcessStep {
@@ -77,7 +78,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     processFlow: '',
     subProcess: '',
     postProcessing: '',
-    qcNotes: ''
+    qcNotes: '',
+    agreeToDisclaimer: false
   });
 
   const [selectedFiles, setSelectedFiles] = useState<{
@@ -136,6 +138,12 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       !formData.requiresQC
     ) {
       alert('Please fill in all required fields.');
+      return;
+    }
+
+    // Disclaimer validation
+    if (!formData.agreeToDisclaimer) {
+      alert('Please agree to the disclaimer before submitting.');
       return;
     }
 
@@ -244,7 +252,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       processFlow: '',
       subProcess: '',
       postProcessing: '',
-      qcNotes: ''
+      qcNotes: '',
+      agreeToDisclaimer: false
     });
     setSelectedFiles({
       advanced: null,
@@ -544,6 +553,36 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             </CardContent>
           </Card>
         )}
+
+        {/* Disclaimer Review */}
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center space-x-2'>
+              <CheckCircle className='h-5 w-5 text-green-500' />
+              <span>Disclaimer Agreement</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className='text-sm'>
+              <Label className='text-muted-foreground font-medium'>
+                Agreement Status
+              </Label>
+              <p className='mt-1 flex items-center gap-2'>
+                {formData.agreeToDisclaimer ? (
+                  <>
+                    <CheckCircle className='h-4 w-4 text-green-500' />
+                    <span className='text-green-600'>Agreed to disclaimer</span>
+                  </>
+                ) : (
+                  <>
+                    <span className='h-4 w-4 text-red-500'>✗</span>
+                    <span className='text-red-600'>Not agreed</span>
+                  </>
+                )}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Navigation Buttons */}
@@ -986,13 +1025,50 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   </>
                 )}
 
+                {/* Disclaimer Section */}
+                <div className='border-t pt-6'>
+                  <h3 className='mb-4 text-lg font-semibold'>Disclaimer</h3>
+                  <div className='bg-muted mb-4 rounded-lg p-4'>
+                    <p className='text-muted-foreground text-sm leading-relaxed'>
+                      The deliverables provided at this stage—research
+                      documentation, product requirement definitions, and
+                      architectural diagrams—are intended solely to help define
+                      and structure your project requirements. These outputs do
+                      not represent a finalized product but serve as a
+                      foundation to assess feasibility and enable progression to
+                      the next stage. By engaging with this process, you
+                      acknowledge that the current scope is limited to these
+                      preparatory deliverables for product development.
+                    </p>
+                  </div>
+                  <div className='flex items-center space-x-2'>
+                    <Checkbox
+                      id='disclaimer'
+                      checked={formData.agreeToDisclaimer}
+                      onCheckedChange={(checked) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          agreeToDisclaimer: !!checked
+                        }))
+                      }
+                    />
+                    <Label htmlFor='disclaimer' className='text-sm'>
+                      I agree to the disclaimer above *
+                    </Label>
+                  </div>
+                </div>
+
                 {/* Submit Buttons inside card - hide when table view is shown */}
                 {!showTableView && (
                   <div className='flex justify-end space-x-4 border-t pt-6'>
                     <Button type='button' variant='outline' onClick={onBack}>
                       Cancel
                     </Button>
-                    <Button type='submit' size='lg'>
+                    <Button
+                      type='submit'
+                      size='lg'
+                      disabled={!formData.agreeToDisclaimer}
+                    >
                       Submit FAB & PRO Form
                     </Button>
                   </div>
@@ -1056,7 +1132,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       processFlow: '',
                       subProcess: '',
                       postProcessing: '',
-                      qcNotes: ''
+                      qcNotes: '',
+                      agreeToDisclaimer: false
                     });
                     setSelectedFiles({
                       advanced: null,
@@ -1103,7 +1180,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       processFlow: '',
                       subProcess: '',
                       postProcessing: '',
-                      qcNotes: ''
+                      qcNotes: '',
+                      agreeToDisclaimer: false
                     });
                     setSelectedFiles({
                       advanced: null,
