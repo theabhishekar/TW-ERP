@@ -73,8 +73,12 @@ export default function StartJourneyPage() {
     console.log('CRM intake data:', crmIntake);
     console.log('Should check CRM:', shouldCheckCRM);
 
-    // Admin and internal users can proceed without CRM intake
-    if (user?.role === 'ADMIN' || user?.role === 'INTERNAL_USER') {
+    // Admin, manager, and internal users can proceed without CRM intake
+    if (
+      user?.role === 'ADMIN' ||
+      user?.role === 'MANAGER' ||
+      user?.role === 'INTERNAL_USER'
+    ) {
       console.log('Admin/Internal user - proceeding without CRM check');
       proceedWithJourney(journey);
       return;

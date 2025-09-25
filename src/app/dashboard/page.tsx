@@ -12,6 +12,8 @@ export default async function Dashboard() {
   switch (user.role) {
     case 'ADMIN':
       return redirect('/admin/dashboard');
+    case 'MANAGER':
+      return redirect('/admin/dashboard');
     case 'INTERNAL_USER':
       return redirect('/internal/dashboard');
     case 'CLIENT':

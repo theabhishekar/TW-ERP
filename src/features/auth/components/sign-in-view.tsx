@@ -53,6 +53,8 @@ export default function SignInViewPage() {
       // Use window.location to ensure cookies are sent with navigation
       if (data.user.role === 'ADMIN') {
         window.location.href = '/dashboard';
+      } else if (data.user.role === 'MANAGER') {
+        window.location.href = '/dashboard';
       } else if (data.user.role === 'INTERNAL_USER') {
         window.location.href = '/dashboard';
       } else {
@@ -106,6 +108,8 @@ export default function SignInViewPage() {
 
       // Use window.location to ensure cookies are sent with navigation
       if (data.user.role === 'ADMIN') {
+        window.location.href = '/dashboard';
+      } else if (data.user.role === 'MANAGER') {
         window.location.href = '/dashboard';
       } else if (data.user.role === 'INTERNAL_USER') {
         window.location.href = '/dashboard';

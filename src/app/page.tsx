@@ -12,6 +12,8 @@ export default async function HomePage() {
   switch (user.role) {
     case 'ADMIN':
       redirect('/admin/dashboard');
+    case 'MANAGER':
+      redirect('/admin/dashboard');
     case 'INTERNAL_USER':
       redirect('/internal/dashboard');
     case 'CLIENT':

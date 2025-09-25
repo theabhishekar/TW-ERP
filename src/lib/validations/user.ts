@@ -14,7 +14,7 @@ export const createUserSchema = z.object({
     .string()
     .min(6, 'Password must be at least 6 characters')
     .max(100, 'Password must be under 100 characters'),
-  role: z.enum(['CLIENT', 'INTERNAL_USER'], {
+  role: z.enum(['CLIENT', 'INTERNAL_USER', 'MANAGER'], {
     message: 'Please select a valid user role'
   })
 });
