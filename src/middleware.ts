@@ -39,12 +39,10 @@ export async function middleware(request: NextRequest) {
   );
   const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
 
-  // If user is on auth route and has valid session, redirect to dashboard
-  if (isAuthRoute && sessionToken) {
-    const session = await verifyJWTOnly(sessionToken);
-    if (session) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
+  // Skip middleware redirect for auth routes - let the pages handle their own logic
+  // This prevents redirect loops when there are valid sessions
+  if (isAuthRoute) {
+    return NextResponse.next();
   }
 
   // If route is protected and no valid session, redirect to sign in
