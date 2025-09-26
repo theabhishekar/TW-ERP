@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
 import { useCRMIntake } from '@/hooks/use-crm-intake';
 import { useCurrentUser } from '@/hooks/use-current-user';
@@ -78,6 +78,7 @@ export default function StartJourneyPage() {
   const { submitPDProject, submitFabProOrder } = useFormIntegration();
   const { user, loading: userLoading } = useCurrentUser();
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   // Only check CRM intake for CLIENT users
   const shouldCheckCRM = user?.role === 'CLIENT';
@@ -217,6 +218,21 @@ export default function StartJourneyPage() {
   };
 
   const handleBackToJourneys = () => {
+    const stage = searchParams.get('stage');
+    const type = searchParams.get('type');
+
+    // If we came from description page with stage=select, go back to description page
+    if (stage === 'select') {
+      if (type === 'PD') {
+        router.push('/dashboard/product-development');
+        return;
+      } else if (type === 'FAB_PRO') {
+        router.push('/dashboard/fab-pro');
+        return;
+      }
+    }
+
+    // Otherwise, reset to journey selection
     setShowPDStages(false);
     setShowFabProStages(false);
     setSelectedJourney(null);
