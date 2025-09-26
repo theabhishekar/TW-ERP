@@ -42,35 +42,7 @@ export function DataTablePagination<TData>({
           <>{table.getFilteredRowModel().rows.length} row(s) total.</>
         )}
       </div>
-      <div className='flex flex-col-reverse items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8'>
-        <div className='flex items-center space-x-2'>
-          <p className='text-sm font-medium whitespace-nowrap'>Rows per page</p>
-          <ClientOnly
-            fallback={
-              <div className='bg-background h-8 w-[4.5rem] rounded border'></div>
-            }
-          >
-            <Select
-              value={`${table.getState().pagination.pageSize}`}
-              onValueChange={(value) => {
-                table.setPageSize(Number(value));
-              }}
-            >
-              <SelectTrigger className='h-8 w-[4.5rem] [&[data-size]]:h-8'>
-                <SelectValue
-                  placeholder={table.getState().pagination.pageSize}
-                />
-              </SelectTrigger>
-              <SelectContent side='top'>
-                {pageSizeOptions.map((pageSize) => (
-                  <SelectItem key={pageSize} value={`${pageSize}`}>
-                    {pageSize}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </ClientOnly>
-        </div>
+      <div className='flex items-center justify-center gap-4 sm:gap-6 lg:gap-8'>
         <div className='flex items-center justify-center text-sm font-medium'>
           Page {table.getState().pagination.pageIndex + 1} of{' '}
           {table.getPageCount()}

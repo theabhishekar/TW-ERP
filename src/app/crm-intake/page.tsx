@@ -55,7 +55,10 @@ export default function CRMIntakePage() {
     setValue,
     formState: { errors }
   } = useForm<CRMIntakeFormData>({
-    resolver: zodResolver(crmIntakeSchema)
+    resolver: zodResolver(crmIntakeSchema),
+    defaultValues: {
+      projectDescription: ''
+    }
   });
 
   const selectedUserType = watch('userType');
@@ -238,11 +241,11 @@ export default function CRMIntakePage() {
                 </div>
               </div>
 
-              {/* Project Description */}
-              <div className='space-y-2'>
+              {/* Project Description - Hidden */}
+              <div className='hidden'>
                 <Label htmlFor='projectDescription'>
                   Please provide a brief description of your intended project or
-                  activity (max 150 words) *
+                  activity (max 150 words)
                 </Label>
                 <Textarea
                   id='projectDescription'
@@ -250,6 +253,7 @@ export default function CRMIntakePage() {
                   placeholder="Briefly share your idea, project, or goal. You may include what you're trying to build, the problem you're solving, or the outcome you hope to achieve."
                   rows={4}
                   className='resize-none'
+                  defaultValue=''
                 />
                 {errors.projectDescription && (
                   <p className='text-destructive text-sm'>

@@ -22,11 +22,8 @@ export const crmIntakeSchema = z.object({
   shippingAddress: z.string().min(1, 'Shipping address is required'),
   billingAddress: z.string().min(1, 'Billing address is required'),
 
-  // Project Description
-  projectDescription: z
-    .string()
-    .min(10, 'Please provide at least 10 characters')
-    .max(500, 'Description must be under 500 characters'),
+  // Project Description (hidden field)
+  projectDescription: z.string().optional(),
 
   // Discovery Source
   discoverySource: z.enum([

@@ -303,26 +303,6 @@ export default function DashboardTables() {
           )}
       </div>
 
-      {/* Stats Cards */}
-      <div className='grid max-w-sm gap-4 md:grid-cols-1'>
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>
-              Total {isPDView ? 'Projects' : 'Orders'}
-            </CardTitle>
-            <BarChart3 className='text-muted-foreground h-4 w-4' />
-          </CardHeader>
-          <CardContent>
-            <div className='text-2xl font-bold'>{currentStats.total}</div>
-            <p className='text-muted-foreground text-xs'>
-              {currentStats.total === 0
-                ? `No ${isPDView ? 'projects' : 'orders'} yet`
-                : `${isPDView ? 'Projects' : 'Orders'} created`}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
       {/* Data Table */}
       <Card className='w-full'>
         <CardHeader>

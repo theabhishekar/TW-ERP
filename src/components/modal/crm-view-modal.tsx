@@ -212,8 +212,8 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
             </CardContent>
           </Card>
 
-          {/* Project Description */}
-          <Card>
+          {/* Project Description - Hidden */}
+          <Card className='hidden'>
             <CardHeader>
               <CardTitle className='text-lg'>Project Description</CardTitle>
             </CardHeader>

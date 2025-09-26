@@ -141,35 +141,7 @@ export default function UserDashboardPage() {
         )}
 
         {/* Stats Cards */}
-        <div className='grid gap-6 md:grid-cols-4'>
-          <Card>
-            <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-              <CardTitle className='text-sm font-medium'>
-                Total Projects
-              </CardTitle>
-              <FileText className='text-muted-foreground h-4 w-4' />
-            </CardHeader>
-            <CardContent>
-              <div className='text-2xl font-bold'>{totalProjects}</div>
-              <p className='text-muted-foreground text-xs'>
-                {activeProjects} active
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-              <CardTitle className='text-sm font-medium'>
-                Total Orders
-              </CardTitle>
-              <Package className='text-muted-foreground h-4 w-4' />
-            </CardHeader>
-            <CardContent>
-              <div className='text-2xl font-bold'>{totalOrders}</div>
-              <p className='text-muted-foreground text-xs'>Fab & Pro orders</p>
-            </CardContent>
-          </Card>
-
+        <div className='grid gap-6 md:grid-cols-2'>
           <Card>
             <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
               <CardTitle className='text-sm font-medium'>Completed</CardTitle>
