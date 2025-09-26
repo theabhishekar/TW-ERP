@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
+import { ArrowLeft, Upload, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface ProductionReadyFormData {
@@ -318,10 +318,10 @@ export default function ProductionReadyForm({
           variant='outline'
           size='sm'
           onClick={handleBackToEdit}
-          className='flex items-center space-x-2'
+          className='flex items-center'
+          aria-label='Back to edit'
         >
-          <Edit3 className='h-4 w-4' />
-          <span>Back to Edit</span>
+          <ArrowLeft className='h-4 w-4' />
         </Button>
         <div>
           <h1 className='text-3xl font-bold'>
@@ -647,18 +647,10 @@ export default function ProductionReadyForm({
 
         {/* Action Buttons */}
         <div className='flex justify-between pt-6'>
-          <Button
-            variant='outline'
-            onClick={handleBackToEdit}
-            className='flex items-center space-x-2'
-          >
-            <Edit3 className='h-4 w-4' />
-            <span>Back to Edit</span>
+          <Button variant='outline' onClick={onBack}>
+            Cancel
           </Button>
           <div className='space-x-4'>
-            <Button variant='outline' onClick={onBack}>
-              Cancel
-            </Button>
             <Button
               onClick={handleFinalSubmit}
               disabled={isSubmitting}

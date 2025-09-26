@@ -557,11 +557,11 @@ export default function AssemblyFormWithPopup({
         <Button
           variant='outline'
           size='sm'
-          onClick={() => setCurrentStep('form')}
-          className='flex items-center space-x-2'
+          onClick={onBack}
+          className='flex items-center'
+          aria-label='Back to edit'
         >
           <ArrowLeft className='h-4 w-4' />
-          <span>Back to Edit</span>
         </Button>
         <div>
           <h1 className='text-2xl font-bold'>Review Assembly BOM</h1>
@@ -803,13 +803,8 @@ export default function AssemblyFormWithPopup({
 
       {/* Action Buttons */}
       <div className='flex justify-between'>
-        <Button
-          variant='outline'
-          onClick={() => setCurrentStep('form')}
-          className='flex items-center gap-2'
-        >
-          <Edit className='h-4 w-4' />
-          Back to Edit
+        <Button variant='outline' onClick={onBack}>
+          Cancel
         </Button>
         <Button
           onClick={handleConfirmSubmit}

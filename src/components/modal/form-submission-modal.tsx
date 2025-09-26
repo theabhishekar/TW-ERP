@@ -191,8 +191,7 @@ export default function FormSubmissionModal({
               onClick={onClose}
               className='flex items-center gap-2'
             >
-              <ArrowLeft className='h-4 w-4' />
-              Back to Edit
+              Cancel
             </Button>
             <div>
               <DialogTitle className='text-2xl font-bold'>

@@ -438,13 +438,24 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     <div className='mx-auto max-w-4xl space-y-6'>
       {/* Header */}
       <div className='mb-6'>
-        <div>
-          <h1 className='text-3xl font-bold'>
-            Review Your FAB & PRO Submission
-          </h1>
-          <p className='text-muted-foreground'>
-            Please review your answers before final submission
-          </p>
+        <div className='flex items-center space-x-4'>
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => setCurrentStep('form')}
+            className='flex items-center'
+            aria-label='Back to edit'
+          >
+            <ArrowLeft className='h-4 w-4' />
+          </Button>
+          <div>
+            <h1 className='text-3xl font-bold'>
+              Review Your FAB & PRO Submission
+            </h1>
+            <p className='text-muted-foreground'>
+              Please review your answers before final submission
+            </p>
+          </div>
         </div>
       </div>
 
@@ -646,19 +657,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
       {/* Navigation Buttons */}
       <div className='flex justify-between pt-6'>
-        <Button
-          type='button'
-          variant='outline'
-          onClick={() => setCurrentStep('form')}
-          className='flex items-center space-x-2'
-        >
-          <ArrowLeft className='h-4 w-4' />
-          <span>Back to Edit</span>
+        <Button variant='outline' onClick={onBack}>
+          Cancel
         </Button>
         <div className='space-x-4'>
-          <Button type='button' variant='outline' onClick={onBack}>
-            Cancel
-          </Button>
           <Button onClick={handleFinalSubmit} disabled={isSubmitting} size='lg'>
             {isSubmitting ? 'Submitting...' : 'Submit FAB & PRO Form'}
           </Button>

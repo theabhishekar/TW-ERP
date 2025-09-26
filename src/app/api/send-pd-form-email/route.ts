@@ -68,9 +68,9 @@ export async function POST(request: NextRequest) {
       case 'ideation':
         // Convert file data back to File-like object if present
         let selectedFile: File | null = null;
-        if (fileData && fileData.selectedFile) {
+        if (fileData && fileData.name && fileData.data) {
           try {
-            const { name, size, type, data } = fileData.selectedFile;
+            const { name, size, type, data } = fileData;
             const buffer = Buffer.from(data, 'base64');
 
             // Create a File-like object that works in Node.js environment
