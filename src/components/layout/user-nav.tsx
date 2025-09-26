@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useRouter } from 'next/navigation';
-import { User, LogOut, Settings, UserIcon } from 'lucide-react';
+import { User, LogOut, Settings, UserIcon, HelpCircle } from 'lucide-react';
 
 interface User {
   id: string;
@@ -116,6 +116,10 @@ export function UserNav() {
           <DropdownMenuItem disabled>
             <Settings className='mr-2 h-4 w-4' />
             Settings
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => router.push('/dashboard/support')}>
+            <HelpCircle className='mr-2 h-4 w-4' />
+            Support
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

@@ -274,10 +274,14 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align='end'>
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Pencil className='mr-2 h-4 w-4' />
-                        Edit
-                      </DropdownMenuItem>
+                      {currentUser?.role === 'ADMIN' && (
+                        <DropdownMenuItem asChild>
+                          <Link href={`/admin/users/${user.id}/edit`}>
+                            <Pencil className='mr-2 h-4 w-4' />
+                            Edit
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
                       {/* Promote button - only for MANAGER users and only for CLIENT users */}
                       {currentUser?.role === 'MANAGER' &&
                         user.role === 'CLIENT' && (
