@@ -3,13 +3,34 @@
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Lightbulb, ArrowRight, Zap, Target, Cog } from 'lucide-react';
+import {
+  Lightbulb,
+  ArrowRight,
+  Zap,
+  Target,
+  Cog,
+  ArrowLeft
+} from 'lucide-react';
 import Link from 'next/link';
 
 export default function ProductDevelopmentPage() {
   return (
     <PageContainer scrollable>
       <div className='mx-auto w-full max-w-4xl space-y-8 py-8'>
+        {/* Header with Back Button */}
+        <div className='flex justify-start'>
+          <Link href='/dashboard/user-dashboard'>
+            <Button
+              variant='outline'
+              size='sm'
+              className='flex items-center space-x-2'
+            >
+              <ArrowLeft className='h-4 w-4' />
+              <span>Back</span>
+            </Button>
+          </Link>
+        </div>
+
         {/* Top Action Button */}
         <div className='text-center'>
           <Link href='/dashboard/start-journey?type=PD&stage=select'>
