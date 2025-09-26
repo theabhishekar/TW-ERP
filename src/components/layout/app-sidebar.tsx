@@ -106,6 +106,11 @@ export default function AppSidebar() {
             <SidebarMenu>
               {navItems
                 .filter((item) => {
+                  // Hide items marked as hidden
+                  if (item.hidden) {
+                    return false;
+                  }
+
                   // Hide "Start journey" for disabled users
                   if (user?.isDisabled && item.title === 'Start journey') {
                     return false;
