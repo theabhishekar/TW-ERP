@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Eye, Settings, MessageCircle } from 'lucide-react';
 import { PDProject, ProjectStatus } from '@/types/dashboard';
 import { formatDate } from '@/lib/format';
+import { useRouter } from 'next/navigation';
 
 const getStatusColor = (status: ProjectStatus) => {
   switch (status) {

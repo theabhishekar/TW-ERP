@@ -17,7 +17,7 @@ import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
 import { createPDColumns } from './pd-columns';
 import { createFabProColumns } from './fab-pro-columns';
-import FormViewModal from '@/components/modal/form-view-modal';
+// FormViewModal import removed - now using dedicated page
 import EnhancedStatusUpdateModal from '@/components/modal/enhanced-status-update-modal';
 import { SupportDialog } from './support-dialog';
 import {
@@ -116,12 +116,7 @@ export default function DashboardTables() {
     loadOrdersFromAPI();
   }, [loadProjectsFromAPI, loadOrdersFromAPI]);
 
-  // Modal state
-  const [showFormModal, setShowFormModal] = useState(false);
-  const [selectedFormData, setSelectedFormData] = useState<
-    PDProject | FabProOrder | null
-  >(null);
-  const [modalType, setModalType] = useState<'PD' | 'FAB_PRO'>('PD');
+  // Modal state removed - now using dedicated page
 
   // Status update modal state
   const [showStatusModal, setShowStatusModal] = useState(false);
@@ -151,15 +146,11 @@ export default function DashboardTables() {
     data: PDProject | FabProOrder,
     type: 'PD' | 'FAB_PRO'
   ) => {
-    setSelectedFormData(data);
-    setModalType(type);
-    setShowFormModal(true);
+    const routeType = type === 'PD' ? 'pd' : 'fab-pro';
+    window.location.href = `/dashboard/form-view/${routeType}/${data.id}`;
   };
 
-  const handleCloseModal = () => {
-    setShowFormModal(false);
-    setSelectedFormData(null);
-  };
+  // handleCloseModal removed - no longer needed
 
   const handleStatusUpdate = (
     data: PDProject | FabProOrder,
@@ -357,13 +348,7 @@ export default function DashboardTables() {
         </CardContent>
       </Card>
 
-      {/* Form View Modal */}
-      <FormViewModal
-        isOpen={showFormModal}
-        onClose={handleCloseModal}
-        data={selectedFormData}
-        type={modalType}
-      />
+      {/* Form View Modal removed - now using dedicated page */}
 
       {/* Enhanced Status Update Modal */}
       <EnhancedStatusUpdateModal
