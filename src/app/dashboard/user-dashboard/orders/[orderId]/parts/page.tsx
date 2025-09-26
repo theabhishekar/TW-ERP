@@ -126,7 +126,9 @@ export default function OrderPartsDetailsPage() {
                 <div className='text-2xl font-bold text-blue-600'>
                   {parts.length}
                 </div>
-                <div className='text-muted-foreground text-sm'>Total Parts</div>
+                <div className='text-muted-foreground text-sm'>
+                  {order.isAssemblyOrder ? 'Total Components' : 'Total Parts'}
+                </div>
               </div>
               <div className='text-center'>
                 <div className='text-2xl font-bold text-green-600'>
@@ -157,22 +159,26 @@ export default function OrderPartsDetailsPage() {
           </CardContent>
         </Card>
 
-        {/* Parts List */}
+        {/* Parts/Components List */}
         <div className='space-y-4'>
           <div className='flex items-center gap-2'>
             <Package className='h-5 w-5' />
-            <h2 className='text-xl font-semibold'>Parts Details</h2>
+            <h2 className='text-xl font-semibold'>
+              {order.isAssemblyOrder ? 'Component Details' : 'Parts Details'}
+            </h2>
           </div>
 
           {parts.map((part, index) => (
             <Card
               key={`${part.id}-${index}`}
-              className='border-l-4 border-l-blue-500'
+              className={`border-l-4 ${order.isAssemblyOrder ? 'border-l-purple-500' : 'border-l-blue-500'}`}
             >
               <CardHeader className='pb-3'>
                 <CardTitle className='flex items-center gap-2 text-lg'>
                   <Package className='h-4 w-4' />
-                  Part {index + 1}: {part.partName || 'Unnamed Part'}
+                  {order.isAssemblyOrder
+                    ? `Component ${index + 1}: ${part.partName || 'Unnamed Component'}`
+                    : `Part ${index + 1}: ${part.partName || 'Unnamed Part'}`}
                 </CardTitle>
               </CardHeader>
               <CardContent className='space-y-6'>
@@ -181,22 +187,74 @@ export default function OrderPartsDetailsPage() {
                   <h4 className='text-muted-foreground mb-3 text-sm font-medium'>
                     Basic Information
                   </h4>
-                  <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-                    <div>
-                      <div className='text-sm font-medium'>Quantity</div>
-                      <div className='text-lg font-semibold text-blue-600'>
-                        {part.quantity}
+                  {part.isAssemblyComponent ? (
+                    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                      <div>
+                        <div className='text-sm font-medium'>Item No.</div>
+                        <div className='text-lg font-semibold text-purple-600'>
+                          {part.itemNo || 'Not specified'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>Quantity</div>
+                        <div className='text-lg font-semibold text-blue-600'>
+                          {part.quantity} {part.unitsForQty || ''}
+                        </div>
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>Type</div>
+                        <Badge
+                          variant={
+                            part.materialType === 'Manufactured'
+                              ? 'default'
+                              : 'secondary'
+                          }
+                          className='text-xs'
+                        >
+                          {part.materialType || 'Not specified'}
+                        </Badge>
+                      </div>
+                      <div className='md:col-span-2'>
+                        <div className='text-sm font-medium'>
+                          Category / Sub-Assembly
+                        </div>
+                        <div>{part.categorySubAssembly || 'Not specified'}</div>
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>Model Number</div>
+                        <div>{part.modelNumber || 'Not specified'}</div>
+                      </div>
+                      {part.partDescription && (
+                        <div className='md:col-span-3'>
+                          <div className='text-sm font-medium'>
+                            Part Description / Specifications
+                          </div>
+                          <div className='mt-1 rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900'>
+                            {part.partDescription}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                      <div>
+                        <div className='text-sm font-medium'>Quantity</div>
+                        <div className='text-lg font-semibold text-blue-600'>
+                          {part.quantity}
+                        </div>
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>Material Type</div>
+                        <div>{part.materialType || 'Not specified'}</div>
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>
+                          Material Grade
+                        </div>
+                        <div>{part.materialGrade || 'Not specified'}</div>
                       </div>
                     </div>
-                    <div>
-                      <div className='text-sm font-medium'>Material Type</div>
-                      <div>{part.materialType || 'Not specified'}</div>
-                    </div>
-                    <div>
-                      <div className='text-sm font-medium'>Material Grade</div>
-                      <div>{part.materialGrade || 'Not specified'}</div>
-                    </div>
-                  </div>
+                  )}
                 </div>
 
                 <Separator />
@@ -204,53 +262,92 @@ export default function OrderPartsDetailsPage() {
                 {/* Process Information */}
                 <div>
                   <h4 className='text-muted-foreground mb-3 text-sm font-medium'>
-                    Process Information
+                    {part.isAssemblyComponent
+                      ? 'Manufacturing Information'
+                      : 'Process Information'}
                   </h4>
-                  <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-                    <div>
-                      <div className='text-sm font-medium'>Process Flow</div>
-                      <div>{part.processFlow || 'Not specified'}</div>
-                    </div>
-                    <div>
-                      <div className='text-sm font-medium'>Sub Process</div>
-                      <div>{part.subProcess || 'Not specified'}</div>
-                    </div>
-                    <div>
-                      <div className='text-sm font-medium'>Post Processing</div>
-                      <div>{part.postProcessing || 'Not specified'}</div>
-                    </div>
-                  </div>
-                </div>
-
-                <Separator />
-
-                {/* Quality Control */}
-                <div>
-                  <h4 className='text-muted-foreground mb-3 text-sm font-medium'>
-                    Quality Control
-                  </h4>
-                  <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                    <div>
-                      <div className='text-sm font-medium'>Requires QC</div>
-                      <Badge
-                        variant={
-                          part.requiresQC === 'yes' ? 'default' : 'secondary'
-                        }
-                        className='text-xs'
-                      >
-                        {part.requiresQC === 'yes' ? 'Yes' : 'No'}
-                      </Badge>
-                    </div>
-                    {part.qcNotes && (
-                      <div className='md:col-span-2'>
-                        <div className='text-sm font-medium'>QC Notes</div>
-                        <div className='mt-1 rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900'>
-                          {part.qcNotes}
+                  {part.isAssemblyComponent ? (
+                    <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                      <div>
+                        <div className='text-sm font-medium'>
+                          Process / Vendor
                         </div>
+                        <div>{part.processFlow || 'Not specified'}</div>
                       </div>
-                    )}
-                  </div>
+                      {part.packagingRequirements && (
+                        <div>
+                          <div className='text-sm font-medium'>
+                            Packaging Requirements
+                          </div>
+                          <div>{part.packagingRequirements}</div>
+                        </div>
+                      )}
+                      {part.specialCertifications && (
+                        <div className='md:col-span-2'>
+                          <div className='text-sm font-medium'>
+                            Special Certifications
+                          </div>
+                          <div className='mt-1 rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900'>
+                            {part.specialCertifications}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                      <div>
+                        <div className='text-sm font-medium'>Process Flow</div>
+                        <div>{part.processFlow || 'Not specified'}</div>
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>Sub Process</div>
+                        <div>{part.subProcess || 'Not specified'}</div>
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>
+                          Post Processing
+                        </div>
+                        <div>{part.postProcessing || 'Not specified'}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
+
+                {!part.isAssemblyComponent && (
+                  <>
+                    <Separator />
+
+                    {/* Quality Control */}
+                    <div>
+                      <h4 className='text-muted-foreground mb-3 text-sm font-medium'>
+                        Quality Control
+                      </h4>
+                      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                        <div>
+                          <div className='text-sm font-medium'>Requires QC</div>
+                          <Badge
+                            variant={
+                              part.requiresQC === 'yes'
+                                ? 'default'
+                                : 'secondary'
+                            }
+                            className='text-xs'
+                          >
+                            {part.requiresQC === 'yes' ? 'Yes' : 'No'}
+                          </Badge>
+                        </div>
+                        {part.qcNotes && (
+                          <div className='md:col-span-2'>
+                            <div className='text-sm font-medium'>QC Notes</div>
+                            <div className='mt-1 rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900'>
+                              {part.qcNotes}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {/* Process Steps */}
                 {part.processSteps &&

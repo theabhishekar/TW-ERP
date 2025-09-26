@@ -83,6 +83,15 @@ export const createFabProColumns = (
       cell: ({ row }) => {
         const order = row.original;
         const partsCount = order.parts?.length || 1;
+        const isAssemblyOrder = order.isAssemblyOrder;
+        const label = isAssemblyOrder
+          ? partsCount === 1
+            ? '1 Component'
+            : `${partsCount} Components`
+          : partsCount === 1
+            ? '1 Part'
+            : `${partsCount} Parts`;
+
         return (
           <div className='flex items-center gap-2'>
             <span className='font-medium'>{partsCount}</span>
@@ -92,6 +101,7 @@ export const createFabProColumns = (
                 size='sm'
                 onClick={() => onViewParts(order)}
                 className='h-6 px-2 text-xs'
+                title={`View ${isAssemblyOrder ? 'Component' : 'Part'} Details`}
               >
                 View Details
               </Button>

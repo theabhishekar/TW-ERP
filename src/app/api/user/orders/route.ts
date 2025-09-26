@@ -55,6 +55,49 @@ export async function GET() {
       const orderData = order.orderData as any;
       console.log('Order ID:', order.orderNumber, 'Raw orderData:', orderData);
 
+      // Handle multi-assembly orders
+      if (orderData?.isMultiAssembly && orderData?.components) {
+        return {
+          id: order.id,
+          orderId: order.orderNumber,
+          orderName:
+            orderData.orderName ||
+            order.project?.title ||
+            'Multi-Component Assembly',
+          customerName: order.user
+            ? `${order.user.firstName} ${order.user.lastName}`
+            : 'Test User',
+          startDate: order.createdAt.toISOString().split('T')[0],
+          dueDate: orderData?.dueDate || '',
+          createdAt: order.createdAt.toISOString(),
+          status: mapDatabaseStatusToFrontend(order.status),
+          // For multi-assembly orders, use aggregated data
+          quantity: orderData.totalQuantity?.toString() || '',
+          materialType: orderData.componentTypes || 'Assembly Components',
+          processFlow: orderData.processVendors || 'Assembly Process',
+          // Convert components to parts format for consistency with existing UI
+          parts: orderData.components.map((component: any, index: number) => ({
+            id: `${order.id}-component-${index}`,
+            partName: component.partName,
+            quantity: component.qty,
+            materialType: component.type,
+            processFlow: component.processVendor,
+            itemNo: component.itemNo,
+            categorySubAssembly: component.categorySubAssembly,
+            partDescription: component.partDescription,
+            modelNumber: component.modelNumber,
+            unitsForQty: component.unitsForQty,
+            packagingRequirements: component.packagingRequirements,
+            specialCertifications: component.specialCertifications,
+            isAssemblyComponent: true
+          })),
+          // Mark as assembly order
+          isAssemblyOrder: true,
+          // Include all form data from orderData JSON field
+          ...orderData
+        };
+      }
+
       // Handle multi-part orders
       if (orderData?.isMultiPart && orderData?.parts) {
         return {

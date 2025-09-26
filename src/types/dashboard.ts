@@ -29,13 +29,13 @@ export interface FabProPart {
   partName: string;
   quantity: string;
   materialType: string;
-  materialGrade: string;
-  requiresQC: string;
+  materialGrade?: string;
+  requiresQC?: string;
   processFlow: string;
-  subProcess: string;
-  postProcessing: string;
-  qcNotes: string;
-  processSteps: Array<{
+  subProcess?: string;
+  postProcessing?: string;
+  qcNotes?: string;
+  processSteps?: Array<{
     id: string;
     step: string;
   }>;
@@ -44,6 +44,15 @@ export interface FabProPart {
     drawing2d: File | null;
     engineeringDesign: File | null;
   };
+  // Assembly component specific fields
+  isAssemblyComponent?: boolean;
+  itemNo?: string;
+  categorySubAssembly?: string;
+  partDescription?: string;
+  modelNumber?: string;
+  unitsForQty?: string;
+  packagingRequirements?: string;
+  specialCertifications?: string;
 }
 
 export interface FabProOrder {
@@ -57,6 +66,8 @@ export interface FabProOrder {
   status: ProjectStatus;
   // Multiple parts support
   parts: FabProPart[];
+  // Assembly order flag
+  isAssemblyOrder?: boolean;
   // Legacy fields for backward compatibility
   quantity?: string;
   materialType?: string;

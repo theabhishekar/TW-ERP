@@ -218,26 +218,50 @@ export default function StartJourneyPage() {
     handleBackToJourneys();
   };
 
-  const handleAssemblyFormSubmit = (data: any) => {
+  const handleAssemblyFormSubmit = async (data: any) => {
     console.log('Assembly form submitted:', data);
 
-    // Add to dashboard as Fab Pro order - pass all form data with defaults for required fields
-    submitFabProOrder(
-      {
-        ...data, // Include all form data
-        partName: data.partName || `${data.assemblyType || 'Custom'} Assembly`,
-        quantity: data.quantity || '1',
-        materialType: data.materialType || 'Assembly Components',
-        requiresQC: data.requiresQC || 'no',
-        processFlow: data.processFlow || 'Assembly Process',
-        formType: 'ASSEMBLY' // Indicate this is an assembly form
-      },
-      `Assembly Order - ${data.assemblyType || 'Custom Assembly'}`
-    );
+    if (!data.items || data.items.length === 0) {
+      alert('Please add at least one component to the assembly');
+      return;
+    }
 
-    alert('Assembly order submitted successfully and added to dashboard!');
-    // Navigate back to main page
-    handleBackToJourneys();
+    try {
+      // Create order name based on the components
+      const orderName =
+        data.items.length > 1
+          ? `Multi-Component Assembly (${data.items.length} components)`
+          : `Assembly Order - ${data.items[0]?.partName || 'Single Component'}`;
+
+      // Submit to the new multi-assembly API
+      const response = await fetch('/api/orders/multi-assembly', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          orderName,
+          components: data.items
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to submit assembly order');
+      }
+
+      const result = await response.json();
+      console.log('Assembly order submitted successfully:', result);
+
+      alert(
+        `Successfully submitted 1 assembly order with ${data.items.length} component${data.items.length > 1 ? 's' : ''}`
+      );
+
+      // Navigate to dashboard (it will refresh on load)
+      window.location.href = '/dashboard/user-dashboard';
+    } catch (error) {
+      console.error('Error submitting assembly order:', error);
+      alert('Failed to submit assembly order. Please try again.');
+    }
   };
 
   // Show loading state while checking user and CRM intake status (only if needed)
