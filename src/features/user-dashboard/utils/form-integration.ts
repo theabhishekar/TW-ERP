@@ -11,7 +11,22 @@ export interface PDFormSubmission {
   projectDuration?: string;
   briefOverview?: string;
   applicationUseCase?: string;
+  selectedFile?: {
+    name: string;
+    size: number;
+    type: string;
+    data: string;
+  } | null;
+  selectedFiles?: {
+    [key: string]: {
+      name: string;
+      size: number;
+      type: string;
+      data: string;
+    } | null;
+  } | null;
   // Add other fields as needed
+  [key: string]: any; // Allow additional form fields
 }
 
 // Fab Pro Form Data Interface (matches FabProForm component)
@@ -27,19 +42,35 @@ export interface FabProFormSubmission {
   qcNotes?: string;
   // Advanced requirements fields
   processSteps?: Array<{ id: string; step: string }>;
-  // File information from form (we'll store file metadata, not actual files)
+  // File information with full base64 data
   selectedFiles?: {
-    engineeringDesign?: { name: string; size: number; type: string } | null;
-    drawing2d?: { name: string; size: number; type: string } | null;
-    advanced?: { name: string; size: number; type: string } | null;
+    engineeringDesign?: {
+      name: string;
+      size: number;
+      type: string;
+      data: string;
+    } | null;
+    drawing2d?: {
+      name: string;
+      size: number;
+      type: string;
+      data: string;
+    } | null;
+    advanced?: {
+      name: string;
+      size: number;
+      type: string;
+      data: string;
+    } | null;
   };
+  [key: string]: any; // Allow additional form fields
 }
 
 // Hook to handle form submissions
 export const useFormIntegration = () => {
   const { addPDProject, addFabProOrder } = useDashboardStore();
 
-  const submitPDProject = (formData: PDFormSubmission) => {
+  const submitPDProject = async (formData: PDFormSubmission) => {
     // Extract relevant information
     const customerName = formData.organizationName || 'Unknown Customer';
     const projectName = formData.projectTitle || 'Untitled Project';
@@ -57,7 +88,7 @@ export const useFormIntegration = () => {
     }
 
     // Persist to server DB via API route
-    (async () => {
+    try {
       try {
         // Try to fetch current user from server (session-based)
         let userId: string | null = null;
@@ -71,18 +102,32 @@ export const useFormIntegration = () => {
           // ignore, fallback to client-generated id
         }
 
+        const payloadToSend = {
+          // Include all form data fields first
+          ...formData,
+          // Then override with specific API fields
+          userId,
+          projectName,
+          startDate,
+          dueDate: dueDate.toISOString().split('T')[0]
+        };
+
+        console.log('🚀 Submitting project data:', {
+          hasSelectedFile: !!payloadToSend.selectedFile,
+          selectedFileInfo: payloadToSend.selectedFile
+            ? {
+                name: payloadToSend.selectedFile.name,
+                hasData: !!payloadToSend.selectedFile.data,
+                dataLength: payloadToSend.selectedFile.data?.length
+              }
+            : null,
+          payloadKeys: Object.keys(payloadToSend)
+        });
+
         const res = await fetch('/api/projects', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            // Include all form data fields first
-            ...formData,
-            // Then override with specific API fields
-            userId,
-            projectName,
-            startDate,
-            dueDate: dueDate.toISOString().split('T')[0]
-          })
+          body: JSON.stringify(payloadToSend)
         });
 
         if (!res.ok) {
@@ -99,13 +144,15 @@ export const useFormIntegration = () => {
         await loadProjectsFromAPI();
       } catch (err) {
         console.error('Error saving project', err);
-        // For now, don't add to local store - user should retry or projects will be empty
-        // This ensures we don't have duplicate data sources
+        throw err;
       }
-    })();
+    } catch (err) {
+      console.error('Error saving project', err);
+      throw err;
+    }
   };
 
-  const submitFabProOrder = (
+  const submitFabProOrder = async (
     formData: FabProFormSubmission,
     projectTitle?: string
   ) => {
@@ -124,7 +171,7 @@ export const useFormIntegration = () => {
     console.log('About to call API with orderName:', orderName);
 
     // Persist to server DB via API route
-    (async () => {
+    try {
       try {
         // Try to fetch current user from server (session-based)
         let userId: string | null = null;
@@ -176,10 +223,12 @@ export const useFormIntegration = () => {
         await loadOrdersFromAPI();
       } catch (err) {
         console.error('Error saving order', err);
-        // For now, don't add to local store - user should retry or orders will be empty
-        // This ensures we don't have duplicate data sources
+        throw err;
       }
-    })();
+    } catch (err) {
+      console.error('Error saving order', err);
+      throw err;
+    }
   };
 
   return {

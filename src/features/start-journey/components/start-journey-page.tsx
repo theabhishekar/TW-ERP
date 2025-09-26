@@ -27,6 +27,52 @@ type PDStageType =
 
 type FabProType = 'part' | 'assembly' | null;
 
+// File conversion utilities
+const convertFileToBase64 = (
+  file: File
+): Promise<{ name: string; size: number; type: string; data: string }> => {
+  console.log('🔄 Converting file to base64:', {
+    name: file.name,
+    size: file.size,
+    type: file.type
+  });
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      const base64 = (reader.result as string).split(',')[1];
+      const result = {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        data: base64
+      };
+      console.log('✅ File conversion successful:', {
+        name: result.name,
+        size: result.size,
+        dataLength: result.data.length
+      });
+      resolve(result);
+    };
+    reader.onerror = (error) => {
+      console.error('❌ File conversion failed:', error);
+      reject(error);
+    };
+  });
+};
+
+const convertMultipleFilesToBase64 = async (files: {
+  [key: string]: File | null;
+}) => {
+  const result: { [key: string]: any } = {};
+  for (const [key, file] of Object.entries(files)) {
+    if (file) {
+      result[key] = await convertFileToBase64(file);
+    }
+  }
+  return result;
+};
+
 export default function StartJourneyPage() {
   const { submitPDProject, submitFabProOrder } = useFormIntegration();
   const { user, loading: userLoading } = useCurrentUser();
@@ -177,8 +223,50 @@ export default function StartJourneyPage() {
     setSelectedFabProStage(null);
   };
 
-  const handlePDFormSubmit = (data: any) => {
+  const handlePDFormSubmit = async (data: any) => {
     console.log('PD form submitted:', data);
+    console.log('Has selectedFile:', !!data.selectedFile);
+    console.log('Has selectedFiles:', !!data.selectedFiles);
+    console.log('File data:', {
+      selectedFile: data.selectedFile,
+      selectedFiles: data.selectedFiles
+    });
+
+    // Process files first
+    let selectedFile = null;
+    let selectedFiles = null;
+
+    try {
+      if (data.selectedFile) {
+        console.log('🔄 Processing selectedFile...');
+        selectedFile = await convertFileToBase64(data.selectedFile);
+        console.log(
+          '✅ selectedFile processed:',
+          selectedFile
+            ? { name: selectedFile.name, hasData: !!selectedFile.data }
+            : null
+        );
+      } else {
+        console.log('⚠️ No selectedFile to process');
+      }
+
+      if (data.selectedFiles) {
+        console.log('🔄 Processing selectedFiles...');
+        selectedFiles = await convertMultipleFilesToBase64(data.selectedFiles);
+        console.log('✅ selectedFiles processed:', selectedFiles);
+      } else {
+        console.log('⚠️ No selectedFiles to process');
+      }
+    } catch (error) {
+      console.error('❌ File processing error:', error);
+    }
+
+    console.log('📋 Final processed files:', {
+      selectedFile: selectedFile
+        ? { name: selectedFile.name, hasData: !!selectedFile.data }
+        : null,
+      selectedFiles
+    });
 
     // Add to dashboard with CRM intake information and complete form data
     const completeFormData = {
@@ -192,22 +280,44 @@ export default function StartJourneyPage() {
         'Unknown Organization',
       projectDuration: data.projectDuration || data.timeline || '6 months',
       briefOverview: data.briefOverview || data.description,
-      applicationUseCase: data.applicationUseCase || data.useCase
+      applicationUseCase: data.applicationUseCase || data.useCase,
+      // Include complete file data
+      selectedFile,
+      selectedFiles
     };
 
-    submitPDProject(completeFormData);
+    await submitPDProject(completeFormData);
 
     alert('PD Project submitted successfully and added to User Dashboard!');
     // Navigate back to main page
     handleBackToJourneys();
   };
 
-  const handleFabProFormSubmit = (data: any) => {
+  const handleFabProFormSubmit = async (data: any) => {
     console.log('FAB & PRO form submitted:', data);
+    console.log('Has selectedFiles:', !!data.selectedFiles);
+    console.log('File data:', { selectedFiles: data.selectedFiles });
 
-    // Add to User Dashboard - pass ALL form data
-    submitFabProOrder(
-      data, // Pass the complete form data instead of just a subset
+    // Process files first
+    let selectedFiles = null;
+
+    try {
+      if (data.selectedFiles) {
+        console.log('🔄 Processing FAB & PRO selectedFiles...');
+        selectedFiles = await convertMultipleFilesToBase64(data.selectedFiles);
+        console.log('✅ FAB & PRO selectedFiles processed:', selectedFiles);
+      } else {
+        console.log('⚠️ No FAB & PRO selectedFiles to process');
+      }
+    } catch (error) {
+      console.error('❌ FAB & PRO file processing error:', error);
+    }
+
+    console.log('📋 Final FAB & PRO processed files:', { selectedFiles });
+
+    // Add to User Dashboard - pass ALL form data with processed files
+    await submitFabProOrder(
+      { ...data, selectedFiles }, // Include processed files
       `${data.partName || data.materialType || 'Custom'} Manufacturing Order`
     );
 
@@ -220,48 +330,44 @@ export default function StartJourneyPage() {
 
   const handleAssemblyFormSubmit = async (data: any) => {
     console.log('Assembly form submitted:', data);
+    console.log('Has selectedFiles:', !!data.selectedFiles);
+    console.log('File data:', { selectedFiles: data.selectedFiles });
 
-    if (!data.items || data.items.length === 0) {
-      alert('Please add at least one component to the assembly');
-      return;
-    }
+    // Process files first
+    let selectedFiles = null;
 
     try {
-      // Create order name based on the components
-      const orderName =
-        data.items.length > 1
-          ? `Multi-Component Assembly (${data.items.length} components)`
-          : `Assembly Order - ${data.items[0]?.partName || 'Single Component'}`;
-
-      // Submit to the new multi-assembly API
-      const response = await fetch('/api/orders/multi-assembly', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          orderName,
-          components: data.items
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to submit assembly order');
+      if (data.selectedFiles) {
+        console.log('🔄 Processing Assembly selectedFiles...');
+        selectedFiles = await convertMultipleFilesToBase64(data.selectedFiles);
+        console.log('✅ Assembly selectedFiles processed:', selectedFiles);
+      } else {
+        console.log('⚠️ No Assembly selectedFiles to process');
       }
-
-      const result = await response.json();
-      console.log('Assembly order submitted successfully:', result);
-
-      alert(
-        `Successfully submitted 1 assembly order with ${data.items.length} component${data.items.length > 1 ? 's' : ''}`
-      );
-
-      // Navigate to dashboard (it will refresh on load)
-      window.location.href = '/dashboard/user-dashboard';
     } catch (error) {
-      console.error('Error submitting assembly order:', error);
-      alert('Failed to submit assembly order. Please try again.');
+      console.error('❌ Assembly file processing error:', error);
     }
+
+    console.log('📋 Final Assembly processed files:', { selectedFiles });
+
+    // Add to dashboard as Fab Pro order - pass all form data with defaults for required fields
+    await submitFabProOrder(
+      {
+        ...data, // Include all form data
+        selectedFiles, // Include processed files
+        partName: data.partName || `${data.assemblyType || 'Custom'} Assembly`,
+        quantity: data.quantity || '1',
+        materialType: data.materialType || 'Assembly Components',
+        requiresQC: data.requiresQC || 'no',
+        processFlow: data.processFlow || 'Assembly Process',
+        formType: 'ASSEMBLY' // Indicate this is an assembly form
+      },
+      `Assembly Order - ${data.assemblyType || 'Custom Assembly'}`
+    );
+
+    alert('Assembly order submitted successfully and added to dashboard!');
+    // Navigate back to main page
+    handleBackToJourneys();
   };
 
   // Show loading state while checking user and CRM intake status (only if needed)

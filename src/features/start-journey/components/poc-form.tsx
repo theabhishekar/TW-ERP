@@ -40,6 +40,11 @@ interface POCFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
+  selectedFiles?: {
+    pocReference: File | null;
+    featuresList: File | null;
+    additional: File | null;
+  };
 }
 
 interface POCFormProps {
@@ -189,7 +194,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit(formData);
+    onSubmit({ ...formData, selectedFiles });
     router.push('/dashboard/user-dashboard');
   };
 

@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { CheckCircle } from 'lucide-react';
 
 interface IdeationFormData {
@@ -23,7 +24,13 @@ interface IdeationFormData {
   otherFunding: string;
   projectDomain: string;
   agreeToDisclaimer: boolean;
-  selectedFile?: { name: string; size: number } | null;
+  selectedFile?: {
+    name: string;
+    size: number;
+    type?: string;
+    data?: string;
+    note?: string;
+  } | null;
 
   // Internal submission information
   submittedByInternal?: boolean;
@@ -283,11 +290,45 @@ export default function IdeationFormView({ formData }: IdeationFormViewProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Uploaded File
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {formData.selectedFile
-                    ? `${formData.selectedFile.name} (${(formData.selectedFile.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
-                </p>
+                {formData.selectedFile ? (
+                  formData.selectedFile.data ? (
+                    <div className='mt-1 flex items-center gap-2'>
+                      <span className='text-sm'>
+                        {formData.selectedFile.name} (
+                        {(formData.selectedFile.size / 1024 / 1024).toFixed(2)}{' '}
+                        MB)
+                      </span>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => {
+                          const link = document.createElement('a');
+                          link.href = `data:${formData.selectedFile!.type};base64,${formData.selectedFile!.data}`;
+                          link.download = formData.selectedFile!.name;
+                          link.click();
+                        }}
+                      >
+                        Download
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className='mt-1 text-sm'>
+                      {formData.selectedFile.note ||
+                        `${formData.selectedFile.name} (${(formData.selectedFile.size / 1024 / 1024).toFixed(2)} MB)`}
+                    </p>
+                  )
+                ) : (
+                  <div className='mt-1'>
+                    <p className='text-sm text-orange-600'>
+                      File was uploaded but not stored in database
+                    </p>
+                    <p className='mt-1 text-xs text-gray-500'>
+                      Files submitted before the update are sent via email but
+                      not stored for viewing. New submissions will show
+                      downloadable files here.
+                    </p>
+                  </div>
+                )}
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>

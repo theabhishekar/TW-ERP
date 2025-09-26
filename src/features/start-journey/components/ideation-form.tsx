@@ -36,6 +36,7 @@ interface IdeationFormData {
   otherFunding: string;
   projectDomain: string;
   agreeToDisclaimer: boolean;
+  selectedFile?: File | null;
 }
 
 interface IdeationFormProps {
@@ -180,7 +181,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit(formData);
+    onSubmit({ ...formData, selectedFile });
     router.push('/dashboard/user-dashboard');
   };
 

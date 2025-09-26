@@ -152,8 +152,22 @@ export default function FormViewModal({
       agreeToDisclaimer: projectData.agreeToDisclaimer || false
     };
 
+    // Debug: Log project data to see what's available
+    console.log('Project data debug:', {
+      selectedFile: projectData.selectedFile,
+      allKeys: Object.keys(projectData),
+      hasFileData: !!projectData.selectedFile,
+      fullProjectData: projectData
+    });
+
+    // Check if this is a newly submitted project with file data
+    const hasStoredFileData =
+      projectData.selectedFile && projectData.selectedFile.data;
+    console.log('Has stored file data:', hasStoredFileData);
+
     switch (formType) {
       case 'ideation':
+        console.log('Ideation form - selectedFile:', projectData.selectedFile);
         return (
           <IdeationFormView
             formData={{
@@ -161,7 +175,7 @@ export default function FormViewModal({
               valueProposition: projectData.valueProposition || '',
               threeFunctions: projectData.threeFunctions || '',
               coreFeatures: projectData.coreFeatures || '',
-              selectedFile: projectData.selectedFile || null
+              selectedFile: hasStoredFileData ? projectData.selectedFile : null
             }}
           />
         );
