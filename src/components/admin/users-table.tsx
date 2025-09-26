@@ -166,15 +166,30 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
       });
 
       console.log('Response status:', response.status);
-      const responseData = await response.json();
-      console.log('Response data:', responseData);
+      console.log('Response headers:', response.headers);
+
+      let responseData;
+      try {
+        const responseText = await response.text();
+        console.log('Raw response:', responseText);
+        responseData = responseText ? JSON.parse(responseText) : {};
+      } catch (parseError) {
+        console.error('Failed to parse response as JSON:', parseError);
+        responseData = { error: 'Invalid server response' };
+      }
+
+      console.log('Parsed response data:', responseData);
 
       if (response.ok) {
         console.log(`Successfully ${action}ed user`);
         window.location.reload();
       } else {
         console.error('Error response:', responseData);
-        alert(responseData.error || `Failed to ${action} user`);
+        const errorMessage =
+          responseData?.error ||
+          responseData?.message ||
+          `Failed to ${action} user (Status: ${response.status})`;
+        alert(errorMessage);
       }
     } catch (error) {
       console.error(`Error ${action}ing user:`, error);
@@ -305,8 +320,9 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                           </Link>
                         </DropdownMenuItem>
                       )}
-                      {/* Promote button - only for MANAGER users and only for CLIENT users */}
-                      {currentUser?.role === 'MANAGER' &&
+                      {/* Promote button - for ADMIN and MANAGER users, only for CLIENT users */}
+                      {(currentUser?.role === 'ADMIN' ||
+                        currentUser?.role === 'MANAGER') &&
                         user.role === 'CLIENT' && (
                           <DropdownMenuItem
                             onClick={() => handlePromoteUser(user.id)}
