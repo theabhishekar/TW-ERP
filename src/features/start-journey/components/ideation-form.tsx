@@ -16,6 +16,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Upload, CheckCircle, Edit3, X } from 'lucide-react';
+import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface IdeationFormData {
@@ -69,6 +70,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
   });
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [driveLink, setDriveLink] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (
@@ -79,16 +81,6 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
       ...prev,
       [field]: value
     }));
-  };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && file.size <= 10 * 1024 * 1024) {
-      // 10MB limit
-      setSelectedFile(file);
-    } else {
-      alert('File size must be less than 10MB');
-    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -913,40 +905,16 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
               </CardHeader>
               <CardContent className='space-y-4'>
                 {/* File Upload */}
-                <div className='space-y-2'>
-                  <Label htmlFor='fileUpload'>
-                    Do you wish to share any additional files?
-                  </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='fileUpload'
-                      type='file'
-                      onChange={handleFileChange}
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                      className='hidden'
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document.getElementById('fileUpload')?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload File</span>
-                    </Button>
-                    {selectedFile && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFile.name} (
-                        {(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
-                      </span>
-                    )}
-                  </div>
-                  <p className='text-muted-foreground text-xs'>
-                    Upload 1 supported file. Max 10 MB.
-                  </p>
-                </div>
+                <FileUploadWithDriveLink
+                  id='fileUpload'
+                  label='Do you wish to share any additional files?'
+                  accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
+                  file={selectedFile}
+                  driveLink={driveLink}
+                  onFileChange={setSelectedFile}
+                  onDriveLinkChange={setDriveLink}
+                  description='Upload 1 supported file. Max 100 MB.'
+                />
 
                 {/* Funding Source */}
                 <div className='space-y-3'>

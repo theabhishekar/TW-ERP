@@ -89,7 +89,7 @@ export default function ProductForm({
             label='Product Image'
             description='Upload a product image'
             config={{
-              maxSize: 5 * 1024 * 1024,
+              maxSize: 100 * 1024 * 1024,
               maxFiles: 4
             }}
           />

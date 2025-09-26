@@ -25,6 +25,7 @@ import {
   ChevronUp,
   Edit
 } from 'lucide-react';
+import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
 import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 import { FabProPart } from '@/types/dashboard';
@@ -93,6 +94,16 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     engineeringDesign: null
   });
 
+  const [driveLinks, setDriveLinks] = useState<{
+    advanced: string;
+    drawing2d: string;
+    engineeringDesign: string;
+  }>({
+    advanced: '',
+    drawing2d: '',
+    engineeringDesign: ''
+  });
+
   const [processSteps, setProcessSteps] = useState<ProcessStep[]>([
     { id: '1', step: '' },
     { id: '2', step: '' },
@@ -113,22 +124,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       ...prev,
       [field]: value
     }));
-  };
-
-  const handleFileChange = (
-    fileType: 'advanced' | 'drawing2d' | 'engineeringDesign',
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (file && file.size <= 10 * 1024 * 1024) {
-      // 10MB limit
-      setSelectedFiles((prev) => ({
-        ...prev,
-        [fileType]: file
-      }));
-    } else {
-      alert('File size must be less than 10MB');
-    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -153,9 +148,12 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // If QC is required, specific fields are mandatory
     if (formData.requiresQC === 'yes') {
-      if (!formData.qcNotes || !selectedFiles.drawing2d) {
+      if (
+        !formData.qcNotes ||
+        (!selectedFiles.drawing2d && !driveLinks.drawing2d)
+      ) {
         alert(
-          'When QC verification is "Yes", QC Notes & Remarks and 2D File are required.'
+          'When QC verification is "Yes", QC Notes & Remarks and 2D File (or drive link) are required.'
         );
         return;
       }
@@ -775,47 +773,26 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </div>
 
                 {/* Engineering Design File Upload */}
-                <div className='space-y-2'>
-                  <Label htmlFor='engineeringDesignUpload'>
-                    Add Engineering Design File
-                  </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='engineeringDesignUpload'
-                      type='file'
-                      onChange={(e) => handleFileChange('engineeringDesign', e)}
-                      accept='.pdf,.dwg,.dxf,.step,.stp,.iges,.igs,.jpg,.jpeg,.png'
-                      className='hidden'
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document
-                          .getElementById('engineeringDesignUpload')
-                          ?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload Design File</span>
-                    </Button>
-                    {selectedFiles.engineeringDesign && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.engineeringDesign.name} (
-                        {(
-                          selectedFiles.engineeringDesign.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                    )}
-                  </div>
-                  <p className='text-muted-foreground text-xs'>
-                    Optional - Upload engineering design files. Max 10 MB.
-                  </p>
-                </div>
+                <FileUploadWithDriveLink
+                  id='engineeringDesignUpload'
+                  label='Add Engineering Design File'
+                  accept='.pdf,.dwg,.dxf,.step,.stp,.iges,.igs,.jpg,.jpeg,.png'
+                  file={selectedFiles.engineeringDesign}
+                  driveLink={driveLinks.engineeringDesign}
+                  onFileChange={(file) =>
+                    setSelectedFiles((prev) => ({
+                      ...prev,
+                      engineeringDesign: file
+                    }))
+                  }
+                  onDriveLinkChange={(link) =>
+                    setDriveLinks((prev) => ({
+                      ...prev,
+                      engineeringDesign: link
+                    }))
+                  }
+                  description='Optional - Upload engineering design files. Max 100 MB.'
+                />
 
                 {/* QC Verification */}
                 <div className='space-y-3'>
@@ -863,44 +840,24 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     </div>
 
                     {/* 2D File Upload */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='drawing2dUpload'>Attach 2D File *</Label>
-                      <div className='flex items-center space-x-2'>
-                        <Input
-                          id='drawing2dUpload'
-                          type='file'
-                          onChange={(e) => handleFileChange('drawing2d', e)}
-                          accept='.pdf,.dwg,.dxf,.jpg,.jpeg,.png'
-                          className='hidden'
-                          required
-                        />
-                        <Button
-                          type='button'
-                          variant='outline'
-                          onClick={() =>
-                            document.getElementById('drawing2dUpload')?.click()
-                          }
-                          className='flex items-center space-x-2'
-                        >
-                          <Upload className='h-4 w-4' />
-                          <span>Upload 2D Drawing</span>
-                        </Button>
-                        {selectedFiles.drawing2d && (
-                          <span className='text-muted-foreground text-sm'>
-                            {selectedFiles.drawing2d.name} (
-                            {(
-                              selectedFiles.drawing2d.size /
-                              1024 /
-                              1024
-                            ).toFixed(2)}{' '}
-                            MB)
-                          </span>
-                        )}
-                      </div>
-                      <p className='text-muted-foreground text-xs'>
-                        Required when QC verification is "Yes". Max 10 MB.
-                      </p>
-                    </div>
+                    <FileUploadWithDriveLink
+                      id='drawing2dUpload'
+                      label='Attach 2D File'
+                      accept='.pdf,.dwg,.dxf,.jpg,.jpeg,.png'
+                      required
+                      file={selectedFiles.drawing2d}
+                      driveLink={driveLinks.drawing2d}
+                      onFileChange={(file) =>
+                        setSelectedFiles((prev) => ({
+                          ...prev,
+                          drawing2d: file
+                        }))
+                      }
+                      onDriveLinkChange={(link) =>
+                        setDriveLinks((prev) => ({ ...prev, drawing2d: link }))
+                      }
+                      description='Required when QC verification is "Yes". Max 100 MB.'
+                    />
                   </>
                 )}
 
@@ -962,45 +919,23 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     </div>
 
                     {/* Advanced Documentation Upload */}
-                    <div className='space-y-2'>
-                      <Label htmlFor='advancedUpload'>
-                        Upload Advanced Documentation
-                      </Label>
-                      <div className='flex items-center space-x-2'>
-                        <Input
-                          id='advancedUpload'
-                          type='file'
-                          onChange={(e) => handleFileChange('advanced', e)}
-                          accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
-                          className='hidden'
-                        />
-                        <Button
-                          type='button'
-                          variant='outline'
-                          onClick={() =>
-                            document.getElementById('advancedUpload')?.click()
-                          }
-                          className='flex items-center space-x-2'
-                        >
-                          <Upload className='h-4 w-4' />
-                          <span>Upload Advanced File</span>
-                        </Button>
-                        {selectedFiles.advanced && (
-                          <span className='text-muted-foreground text-sm'>
-                            {selectedFiles.advanced.name} (
-                            {(
-                              selectedFiles.advanced.size /
-                              1024 /
-                              1024
-                            ).toFixed(2)}{' '}
-                            MB)
-                          </span>
-                        )}
-                      </div>
-                      <p className='text-muted-foreground text-xs'>
-                        Optional - Upload additional documentation. Max 10 MB.
-                      </p>
-                    </div>
+                    <FileUploadWithDriveLink
+                      id='advancedUpload'
+                      label='Upload Advanced Documentation'
+                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
+                      file={selectedFiles.advanced}
+                      driveLink={driveLinks.advanced}
+                      onFileChange={(file) =>
+                        setSelectedFiles((prev) => ({
+                          ...prev,
+                          advanced: file
+                        }))
+                      }
+                      onDriveLinkChange={(link) =>
+                        setDriveLinks((prev) => ({ ...prev, advanced: link }))
+                      }
+                      description='Optional - Upload additional documentation. Max 100 MB.'
+                    />
 
                     {/* Recommended Process Flow Table */}
                     <div className='space-y-2'>

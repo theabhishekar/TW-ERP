@@ -16,6 +16,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
+import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface ProductionReadyFormData {
@@ -89,6 +90,14 @@ export default function ProductionReadyForm({
     bom: null,
     additional: null
   });
+
+  const [driveLinks, setDriveLinks] = useState<{
+    bom: string;
+    additional: string;
+  }>({
+    bom: '',
+    additional: ''
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Basic validation
@@ -148,14 +157,14 @@ export default function ProductionReadyForm({
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
-    if (file && file.size <= 10 * 1024 * 1024) {
+    if (file && file.size <= 100 * 1024 * 1024) {
       // 10MB limit
       setSelectedFiles((prev) => ({
         ...prev,
         [fileType]: file
       }));
     } else {
-      alert('File size must be less than 10MB');
+      // File size handled by FileUploadWithDriveLink component
     }
   };
 
@@ -1082,7 +1091,7 @@ export default function ProductionReadyForm({
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload Bill of Materials. Max 10 MB.
+                    Upload Bill of Materials. Max 100 MB.
                   </p>
                 </div>
               </CardContent>
@@ -1278,7 +1287,7 @@ export default function ProductionReadyForm({
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload supported files. Max 10 MB each.
+                    Upload supported files. Max 100 MB each.
                   </p>
                 </div>
 

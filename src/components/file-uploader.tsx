@@ -63,8 +63,8 @@ export interface FileUploaderProps
   /**
    * Maximum file size for the uploader.
    * @type number | undefined
-   * @default 1024 * 1024 * 2 // 2MB
-   * @example maxSize={1024 * 1024 * 2} // 2MB
+   * @default 1024 * 1024 * 100 // 100MB
+   * @example maxSize={1024 * 1024 * 100} // 100MB
    */
   maxSize?: DropzoneProps['maxSize'];
 
@@ -100,7 +100,7 @@ export function FileUploader(props: FileUploaderProps) {
     onUpload,
     progresses,
     accept = { 'image/*': [] },
-    maxSize = 1024 * 1024 * 2,
+    maxSize = 1024 * 1024 * 100,
     maxFiles = 1,
     multiple = false,
     disabled = false,
@@ -136,8 +136,17 @@ export function FileUploader(props: FileUploaderProps) {
       setFiles(updatedFiles);
 
       if (rejectedFiles.length > 0) {
-        rejectedFiles.forEach(({ file }) => {
-          toast.error(`File ${file.name} was rejected`);
+        rejectedFiles.forEach(({ file, errors }) => {
+          const isFileTooLarge = errors.some(
+            (error) => error.code === 'file-too-large'
+          );
+          if (isFileTooLarge) {
+            toast.error(
+              `File ${file.name} exceeds ${formatBytes(maxSize)} limit. Please provide a Google Drive or similar cloud storage link instead.`
+            );
+          } else {
+            toast.error(`File ${file.name} was rejected`);
+          }
         });
       }
 
@@ -233,11 +242,16 @@ export function FileUploader(props: FileUploaderProps) {
                     Drag {`'n'`} drop files here, or click to select files
                   </p>
                   <p className='text-muted-foreground/70 text-sm'>
-                    You can upload
+                    Upload{' '}
                     {maxFiles > 1
-                      ? ` ${maxFiles === Infinity ? 'multiple' : maxFiles}
-                      files (up to ${formatBytes(maxSize)} each)`
-                      : ` a file with ${formatBytes(maxSize)}`}
+                      ? `up to ${maxFiles === Infinity ? 'multiple' : maxFiles} files`
+                      : '1 supported file'}
+                    . Max {formatBytes(maxSize)}.
+                    <br />
+                    <span className='text-xs'>
+                      Files over {formatBytes(maxSize)}? Share a drive link
+                      instead.
+                    </span>
                   </p>
                 </div>
               </div>

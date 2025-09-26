@@ -16,6 +16,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Upload, CheckCircle, Edit3, X } from 'lucide-react';
+import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface POCFormData {
@@ -89,6 +90,16 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     featuresList: null,
     additional: null
   });
+
+  const [driveLinks, setDriveLinks] = useState<{
+    pocReference: string;
+    featuresList: string;
+    additional: string;
+  }>({
+    pocReference: '',
+    featuresList: '',
+    additional: ''
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (
@@ -115,14 +126,14 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
-    if (file && file.size <= 10 * 1024 * 1024) {
+    if (file && file.size <= 100 * 1024 * 1024) {
       // 10MB limit
       setSelectedFiles((prev) => ({
         ...prev,
         [fileType]: file
       }));
     } else {
-      alert('File size must be less than 10MB');
+      // File size handled by FileUploadWithDriveLink component
     }
   };
 
@@ -984,7 +995,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload 1 supported file. Max 10 MB.
+                    Upload 1 supported file. Max 100 MB.
                   </p>
                 </div>
 
@@ -1026,7 +1037,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload 1 supported file. Max 10 MB.
+                    Upload 1 supported file. Max 100 MB.
                   </p>
                 </div>
 
