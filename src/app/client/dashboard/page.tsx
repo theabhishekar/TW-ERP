@@ -92,10 +92,12 @@ export default async function ClientDashboard() {
           <div className='flex items-center gap-4'>
             {userData.projects.length > 0 && (
               <ClientStatusHistory
-                projects={userData.projects.map((p) => ({
-                  ...p,
-                  type: 'project' as const
-                }))}
+                projects={userData.projects.map(
+                  (p: (typeof userData.projects)[number]) => ({
+                    ...p,
+                    type: 'project' as const
+                  })
+                )}
                 userId={userData.id}
               />
             )}

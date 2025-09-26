@@ -140,19 +140,28 @@ export default async function InternalDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>Quick Action</CardTitle>
-            <Plus className='text-muted-foreground h-4 w-4' />
-          </CardHeader>
-          <CardContent>
-            <Link href='/services'>
-              <Button size='sm' className='w-full'>
-                Create Order
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+        {/* Hide Create Order quick action for internal/admin/manager roles */}
+        {!(
+          user.role === 'ADMIN' ||
+          user.role === 'MANAGER' ||
+          user.role === 'INTERNAL_USER'
+        ) && (
+          <Card>
+            <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+              <CardTitle className='text-sm font-medium'>
+                Quick Action
+              </CardTitle>
+              <Plus className='text-muted-foreground h-4 w-4' />
+            </CardHeader>
+            <CardContent>
+              <Link href='/services'>
+                <Button size='sm' className='w-full'>
+                  Create Order
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <div className='grid gap-6 md:grid-cols-1'>
@@ -164,22 +173,28 @@ export default async function InternalDashboard() {
           </CardHeader>
           <CardContent>
             <div className='space-y-3'>
-              {analytics.projectsByStatus.map((status) => (
-                <div
-                  key={status.status}
-                  className='flex items-center justify-between'
-                >
-                  <div className='flex items-center space-x-2'>
-                    <Badge
-                      className={statusColors[status.status]}
-                      variant='secondary'
-                    >
-                      {status.status.replace('_', ' ')}
-                    </Badge>
+              {analytics.projectsByStatus.map(
+                (status: { status: string; _count: { status: number } }) => (
+                  <div
+                    key={status.status}
+                    className='flex items-center justify-between'
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <Badge
+                        className={
+                          statusColors[
+                            status.status as keyof typeof statusColors
+                          ]
+                        }
+                        variant='secondary'
+                      >
+                        {status.status.replace('_', ' ')}
+                      </Badge>
+                    </div>
+                    <span className='font-medium'>{status._count.status}</span>
                   </div>
-                  <span className='font-medium'>{status._count.status}</span>
-                </div>
-              ))}
+                )
+              )}
             </div>
           </CardContent>
         </Card>
@@ -192,22 +207,28 @@ export default async function InternalDashboard() {
           </CardHeader>
           <CardContent>
             <div className='space-y-3'>
-              {analytics.ordersByStatus.map((status) => (
-                <div
-                  key={status.status}
-                  className='flex items-center justify-between'
-                >
-                  <div className='flex items-center space-x-2'>
-                    <Badge
-                      className={statusColors[status.status]}
-                      variant='secondary'
-                    >
-                      {status.status.replace('_', ' ')}
-                    </Badge>
+              {analytics.ordersByStatus.map(
+                (status: { status: string; _count: { status: number } }) => (
+                  <div
+                    key={status.status}
+                    className='flex items-center justify-between'
+                  >
+                    <div className='flex items-center space-x-2'>
+                      <Badge
+                        className={
+                          statusColors[
+                            status.status as keyof typeof statusColors
+                          ]
+                        }
+                        variant='secondary'
+                      >
+                        {status.status.replace('_', ' ')}
+                      </Badge>
+                    </div>
+                    <span className='font-medium'>{status._count.status}</span>
                   </div>
-                  <span className='font-medium'>{status._count.status}</span>
-                </div>
-              ))}
+                )
+              )}
             </div>
           </CardContent>
         </Card>

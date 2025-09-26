@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
                 }),
               text: async () => buffer.toString(),
               slice: (start?: number, end?: number) => buffer.slice(start, end)
-            } as File;
+            } as unknown as File;
           } catch (error) {
             console.error(`Failed to reconstruct file for key ${key}:`, error);
           }

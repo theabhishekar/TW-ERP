@@ -11,19 +11,26 @@ export interface PDFormSubmission {
   projectDuration?: string;
   briefOverview?: string;
   applicationUseCase?: string;
-  selectedFile?: {
-    name: string;
-    size: number;
-    type: string;
-    data: string;
-  } | null;
+  // selectedFile/selectedFiles may be File objects (from browser) or serialized objects containing base64 `data`.
+  selectedFile?:
+    | File
+    | {
+        name: string;
+        size: number;
+        type: string;
+        data: string;
+      }
+    | null;
   selectedFiles?: {
-    [key: string]: {
-      name: string;
-      size: number;
-      type: string;
-      data: string;
-    } | null;
+    [key: string]:
+      | File
+      | {
+          name: string;
+          size: number;
+          type: string;
+          data: string;
+        }
+      | null;
   } | null;
   // Add other fields as needed
   [key: string]: any; // Allow additional form fields
@@ -115,11 +122,14 @@ export const useFormIntegration = () => {
         console.log('🚀 Submitting project data:', {
           hasSelectedFile: !!payloadToSend.selectedFile,
           selectedFileInfo: payloadToSend.selectedFile
-            ? {
-                name: payloadToSend.selectedFile.name,
-                hasData: !!payloadToSend.selectedFile.data,
-                dataLength: payloadToSend.selectedFile.data?.length
-              }
+            ? (() => {
+                const sf = payloadToSend.selectedFile as any;
+                return {
+                  name: sf.name,
+                  hasData: !!sf.data,
+                  dataLength: sf.data?.length ?? null
+                };
+              })()
             : null,
           payloadKeys: Object.keys(payloadToSend)
         });
