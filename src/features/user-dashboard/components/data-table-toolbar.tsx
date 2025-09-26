@@ -6,6 +6,7 @@ import { Table } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DataTableViewOptions } from '@/components/ui/table/data-table-view-options';
+import { ClientOnly } from '@/components/client-only';
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -42,7 +43,9 @@ export function DataTableToolbar<TData>({
           </Button>
         )}
       </div>
-      <DataTableViewOptions table={table} />
+      <ClientOnly>
+        <DataTableViewOptions table={table} />
+      </ClientOnly>
     </div>
   );
 }

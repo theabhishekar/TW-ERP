@@ -18,23 +18,9 @@ export const crmIntakeSchema = z.object({
   phone: z.string().min(10, 'Phone number must be at least 10 digits'),
   organizationName: z.string().optional(),
 
-  // Purpose of Visit
-  purposeOfVisit: z
-    .array(
-      z.enum([
-        'PRODUCT_DEVELOPMENT',
-        'FABRICATION_MANUFACTURING',
-        'INCUBATION',
-        'LEARNING_DEVELOPMENT',
-        'EVENTS',
-        'COMMUNITY',
-        'EXPLORE_TWORKS',
-        'CAREERS_INTERNSHIPS',
-        'OTHER'
-      ])
-    )
-    .min(1, 'Please select at least one purpose'),
-  otherPurpose: z.string().optional(),
+  // Address Information
+  shippingAddress: z.string().min(1, 'Shipping address is required'),
+  billingAddress: z.string().min(1, 'Billing address is required'),
 
   // Project Description
   projectDescription: z

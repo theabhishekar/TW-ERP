@@ -33,18 +33,6 @@ const userTypeOptions = [
   { value: 'OTHER', label: 'Other' }
 ];
 
-const purposeOptions = [
-  { value: 'PRODUCT_DEVELOPMENT', label: 'Product Development' },
-  { value: 'FABRICATION_MANUFACTURING', label: 'Fabrication & Manufacturing' },
-  { value: 'INCUBATION', label: 'Incubation' },
-  { value: 'LEARNING_DEVELOPMENT', label: 'Learning & Development' },
-  { value: 'EVENTS', label: 'Events' },
-  { value: 'COMMUNITY', label: 'Community' },
-  { value: 'EXPLORE_TWORKS', label: 'Explore T-Works' },
-  { value: 'CAREERS_INTERNSHIPS', label: 'Careers & Internships' },
-  { value: 'OTHER', label: 'Other' }
-];
-
 const discoveryOptions = [
   { value: 'NEWSLETTER', label: 'Newsletter' },
   { value: 'SOCIAL_MEDIA', label: 'Social Media' },
@@ -67,19 +55,10 @@ export default function CRMIntakePage() {
     setValue,
     formState: { errors }
   } = useForm<CRMIntakeFormData>({
-    resolver: zodResolver(crmIntakeSchema),
-    defaultValues: {
-      purposeOfVisit:
-        service === 'fabrication'
-          ? ['FABRICATION_MANUFACTURING']
-          : service === 'product-development'
-            ? ['PRODUCT_DEVELOPMENT']
-            : []
-    }
+    resolver: zodResolver(crmIntakeSchema)
   });
 
   const selectedUserType = watch('userType');
-  const selectedPurposes = watch('purposeOfVisit') || [];
   const selectedDiscovery = watch('discoverySource');
 
   const onSubmit = async (data: CRMIntakeFormData) => {
@@ -224,49 +203,39 @@ export default function CRMIntakePage() {
                 </div>
               </div>
 
-              {/* Purpose of Visit */}
-              <div className='space-y-3'>
-                <Label>What brings you to T-Works today? *</Label>
+              {/* Address Information */}
+              <div className='grid grid-cols-1 gap-4'>
                 <div className='space-y-2'>
-                  {purposeOptions.map((option) => (
-                    <div
-                      key={option.value}
-                      className='flex items-center space-x-2'
-                    >
-                      <Checkbox
-                        id={option.value}
-                        checked={selectedPurposes.includes(option.value as any)}
-                        onCheckedChange={(checked) => {
-                          const current = watch('purposeOfVisit') || [];
-                          if (checked) {
-                            setValue('purposeOfVisit', [
-                              ...current,
-                              option.value as any
-                            ]);
-                          } else {
-                            setValue(
-                              'purposeOfVisit',
-                              current.filter((v) => v !== option.value)
-                            );
-                          }
-                        }}
-                      />
-                      <Label htmlFor={option.value}>{option.label}</Label>
-                    </div>
-                  ))}
-                </div>
-                {selectedPurposes.includes('OTHER') && (
-                  <Input
-                    {...register('otherPurpose')}
-                    placeholder='Please specify'
-                    className='mt-2'
+                  <Label htmlFor='shippingAddress'>Shipping Address</Label>
+                  <Textarea
+                    id='shippingAddress'
+                    {...register('shippingAddress')}
+                    placeholder='Enter your shipping address including street, city, state, and postal code'
+                    rows={3}
+                    className='resize-none'
                   />
-                )}
-                {errors.purposeOfVisit && (
-                  <p className='text-destructive text-sm'>
-                    {errors.purposeOfVisit.message}
-                  </p>
-                )}
+                  {errors.shippingAddress && (
+                    <p className='text-destructive text-sm'>
+                      {errors.shippingAddress.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className='space-y-2'>
+                  <Label htmlFor='billingAddress'>Billing Address</Label>
+                  <Textarea
+                    id='billingAddress'
+                    {...register('billingAddress')}
+                    placeholder='Enter your billing address including street, city, state, and postal code'
+                    rows={3}
+                    className='resize-none'
+                  />
+                  {errors.billingAddress && (
+                    <p className='text-destructive text-sm'>
+                      {errors.billingAddress.message}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Project Description */}

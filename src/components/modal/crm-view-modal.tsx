@@ -19,10 +19,10 @@ interface CRMIntakeData {
   email: string;
   phone: string;
   organizationName?: string;
+  shippingAddress?: string;
+  billingAddress?: string;
   userType: string;
   otherUserType?: string;
-  purposeOfVisit: string[];
-  otherPurpose?: string;
   projectDescription: string;
   discoverySource: string;
   otherSource?: string;
@@ -70,19 +70,6 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
       return otherUserType;
     }
     return userType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
-  };
-
-  const formatPurposeOfVisit = (purposes: string[], otherPurpose?: string) => {
-    const formatted = purposes.map((purpose) =>
-      purpose.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
-    );
-    if (purposes.includes('OTHER') && otherPurpose) {
-      const index = formatted.indexOf('Other');
-      if (index !== -1) {
-        formatted[index] = otherPurpose;
-      }
-    }
-    return formatted;
   };
 
   const formatDiscoverySource = (source: string, otherSource?: string) => {
@@ -182,6 +169,37 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
             </CardContent>
           </Card>
 
+          {/* Address Information */}
+          {(crmData.shippingAddress || crmData.billingAddress) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className='text-lg'>Address Information</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {crmData.shippingAddress && (
+                  <div>
+                    <p className='mb-1 text-sm font-medium text-gray-600'>
+                      Shipping Address
+                    </p>
+                    <p className='text-sm leading-relaxed whitespace-pre-line text-gray-700'>
+                      {crmData.shippingAddress}
+                    </p>
+                  </div>
+                )}
+                {crmData.billingAddress && (
+                  <div>
+                    <p className='mb-1 text-sm font-medium text-gray-600'>
+                      Billing Address
+                    </p>
+                    <p className='text-sm leading-relaxed whitespace-pre-line text-gray-700'>
+                      {crmData.billingAddress}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           {/* User Type */}
           <Card>
             <CardHeader>
@@ -191,25 +209,6 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
               <Badge variant='secondary' className='text-sm'>
                 {formatUserType(crmData.userType, crmData.otherUserType)}
               </Badge>
-            </CardContent>
-          </Card>
-
-          {/* Purpose of Visit */}
-          <Card>
-            <CardHeader>
-              <CardTitle className='text-lg'>Purpose of Visit</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className='flex flex-wrap gap-2'>
-                {formatPurposeOfVisit(
-                  crmData.purposeOfVisit,
-                  crmData.otherPurpose
-                ).map((purpose, index) => (
-                  <Badge key={index} variant='outline' className='text-sm'>
-                    {purpose}
-                  </Badge>
-                ))}
-              </div>
             </CardContent>
           </Card>
 

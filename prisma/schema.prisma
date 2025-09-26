@@ -23,18 +23,6 @@ enum UserType {
   OTHER
 }
 
-enum PurposeOfVisit {
-  PRODUCT_DEVELOPMENT
-  FABRICATION_MANUFACTURING
-  INCUBATION
-  LEARNING_DEVELOPMENT
-  EVENTS
-  COMMUNITY
-  EXPLORE_TWORKS
-  CAREERS_INTERNSHIPS
-  OTHER
-}
-
 enum DiscoverySource {
   NEWSLETTER
   SOCIAL_MEDIA
@@ -95,6 +83,9 @@ model User {
   supportRequestsCreated SupportRequest[] @relation("RequestedBy")
   supportRequestsAssigned SupportRequest[] @relation("AssignedTo")
 
+  // Status Change Relations
+  statusChanges StatusTransition[] @relation("StatusChangedBy")
+
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 }
@@ -142,13 +133,15 @@ model CRMIntake {
   phone             String
   organizationName  String?
 
+  // Address Information
+  shippingAddress   String?          @db.Text
+  billingAddress    String?          @db.Text
+
   // User Type Information
   userType          UserType
   otherUserType     String?
 
-  // Purpose and Project Information
-  purposeOfVisit    PurposeOfVisit[]
-  otherPurpose      String?
+  // Project Information
   projectDescription String          @db.Text
 
   // Discovery Information
@@ -184,12 +177,32 @@ model Project {
   formData        Json?
 
   orders          Order[]
+  statusTransitions StatusTransition[]
 
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   @@index([userId])
   @@index([projectNumber])
+}
+
+model StatusTransition {
+  id              String        @id @default(cuid())
+  projectId       String
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  fromStatus      ProjectStatus?  // null for initial status
+  toStatus        ProjectStatus
+  
+  changedById     String
+  changedBy       User          @relation("StatusChangedBy", fields: [changedById], references: [id])
+  
+  notes           String?       @db.Text
+  
+  createdAt       DateTime      @default(now())
+
+  @@index([projectId])
+  @@index([changedById])
 }
 
 model Order {

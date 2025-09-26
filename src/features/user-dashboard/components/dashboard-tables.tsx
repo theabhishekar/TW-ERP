@@ -10,7 +10,7 @@ import { DataTable } from './data-table';
 import { createPDColumns } from './pd-columns';
 import { createFabProColumns } from './fab-pro-columns';
 import FormViewModal from '@/components/modal/form-view-modal';
-import StatusUpdateModal from '@/components/modal/status-update-modal';
+import EnhancedStatusUpdateModal from '@/components/modal/enhanced-status-update-modal';
 import { SupportDialog } from './support-dialog';
 import {
   DashboardDataType,
@@ -18,6 +18,56 @@ import {
   FabProOrder,
   ProjectStatus
 } from '@/types/dashboard';
+
+// Status mapping between old dashboard types and new Prisma types
+type PrismaProjectStatus =
+  | 'DRAFT'
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'APPROVED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+const mapOldStatusToNew = (oldStatus: ProjectStatus): PrismaProjectStatus => {
+  switch (oldStatus) {
+    case 'RFQ Submitted':
+      return 'SUBMITTED';
+    case 'Quote Submitted':
+      return 'IN_REVIEW';
+    case 'Payment Pending':
+      return 'APPROVED';
+    case 'Fabrication':
+      return 'IN_PROGRESS';
+    case 'Complete':
+      return 'COMPLETED';
+    case 'Closed':
+      return 'COMPLETED';
+    default:
+      return 'SUBMITTED';
+  }
+};
+
+const mapNewStatusToOld = (newStatus: PrismaProjectStatus): ProjectStatus => {
+  switch (newStatus) {
+    case 'DRAFT':
+      return 'RFQ Submitted';
+    case 'SUBMITTED':
+      return 'RFQ Submitted';
+    case 'IN_REVIEW':
+      return 'Quote Submitted';
+    case 'APPROVED':
+      return 'Payment Pending';
+    case 'IN_PROGRESS':
+      return 'Fabrication';
+    case 'COMPLETED':
+      return 'Complete';
+    case 'CANCELLED':
+      return 'Closed';
+    default:
+      return 'RFQ Submitted';
+  }
+};
 
 export default function DashboardTables() {
   const {
@@ -296,17 +346,23 @@ export default function DashboardTables() {
         type={modalType}
       />
 
-      {/* Status Update Modal */}
-      <StatusUpdateModal
+      {/* Enhanced Status Update Modal */}
+      <EnhancedStatusUpdateModal
         isOpen={showStatusModal}
         onClose={handleCloseStatusModal}
-        currentStatus={selectedStatusItem?.status || 'RFQ Submitted'}
-        onStatusUpdate={handleStatusChange}
-        itemName={
+        currentStatus={mapOldStatusToNew(
+          selectedStatusItem?.status || 'RFQ Submitted'
+        )}
+        projectId={selectedStatusItem?.id || ''}
+        onStatusUpdate={(newStatus) =>
+          handleStatusChange(mapNewStatusToOld(newStatus))
+        }
+        projectName={
           statusModalType === 'PD'
             ? (selectedStatusItem as PDProject)?.projectName || 'Project'
             : (selectedStatusItem as FabProOrder)?.orderName || 'Order'
         }
+        userRole={user?.role}
       />
 
       {/* Support Dialog */}

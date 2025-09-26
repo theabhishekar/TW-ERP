@@ -19,6 +19,7 @@ import {
   Clock
 } from 'lucide-react';
 import { redirect } from 'next/navigation';
+import { ClientStatusHistory } from '@/components/client-status-history';
 
 async function getUserData(userId: string) {
   const user = await db.user.findUnique({
@@ -79,13 +80,26 @@ export default async function ClientDashboard() {
   return (
     <div className='container mx-auto px-4 py-10'>
       <div className='mb-8'>
-        <div>
-          <h1 className='mb-2 text-3xl font-bold'>
-            Welcome, {userData.firstName} {userData.lastName}
-          </h1>
-          <p className='text-muted-foreground'>
-            Manage your projects and track your orders
-          </p>
+        <div className='flex items-center justify-between'>
+          <div>
+            <h1 className='mb-2 text-3xl font-bold'>
+              Welcome, {userData.firstName} {userData.lastName}
+            </h1>
+            <p className='text-muted-foreground'>
+              Manage your projects and track your orders
+            </p>
+          </div>
+          <div className='flex items-center gap-4'>
+            {userData.projects.length > 0 && (
+              <ClientStatusHistory
+                projects={userData.projects.map((p) => ({
+                  ...p,
+                  type: 'project' as const
+                }))}
+                userId={userData.id}
+              />
+            )}
+          </div>
         </div>
       </div>
 
