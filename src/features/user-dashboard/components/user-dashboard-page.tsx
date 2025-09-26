@@ -11,15 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  FileText,
-  Package,
-  BarChart3,
-  TrendingUp,
-  Clock,
-  Plus,
-  Kanban
-} from 'lucide-react';
+import { FileText, Package, BarChart3, TrendingUp, Clock } from 'lucide-react';
 import Link from 'next/link';
 import DashboardTables from './dashboard-tables';
 import { useDashboardStore } from '../store/dashboard-store';
@@ -101,14 +93,6 @@ export default function UserDashboardPage() {
             </p>
           </div>
           <div className='flex items-center gap-2'>
-            {user?.role === 'CLIENT' && (
-              <Link href='/dashboard/kanban'>
-                <Button variant='outline'>
-                  <Kanban className='mr-2 h-4 w-4' />
-                  Stages
-                </Button>
-              </Link>
-            )}
             {/* Status History button for clients with projects or orders */}
             {user?.role === 'CLIENT' &&
               (pdProjects.length > 0 || fabProOrders.length > 0) && (
@@ -130,15 +114,6 @@ export default function UserDashboardPage() {
                   userId={user.id}
                 />
               )}
-            {/* Hide New Project button for disabled users */}
-            {!user?.isDisabled && (
-              <Link href='/dashboard/start-journey'>
-                <Button>
-                  <Plus className='mr-2 h-4 w-4' />
-                  New Project
-                </Button>
-              </Link>
-            )}
           </div>
         </div>
 

@@ -4,7 +4,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileText, Package, BarChart3 } from 'lucide-react';
+import { FileText, Package, BarChart3, Kanban, Plus } from 'lucide-react';
+import Link from 'next/link';
 import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
 import { createPDColumns } from './pd-columns';
@@ -257,6 +258,26 @@ export default function DashboardTables() {
               {fabProOrders.length}
             </Badge>
           </Button>
+        </div>
+
+        <div className='flex items-center gap-2'>
+          {user?.role === 'CLIENT' && (
+            <Link href='/dashboard/kanban'>
+              <Button variant='outline'>
+                <Kanban className='mr-2 h-4 w-4' />
+                Stages
+              </Button>
+            </Link>
+          )}
+          {/* Hide New Project button for disabled users */}
+          {!user?.isDisabled && (
+            <Link href='/dashboard/start-journey'>
+              <Button>
+                <Plus className='mr-2 h-4 w-4' />
+                New Project
+              </Button>
+            </Link>
+          )}
         </div>
 
         {/* Clear button for testing - remove after production */}
