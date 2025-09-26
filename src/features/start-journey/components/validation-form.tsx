@@ -216,37 +216,37 @@ export default function ValidationForm({
   // Acknowledgment Popup Component
   const AcknowledgmentPopup = () => (
     <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
-      <div className='mx-4 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg'>
+      <div className='bg-background mx-4 w-full max-w-lg rounded-lg border p-6 shadow-lg'>
         <div className='mb-6 text-center'>
-          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
+          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30'>
             <CheckCircle className='h-8 w-8 text-green-500' />
           </div>
-          <h2 className='mb-2 text-xl font-semibold text-gray-900'>
+          <h2 className='text-foreground mb-2 text-xl font-semibold'>
             Application Submitted Successfully!
           </h2>
-          <p className='text-sm text-gray-600'>
+          <p className='text-muted-foreground text-sm'>
             Your validation application has been submitted. We&apos;ll review
             your application and get back to you soon.
           </p>
         </div>
 
-        <div className='mb-6 space-y-3 rounded-lg bg-gray-50 p-4'>
-          <h3 className='font-medium text-gray-900'>What happens next?</h3>
-          <ul className='space-y-2 text-sm text-gray-600'>
+        <div className='bg-muted/50 mb-6 space-y-3 rounded-lg p-4'>
+          <h3 className='text-foreground font-medium'>What happens next?</h3>
+          <ul className='text-muted-foreground space-y-2 text-sm'>
             <li className='flex items-start space-x-2'>
-              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
               <span>
                 Our team will review your application within 2-3 business days
               </span>
             </li>
             <li className='flex items-start space-x-2'>
-              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
               <span>
                 You will receive an email notification with the review status
               </span>
             </li>
             <li className='flex items-start space-x-2'>
-              <span className='mt-1 h-1.5 w-1.5 rounded-full bg-gray-400'></span>
+              <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
               <span>Track your application status in your User Dashboard</span>
             </li>
           </ul>

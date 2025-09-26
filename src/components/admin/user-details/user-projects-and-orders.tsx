@@ -8,7 +8,7 @@ import { FileText, Package } from 'lucide-react';
 import { DataTable } from '@/features/user-dashboard/components/data-table';
 import { createPDColumns } from '@/features/user-dashboard/components/pd-columns';
 import { createFabProColumns } from '@/features/user-dashboard/components/fab-pro-columns';
-import FormViewModal from '@/components/modal/form-view-modal';
+// FormViewModal import removed - now using dedicated page
 import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { SupportDialog } from '@/features/user-dashboard/components/support-dialog';
 import { PDProject, FabProOrder, ProjectStatus } from '@/types/dashboard';
@@ -38,12 +38,7 @@ export function UserProjectsAndOrders({
     setOrders(initialOrders);
   }, [initialProjects, initialOrders]);
 
-  // Modal states
-  const [showFormModal, setShowFormModal] = useState(false);
-  const [selectedFormData, setSelectedFormData] = useState<
-    PDProject | FabProOrder | null
-  >(null);
-  const [modalType, setModalType] = useState<'PD' | 'FAB_PRO'>('PD');
+  // Modal states removed - now using dedicated page
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedStatusItem, setSelectedStatusItem] = useState<
     PDProject | FabProOrder | null
@@ -63,9 +58,8 @@ export function UserProjectsAndOrders({
     data: PDProject | FabProOrder,
     type: 'PD' | 'FAB_PRO'
   ) => {
-    setSelectedFormData(data);
-    setModalType(type);
-    setShowFormModal(true);
+    const routeType = type === 'PD' ? 'pd' : 'fab-pro';
+    window.location.href = `/dashboard/form-view/${routeType}/${data.id}`;
   };
 
   const handleStatusUpdate = (
@@ -86,10 +80,7 @@ export function UserProjectsAndOrders({
     setShowSupportDialog(true);
   };
 
-  const handleCloseModal = () => {
-    setShowFormModal(false);
-    setSelectedFormData(null);
-  };
+  // handleCloseModal removed - no longer needed
 
   const handleCloseStatusModal = () => {
     setShowStatusModal(false);
@@ -227,15 +218,7 @@ export function UserProjectsAndOrders({
         )}
       </CardContent>
 
-      {/* Modals */}
-      {showFormModal && selectedFormData && (
-        <FormViewModal
-          isOpen={showFormModal}
-          onClose={handleCloseModal}
-          data={selectedFormData}
-          type={modalType}
-        />
-      )}
+      {/* Form View Modal removed - now using dedicated page */}
 
       {showStatusModal && selectedStatusItem && (
         <StatusUpdateModal

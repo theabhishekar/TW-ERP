@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { DataTable } from '@/features/user-dashboard/components/data-table';
 import { createPDColumns } from '@/features/user-dashboard/components/pd-columns';
-import FormSubmissionModal from '@/components/modal/form-submission-modal';
+// FormSubmissionModal import removed - now using dedicated page
 import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { SupportDialog } from '@/features/user-dashboard/components/support-dialog';
 import { PDProject } from '@/types/dashboard';
@@ -13,10 +13,7 @@ interface UserProjectsTableProps {
 }
 
 export function UserProjectsTable({ projects }: UserProjectsTableProps) {
-  const [showFormModal, setShowFormModal] = useState(false);
-  const [selectedFormData, setSelectedFormData] = useState<PDProject | null>(
-    null
-  );
+  // Modal state removed - now using dedicated page
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedStatusItem, setSelectedStatusItem] =
     useState<PDProject | null>(null);
@@ -25,8 +22,7 @@ export function UserProjectsTable({ projects }: UserProjectsTableProps) {
     useState<PDProject | null>(null);
 
   const handleViewForm = (project: PDProject) => {
-    setSelectedFormData(project);
-    setShowFormModal(true);
+    window.location.href = `/dashboard/form-view/pd/${project.id}`;
   };
 
   const handleStatusUpdate = (project: PDProject) => {
@@ -39,10 +35,7 @@ export function UserProjectsTable({ projects }: UserProjectsTableProps) {
     setShowSupportDialog(true);
   };
 
-  const handleCloseModal = () => {
-    setShowFormModal(false);
-    setSelectedFormData(null);
-  };
+  // handleCloseModal removed - no longer needed
 
   const handleCloseStatusModal = () => {
     setShowStatusModal(false);
@@ -70,15 +63,7 @@ export function UserProjectsTable({ projects }: UserProjectsTableProps) {
         searchPlaceholder='Search projects...'
       />
 
-      {/* Modals */}
-      {showFormModal && selectedFormData && (
-        <FormSubmissionModal
-          isOpen={showFormModal}
-          onClose={handleCloseModal}
-          data={selectedFormData}
-          type='PD'
-        />
-      )}
+      {/* Form View Modal removed - now using dedicated page */}
 
       {showStatusModal && selectedStatusItem && (
         <StatusUpdateModal
