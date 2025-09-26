@@ -940,23 +940,20 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       <Label>Recommended Process Flow for Fabrication</Label>
                       <div className='overflow-hidden rounded-lg border'>
                         <table className='w-full'>
-                          <thead className='bg-gray-50'>
+                          <thead className='bg-muted/50'>
                             <tr>
-                              <th className='px-4 py-2 text-left text-sm font-medium'>
+                              <th className='text-foreground px-4 py-2 text-left text-sm font-medium'>
                                 Step
                               </th>
-                              <th className='px-4 py-2 text-left text-sm font-medium'>
+                              <th className='text-foreground px-4 py-2 text-left text-sm font-medium'>
                                 Process Description
-                              </th>
-                              <th className='px-4 py-2 text-center text-sm font-medium'>
-                                Action
                               </th>
                             </tr>
                           </thead>
                           <tbody>
                             {processSteps.map((step, index) => (
                               <tr key={step.id} className='border-t'>
-                                <td className='px-4 py-2 text-sm font-medium'>
+                                <td className='text-foreground px-4 py-2 text-sm font-medium'>
                                   Step {index + 1}
                                 </td>
                                 <td className='px-4 py-2'>
@@ -968,26 +965,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                                       setProcessSteps(newSteps);
                                     }}
                                     placeholder={`Enter step ${index + 1} description`}
-                                    className='border-0 focus:ring-0'
+                                    className='border-0 bg-transparent focus:ring-0'
                                   />
-                                </td>
-                                <td className='px-4 py-2 text-center'>
-                                  {processSteps.length > 4 && (
-                                    <Button
-                                      type='button'
-                                      variant='ghost'
-                                      size='sm'
-                                      onClick={() => {
-                                        setProcessSteps(
-                                          processSteps.filter(
-                                            (_, i) => i !== index
-                                          )
-                                        );
-                                      }}
-                                    >
-                                      <Trash2 className='h-4 w-4 text-red-500' />
-                                    </Button>
-                                  )}
                                 </td>
                               </tr>
                             ))}
