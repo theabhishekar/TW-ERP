@@ -105,6 +105,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [showAdvanceForm, setShowAdvanceForm] = useState(false);
   const [editingFormId, setEditingFormId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmittingMultipleParts, setIsSubmittingMultipleParts] =
+    useState(false);
 
   const handleInputChange = (field: keyof FabProFormData, value: string) => {
     setFormData((prev) => ({
@@ -1271,7 +1273,42 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <CardTitle>Recorded Parts</CardTitle>
                     <Button
                       onClick={async () => {
+                        if (isSubmittingMultipleParts) return;
+
+                        setIsSubmittingMultipleParts(true);
                         try {
+                          // Send email for each recorded form
+                          const { sendFabProFormEmailViaAPI } = await import(
+                            '@/lib/utils/fab-pro-email-utils'
+                          );
+
+                          for (const record of recordedForms) {
+                            try {
+                              // Prepare files object for each part
+                              const files: { [key: string]: File | null } = {
+                                engineeringDesign:
+                                  record.selectedFiles.engineeringDesign,
+                                drawing2d: record.selectedFiles.drawing2d,
+                                advanced: record.selectedFiles.advanced
+                              };
+
+                              // Send email for this part
+                              await sendFabProFormEmailViaAPI(
+                                record.formData,
+                                files
+                              );
+                              console.log(
+                                `FAB & PRO email sent for part: ${record.formData.partName}`
+                              );
+                            } catch (emailError) {
+                              console.error(
+                                `Failed to send email for part ${record.formData.partName}:`,
+                                emailError
+                              );
+                              // Continue with other parts even if one email fails
+                            }
+                          }
+
                           // Convert recorded forms to parts
                           const parts = recordedForms.map((record) => ({
                             partName: record.formData.partName,
@@ -1327,11 +1364,14 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         } catch (error) {
                           console.error('Error submitting order:', error);
                           alert('Failed to submit order. Please try again.');
+                        } finally {
+                          setIsSubmittingMultipleParts(false);
                         }
                       }}
                       variant='default'
+                      disabled={isSubmittingMultipleParts}
                     >
-                      Submit
+                      {isSubmittingMultipleParts ? 'Submitting...' : 'Submit'}
                     </Button>
                   </div>
                 </CardHeader>

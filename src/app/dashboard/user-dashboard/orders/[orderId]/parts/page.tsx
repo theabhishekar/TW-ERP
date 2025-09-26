@@ -264,7 +264,7 @@ export default function OrderPartsDetailsPage() {
                             .filter((step: any) => step.step?.trim())
                             .map((step: any, stepIndex: number) => (
                               <div
-                                key={step.id || stepIndex}
+                                key={`${part.id}-step-${stepIndex}`}
                                 className='flex items-start gap-3'
                               >
                                 <Badge
