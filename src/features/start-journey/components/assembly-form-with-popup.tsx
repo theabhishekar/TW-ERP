@@ -550,7 +550,7 @@ export default function AssemblyFormWithPopup({
     </div>
   );
 
-  // Review Page Component (simplified for brevity)
+  // Review Page Component - Complete ordered review
   const ReviewPage = () => (
     <div className='space-y-6'>
       <div className='flex items-center space-x-4'>
@@ -571,59 +571,252 @@ export default function AssemblyFormWithPopup({
         </div>
       </div>
 
+      {/* Assembly Summary */}
       <Card>
         <CardHeader>
           <CardTitle className='flex items-center space-x-2'>
             <CheckCircle className='h-5 w-5 text-green-500' />
-            <span>Assembly Components ({formData.items.length} items)</span>
+            <span>Assembly Summary</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className='space-y-4'>
+          <div className='grid grid-cols-2 gap-4 text-sm'>
+            <div>
+              <span className='text-muted-foreground'>Total Components:</span>
+              <p className='text-lg font-semibold'>{formData.items.length}</p>
+            </div>
+            <div>
+              <span className='text-muted-foreground'>Disclaimer Status:</span>
+              <p className='flex items-center gap-2 font-medium'>
+                {formData.disclaimerAgreed ? (
+                  <>
+                    <CheckCircle className='h-4 w-4 text-green-500' />
+                    <span className='text-green-600'>Agreed</span>
+                  </>
+                ) : (
+                  <>
+                    <span className='h-4 w-4 text-red-500'>✗</span>
+                    <span className='text-red-600'>Not agreed</span>
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Detailed Component Review */}
+      <Card>
+        <CardHeader>
+          <CardTitle className='flex items-center space-x-2'>
+            <CheckCircle className='h-5 w-5 text-green-500' />
+            <span>Assembly Components Detail</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className='space-y-6'>
             {formData.items.map((item, index) => (
-              <div key={item.id} className='rounded-lg border p-4'>
-                <div className='grid grid-cols-2 gap-4 text-sm md:grid-cols-4'>
-                  <div>
-                    <span className='text-muted-foreground'>
-                      Item #{index + 1}
-                    </span>
-                    <p className='font-medium'>{item.itemNo || 'Not set'}</p>
-                  </div>
-                  <div>
-                    <span className='text-muted-foreground'>Part Name</span>
-                    <p className='font-medium'>{item.partName || 'Not set'}</p>
-                  </div>
-                  <div>
-                    <span className='text-muted-foreground'>Type</span>
-                    <Badge
-                      variant='secondary'
-                      className={
-                        item.type === 'Manufactured'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-blue-100 text-blue-800'
-                      }
-                    >
-                      {item.type}
-                    </Badge>
-                  </div>
-                  <div>
-                    <span className='text-muted-foreground'>Quantity</span>
-                    <p className='font-medium'>
-                      {item.qty} {item.unitsForQty}
-                    </p>
+              <div key={item.id} className='space-y-4 rounded-lg border p-6'>
+                <div className='flex items-center justify-between border-b pb-3'>
+                  <h3 className='text-lg font-semibold'>
+                    Component #{index + 1}
+                  </h3>
+                  <Badge
+                    variant='outline'
+                    className={
+                      item.type === 'Manufactured'
+                        ? 'border-green-200 bg-green-100 text-green-800'
+                        : 'border-blue-200 bg-blue-100 text-blue-800'
+                    }
+                  >
+                    {item.type}
+                  </Badge>
+                </div>
+
+                {/* Basic Information Section */}
+                <div>
+                  <h4 className='mb-3 font-medium'>Basic Information</h4>
+                  <div className='grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Item No.
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.itemNo || 'Not specified'}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Category / Sub-Assembly
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.categorySubAssembly || 'Not specified'}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Part Name
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.partName || 'Not specified'}
+                      </p>
+                    </div>
+                    <div className='md:col-span-1'>
+                      <Label className='text-muted-foreground font-medium'>
+                        Part Description / Specifications
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.partDescription || 'Not specified'}
+                      </p>
+                    </div>
                   </div>
                 </div>
+
+                {/* Manufacturing & Process Details */}
+                <div>
+                  <h4 className='mb-3 font-medium'>
+                    Manufacturing & Process Details
+                  </h4>
+                  <div className='grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Type
+                      </Label>
+                      <p className='mt-1 font-medium'>{item.type}</p>
+                    </div>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Process / Vendor
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.processVendor || 'Not specified'}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Model Number for Reference
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.modelNumber || 'Not specified'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quantity Information */}
+                <div>
+                  <h4 className='mb-3 font-medium'>Quantity Information</h4>
+                  <div className='grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Quantity
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.qty || 'Not specified'}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Units for QTY
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.unitsForQty || 'Not specified'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Advanced Requirements (Optional) */}
+                {(item.packagingRequirements || item.specialCertifications) && (
+                  <div>
+                    <h4 className='mb-3 font-medium'>Advanced Requirements</h4>
+                    <div className='space-y-3 text-sm'>
+                      {item.packagingRequirements && (
+                        <div>
+                          <Label className='text-muted-foreground font-medium'>
+                            Packaging Requirements
+                          </Label>
+                          <p className='bg-muted/50 mt-1 rounded-md border p-3 font-medium'>
+                            {item.packagingRequirements}
+                          </p>
+                        </div>
+                      )}
+                      {item.specialCertifications && (
+                        <div>
+                          <Label className='text-muted-foreground font-medium'>
+                            Special Certifications / Standards
+                          </Label>
+                          <p className='bg-muted/50 mt-1 rounded-md border p-3 font-medium'>
+                            {item.specialCertifications}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </CardContent>
       </Card>
 
+      {/* Disclaimer Review */}
+      <Card>
+        <CardHeader>
+          <CardTitle className='flex items-center space-x-2'>
+            <CheckCircle className='h-5 w-5 text-green-500' />
+            <span>Disclaimer Agreement</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className='bg-muted rounded-lg p-4'>
+            <p className='text-muted-foreground mb-4 text-sm leading-relaxed'>
+              The deliverables provided at this stage—research documentation,
+              product requirement definitions, and architectural diagrams—are
+              intended solely to help define and structure your project
+              requirements. These outputs do not represent a finalized product
+              but serve as a foundation to assess feasibility and enable
+              progression to the next stage. By engaging with this process, you
+              acknowledge that the current scope is limited to these preparatory
+              deliverables for product development.
+            </p>
+            <div className='flex items-center gap-2'>
+              {formData.disclaimerAgreed ? (
+                <>
+                  <CheckCircle className='h-4 w-4 text-green-500' />
+                  <span className='font-medium text-green-600'>
+                    Agreement confirmed
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className='h-4 w-4 text-red-500'>✗</span>
+                  <span className='font-medium text-red-600'>
+                    Agreement required
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Action Buttons */}
       <div className='flex justify-between'>
-        <Button variant='outline' onClick={() => setCurrentStep('form')}>
+        <Button
+          variant='outline'
+          onClick={() => setCurrentStep('form')}
+          className='flex items-center gap-2'
+        >
+          <Edit className='h-4 w-4' />
           Back to Edit
         </Button>
-        <Button onClick={handleConfirmSubmit} disabled={isSubmitting}>
+        <Button
+          onClick={handleConfirmSubmit}
+          disabled={isSubmitting}
+          className='flex items-center gap-2'
+        >
+          <CheckCircle className='h-4 w-4' />
           {isSubmitting ? 'Submitting...' : 'Confirm & Submit'}
         </Button>
       </div>
