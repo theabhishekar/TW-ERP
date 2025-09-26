@@ -10,6 +10,19 @@ export default function ProductDevelopmentPage() {
   return (
     <PageContainer scrollable>
       <div className='mx-auto w-full max-w-4xl space-y-8 py-8'>
+        {/* Top Action Button */}
+        <div className='text-center'>
+          <Link href='/dashboard/start-journey?type=PD&stage=select'>
+            <Button
+              size='lg'
+              className='mb-8 bg-blue-600 px-8 py-4 text-lg hover:bg-blue-700'
+            >
+              <Lightbulb className='mr-3 h-6 w-6' />
+              Product Development
+            </Button>
+          </Link>
+        </div>
+
         {/* Main PD Button */}
         <div className='text-center'>
           <div className='mb-6 inline-flex h-32 w-32 items-center justify-center rounded-full bg-blue-100'>
@@ -105,23 +118,6 @@ export default function ProductDevelopmentPage() {
             </div>
           </CardContent>
         </Card>
-
-        {/* CTA Section */}
-        <div className='space-y-4 text-center'>
-          <h2 className='text-2xl font-bold text-gray-900'>
-            Ready to Start Your Product Development Journey?
-          </h2>
-          <p className='text-gray-600'>
-            Begin your innovation journey with our structured product
-            development process
-          </p>
-          <Link href='/dashboard/start-journey?type=PD'>
-            <Button size='lg' className='bg-blue-600 hover:bg-blue-700'>
-              <Cog className='mr-2 h-5 w-5' />
-              Start PD Journey
-            </Button>
-          </Link>
-        </div>
       </div>
     </PageContainer>
   );

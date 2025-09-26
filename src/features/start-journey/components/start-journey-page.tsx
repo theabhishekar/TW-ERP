@@ -98,8 +98,19 @@ export default function StartJourneyPage() {
   // Handle URL parameters to auto-select journey type
   useEffect(() => {
     const type = searchParams.get('type');
+    const stage = searchParams.get('stage');
+
     if (type === 'PD' || type === 'FAB_PRO') {
       setSelectedJourney(type);
+
+      // If stage=select is passed, directly show the stages page
+      if (stage === 'select') {
+        if (type === 'PD') {
+          setShowPDStages(true);
+        } else if (type === 'FAB_PRO') {
+          setShowFabProStages(true);
+        }
+      }
     }
   }, [searchParams]);
   const [showPDStages, setShowPDStages] = useState(false);
