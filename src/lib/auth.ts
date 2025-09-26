@@ -184,7 +184,7 @@ export async function requireActiveUser() {
 
   if (user.isDisabled) {
     throw new Error(
-      'Account suspended. Your account has been suspended by an administrator. Please contact support for assistance.'
+      'Account disabled. Your account has been disabled by an administrator. Please contact support for assistance.'
     );
   }
 

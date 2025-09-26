@@ -111,7 +111,7 @@ export default function AppSidebar() {
                     return false;
                   }
 
-                  // Hide "Start journey" for suspended users
+                  // Hide "Start journey" for disabled users
                   if (user?.isDisabled && item.title === 'Start journey') {
                     return false;
                   }
