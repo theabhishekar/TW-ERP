@@ -165,7 +165,10 @@ export default function OrderPartsDetailsPage() {
           </div>
 
           {parts.map((part, index) => (
-            <Card key={part.id} className='border-l-4 border-l-blue-500'>
+            <Card
+              key={`${part.id}-${index}`}
+              className='border-l-4 border-l-blue-500'
+            >
               <CardHeader className='pb-3'>
                 <CardTitle className='flex items-center gap-2 text-lg'>
                   <Package className='h-4 w-4' />
