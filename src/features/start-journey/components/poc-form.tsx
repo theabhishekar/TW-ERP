@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, X } from 'lucide-react';
+import { ArrowLeft, Upload, CheckCircle, Edit3, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface POCFormData {
@@ -303,10 +303,10 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
           variant='outline'
           size='sm'
           onClick={handleBackToEdit}
-          className='flex items-center'
-          aria-label='Back to edit'
+          className='flex items-center space-x-2'
         >
-          <ArrowLeft className='h-4 w-4' />
+          <Edit3 className='h-4 w-4' />
+          <span>Back to Edit</span>
         </Button>
         <div>
           <h1 className='text-3xl font-bold'>Review Your POC Submission</h1>
@@ -594,10 +594,18 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
         {/* Action Buttons */}
         <div className='flex justify-between pt-6'>
-          <Button variant='outline' onClick={onBack}>
-            Cancel
+          <Button
+            variant='outline'
+            onClick={handleBackToEdit}
+            className='flex items-center space-x-2'
+          >
+            <Edit3 className='h-4 w-4' />
+            <span>Back to Edit</span>
           </Button>
           <div className='space-x-4'>
+            <Button variant='outline' onClick={onBack}>
+              Cancel
+            </Button>
             <Button
               onClick={handleFinalSubmit}
               disabled={isSubmitting}
