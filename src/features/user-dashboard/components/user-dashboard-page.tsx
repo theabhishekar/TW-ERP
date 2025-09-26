@@ -93,6 +93,15 @@ export default function UserDashboardPage() {
             </p>
           </div>
           <div className='flex items-center gap-2'>
+            {/* Client Projects button for INTERNAL users */}
+            {user?.role === 'INTERNAL_USER' && (
+              <Link href='/internal/client-projects'>
+                <Button variant='outline'>
+                  <FileText className='mr-2 h-4 w-4' />
+                  Client Projects
+                </Button>
+              </Link>
+            )}
             {/* Status History button for clients with projects or orders */}
             {user?.role === 'CLIENT' &&
               (pdProjects.length > 0 || fabProOrders.length > 0) && (
