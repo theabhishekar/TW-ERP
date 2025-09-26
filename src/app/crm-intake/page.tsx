@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -60,6 +60,31 @@ export default function CRMIntakePage() {
       projectDescription: ''
     }
   });
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (response.ok) {
+          const data = await response.json();
+          const user = data.user;
+
+          // Pre-populate form fields if user data exists
+          const fullName =
+            user.firstName && user.lastName
+              ? `${user.firstName} ${user.lastName}`
+              : user.firstName || user.lastName || '';
+
+          if (fullName) setValue('fullName', fullName);
+          if (user.email) setValue('email', user.email);
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      }
+    };
+
+    fetchUserData();
+  }, [setValue]);
 
   const selectedUserType = watch('userType');
   const selectedDiscovery = watch('discoverySource');
