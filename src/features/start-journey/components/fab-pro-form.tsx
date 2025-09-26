@@ -104,6 +104,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [showTableView, setShowTableView] = useState(false);
   const [showAdvanceForm, setShowAdvanceForm] = useState(false);
   const [editingFormId, setEditingFormId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (field: keyof FabProFormData, value: string) => {
     setFormData((prev) => ({
@@ -162,9 +163,64 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     setCurrentStep('review');
   };
 
-  const handleFinalSubmit = () => {
-    // Just show acknowledgment, the actual submission will be handled by onSubmit
+  const handleFinalSubmit = async () => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    let emailSent = false;
+
+    try {
+      // Send email with form data and attachments
+      const { sendFabProFormEmailViaAPI } = await import(
+        '@/lib/utils/fab-pro-email-utils'
+      );
+
+      // Prepare files object with proper typing
+      const files: { [key: string]: File | null } = {
+        engineeringDesign: selectedFiles.engineeringDesign,
+        drawing2d: selectedFiles.drawing2d,
+        advanced: selectedFiles.advanced
+      };
+
+      // Send email
+      await sendFabProFormEmailViaAPI(formData, files);
+      emailSent = true;
+      console.log('FAB & PRO form email sent successfully');
+    } catch (error) {
+      console.error('Failed to send FAB & PRO form email:', error);
+
+      // Check if it's a critical error that should stop submission
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+
+      if (errorMessage.includes('Unauthorized')) {
+        alert('Session expired. Please log in again.');
+        window.location.href = '/auth/sign-in';
+        setIsSubmitting(false);
+        return;
+      }
+
+      // For other errors, log them but continue with form submission
+      console.warn(
+        'Email sending failed, but continuing with form submission:',
+        errorMessage
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    // Always show acknowledgment - form submission should succeed regardless of email status
     setShowAcknowledgment(true);
+
+    // Show appropriate message based on email status
+    if (!emailSent) {
+      // Optional: Show a subtle notification that email failed but form was submitted
+      setTimeout(() => {
+        console.log(
+          'Note: Form submitted successfully, but email notification may have failed.'
+        );
+      }, 1000);
+    }
   };
 
   const handleAcknowledgmentClose = async () => {
@@ -601,8 +657,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           <Button type='button' variant='outline' onClick={onBack}>
             Cancel
           </Button>
-          <Button onClick={handleFinalSubmit} size='lg'>
-            Submit FAB & PRO Form
+          <Button onClick={handleFinalSubmit} disabled={isSubmitting} size='lg'>
+            {isSubmitting ? 'Submitting...' : 'Submit FAB & PRO Form'}
           </Button>
         </div>
       </div>

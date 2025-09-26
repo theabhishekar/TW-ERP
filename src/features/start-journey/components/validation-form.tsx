@@ -97,6 +97,7 @@ export default function ValidationForm({
     mvpReference: null,
     additional: null
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Basic validation
   const isFormValid = () => {
@@ -162,6 +163,9 @@ export default function ValidationForm({
   };
 
   const handleFinalSubmit = async () => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
     try {
       // Send email with form data and attachments
       const { sendPDFormEmailViaAPI } = await import(
@@ -186,6 +190,8 @@ export default function ValidationForm({
         'Form submitted successfully, but there was an issue sending the email notification.'
       );
       setShowAcknowledgment(true);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -676,11 +682,16 @@ export default function ValidationForm({
             </Button>
             <Button
               onClick={handleFinalSubmit}
+              disabled={isSubmitting}
               size='lg'
               className='flex items-center space-x-2 bg-orange-600 hover:bg-orange-700'
             >
               <CheckCircle className='h-4 w-4' />
-              <span>Submit Final MVP Application</span>
+              <span>
+                {isSubmitting
+                  ? 'Submitting...'
+                  : 'Submit Final MVP Application'}
+              </span>
             </Button>
           </div>
         </div>

@@ -291,6 +291,7 @@ export default function AssemblyFormWithPopup({
     itemId: string;
     index: number;
   } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState<AssemblyFormData>({
     items: [
@@ -386,9 +387,16 @@ export default function AssemblyFormWithPopup({
     setCurrentStep('review');
   };
 
-  const handleConfirmSubmit = () => {
-    setCurrentStep('form');
-    setShowAcknowledgment(true);
+  const handleConfirmSubmit = async () => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      setCurrentStep('form');
+      setShowAcknowledgment(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleFinalSubmit = () => {
@@ -615,7 +623,9 @@ export default function AssemblyFormWithPopup({
         <Button variant='outline' onClick={() => setCurrentStep('form')}>
           Back to Edit
         </Button>
-        <Button onClick={handleConfirmSubmit}>Confirm & Submit</Button>
+        <Button onClick={handleConfirmSubmit} disabled={isSubmitting}>
+          {isSubmitting ? 'Submitting...' : 'Confirm & Submit'}
+        </Button>
       </div>
     </div>
   );
