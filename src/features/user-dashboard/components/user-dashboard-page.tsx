@@ -2,7 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import PageContainer from '@/components/layout/page-container';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription
+} from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -135,6 +141,29 @@ export default function UserDashboardPage() {
             )}
           </div>
         </div>
+
+        {/* CRM Status Alert */}
+        {user && !user.crmIntake && (
+          <Card className='border-yellow-200 bg-yellow-50'>
+            <CardHeader>
+              <CardTitle className='flex items-center text-yellow-800'>
+                <Clock className='mr-2 h-5 w-5' />
+                Complete Your Profile
+              </CardTitle>
+              <CardDescription className='text-yellow-700'>
+                Complete your profile to unlock all features and start creating
+                projects and orders.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href='/crm-intake'>
+                <Button className='bg-yellow-600 hover:bg-yellow-700'>
+                  Complete Profile
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Stats Cards */}
         <div className='grid gap-6 md:grid-cols-4'>

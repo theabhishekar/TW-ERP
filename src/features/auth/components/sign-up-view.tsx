@@ -99,7 +99,7 @@ export default function SignUpViewPage() {
         throw new Error(data.error || 'Verification failed');
       }
 
-      router.push('/client/dashboard');
+      router.push('/dashboard/user-dashboard');
     } catch (error: any) {
       setError(error.message);
     } finally {

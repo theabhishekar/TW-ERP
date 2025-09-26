@@ -17,7 +17,7 @@ export default async function HomePage() {
     case 'INTERNAL_USER':
       redirect('/internal/dashboard');
     case 'CLIENT':
-      redirect('/client/dashboard');
+      redirect('/dashboard/user-dashboard');
     default:
       redirect('/auth/sign-in');
   }

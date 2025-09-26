@@ -90,7 +90,7 @@ export default function CRMIntakePage() {
         if (returnUrl) {
           router.push(returnUrl);
         } else {
-          router.push('/client/dashboard');
+          router.push('/dashboard/user-dashboard');
         }
       }
     } catch (error) {
