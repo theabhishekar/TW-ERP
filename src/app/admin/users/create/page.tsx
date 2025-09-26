@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +37,22 @@ export default function CreateUserPage() {
     password: '',
     role: ''
   });
+  const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch current user role to determine if Manager creation is allowed
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const json = await res.json();
+          setCurrentUserRole(json?.user?.role || null);
+        }
+      } catch (err) {
+        console.error('Failed to fetch current user role', err);
+      }
+    })();
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -70,6 +86,12 @@ export default function CreateUserPage() {
 
     setIsLoading(true);
 
+    // Prevent non-admins from creating MANAGER accounts
+    if (formData.role === 'MANAGER' && currentUserRole !== 'ADMIN') {
+      toast.error('Only admins may create Manager accounts');
+      setIsLoading(false);
+      return;
+    }
     try {
       const response = await fetch('/api/admin/users', {
         method: 'POST',
@@ -189,6 +211,9 @@ export default function CreateUserPage() {
                   <SelectContent>
                     <SelectItem value='CLIENT'>Client</SelectItem>
                     <SelectItem value='INTERNAL_USER'>Internal User</SelectItem>
+                    {currentUserRole === 'ADMIN' && (
+                      <SelectItem value='MANAGER'>Manager</SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
