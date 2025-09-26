@@ -17,7 +17,7 @@ export async function GET() {
         lastName: user.lastName,
         role: user.role,
         isVerified: user.isVerified,
-        isDisabled: user.isDisabled, // Add the isDisabled field
+        isDisabled: user.isDisabled, // Legacy field - for backward compatibility
         createdAt: user.createdAt,
         crmIntake: user.crmIntake
       }
