@@ -29,14 +29,6 @@ import {
   UserX,
   UserCheck
 } from 'lucide-react';
-import {
-  isUserSuspended,
-  canManageUser,
-  getDisplayRole,
-  getToggleAction,
-  getActionConfirmationMessage,
-  UserWithStatus
-} from '@/lib/user-status';
 
 interface User {
   id: string;
@@ -45,7 +37,7 @@ interface User {
   lastName: string | null;
   role: string;
   isVerified: boolean;
-  isDisabled?: boolean; // Legacy field - will be replaced by role-based status
+  isDisabled: boolean;
   createdAt: Date;
   crmIntake: any;
   _count: {
@@ -138,27 +130,26 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
     }
   };
 
-  const handleToggleUserStatus = async (userId: string, user: User) => {
-    const userWithStatus: UserWithStatus = {
-      id: user.id,
-      role: user.role as any,
-      isDisabled: user.isDisabled,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName
-    };
+  const handleDisableUser = async (
+    userId: string,
+    currentDisabledStatus: boolean
+  ) => {
+    const action = currentDisabledStatus ? 'enable' : 'disable';
+    console.log(
+      `Attempting to ${action} user ${userId}, current status: ${currentDisabledStatus}`
+    );
 
-    const action = getToggleAction(userWithStatus);
-    const confirmMessage = getActionConfirmationMessage(userWithStatus);
-
-    console.log(`Attempting to ${action} user ${userId}`);
-
-    if (!confirm(confirmMessage)) return;
+    if (
+      !confirm(
+        `Are you sure you want to ${action} this user? ${!currentDisabledStatus ? 'They will not be able to create projects or orders.' : ''}`
+      )
+    )
+      return;
 
     setLoading(userId);
     try {
-      console.log(`Making request to /api/admin/users/${userId}/status`);
-      const response = await fetch(`/api/admin/users/${userId}/status`, {
+      console.log(`Making request to /api/admin/users/${userId}/disable`);
+      const response = await fetch(`/api/admin/users/${userId}/disable`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json'
@@ -166,30 +157,15 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
       });
 
       console.log('Response status:', response.status);
-      console.log('Response headers:', response.headers);
-
-      let responseData;
-      try {
-        const responseText = await response.text();
-        console.log('Raw response:', responseText);
-        responseData = responseText ? JSON.parse(responseText) : {};
-      } catch (parseError) {
-        console.error('Failed to parse response as JSON:', parseError);
-        responseData = { error: 'Invalid server response' };
-      }
-
-      console.log('Parsed response data:', responseData);
+      const responseData = await response.json();
+      console.log('Response data:', responseData);
 
       if (response.ok) {
-        console.log(`Successfully ${action}ed user`);
+        console.log(`Successfully ${action}d user`);
         window.location.reload();
       } else {
         console.error('Error response:', responseData);
-        const errorMessage =
-          responseData?.error ||
-          responseData?.message ||
-          `Failed to ${action} user (Status: ${response.status})`;
-        alert(errorMessage);
+        alert(responseData.error || `Failed to ${action} user`);
       }
     } catch (error) {
       console.error(`Error ${action}ing user:`, error);
@@ -254,14 +230,7 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                     variant='outline'
                     className={roleColors[user.role as keyof typeof roleColors]}
                   >
-                    {getDisplayRole({
-                      id: user.id,
-                      role: user.role as any,
-                      isDisabled: user.isDisabled,
-                      email: user.email,
-                      firstName: user.firstName,
-                      lastName: user.lastName
-                    })}
+                    {user.role.replace('_', ' ')}
                   </Badge>
                 </TableCell>
                 <TableCell>
@@ -276,19 +245,12 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                     >
                       {user.isVerified ? 'Verified' : 'Not Verified'}
                     </Badge>
-                    {isUserSuspended({
-                      id: user.id,
-                      role: user.role as any,
-                      isDisabled: user.isDisabled,
-                      email: user.email,
-                      firstName: user.firstName,
-                      lastName: user.lastName
-                    }) && (
+                    {user.isDisabled && (
                       <Badge
                         variant='outline'
                         className='border-orange-200 bg-orange-100 text-orange-800 dark:border-orange-800 dark:bg-orange-900 dark:text-orange-300'
                       >
-                        Suspended
+                        Disabled
                       </Badge>
                     )}
                   </div>
@@ -320,9 +282,8 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                           </Link>
                         </DropdownMenuItem>
                       )}
-                      {/* Promote button - for ADMIN and MANAGER users, only for CLIENT users */}
-                      {(currentUser?.role === 'ADMIN' ||
-                        currentUser?.role === 'MANAGER') &&
+                      {/* Promote button - only for MANAGER users and only for CLIENT users */}
+                      {currentUser?.role === 'MANAGER' &&
                         user.role === 'CLIENT' && (
                           <DropdownMenuItem
                             onClick={() => handlePromoteUser(user.id)}
@@ -335,65 +296,34 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                               : 'Promote to Internal User'}
                           </DropdownMenuItem>
                         )}
-                      {/* Suspend/Activate button - check permissions with new status system */}
-                      {(() => {
-                        if (!currentUser) return null;
-
-                        const currentUserWithStatus: UserWithStatus = {
-                          id: currentUser.id,
-                          role: currentUser.role as any,
-                          isDisabled: false, // Assume current user is active
-                          email: currentUser.email,
-                          firstName: currentUser.firstName,
-                          lastName: currentUser.lastName
-                        };
-
-                        const targetUserWithStatus: UserWithStatus = {
-                          id: user.id,
-                          role: user.role as any,
-                          isDisabled: user.isDisabled,
-                          email: user.email,
-                          firstName: user.firstName,
-                          lastName: user.lastName
-                        };
-
-                        if (
-                          !canManageUser(
-                            currentUserWithStatus,
-                            targetUserWithStatus
-                          )
-                        ) {
-                          return null;
-                        }
-
-                        const isSuspended =
-                          isUserSuspended(targetUserWithStatus);
-
-                        return (
+                      {/* Disable/Enable button - only for MANAGER users and only for CLIENT users */}
+                      {currentUser?.role === 'MANAGER' &&
+                        user.role === 'CLIENT' && (
                           <DropdownMenuItem
                             onClick={() =>
-                              handleToggleUserStatus(user.id, user)
+                              handleDisableUser(user.id, user.isDisabled)
                             }
                             className={
-                              isSuspended ? 'text-green-600' : 'text-orange-600'
+                              user.isDisabled
+                                ? 'text-green-600'
+                                : 'text-orange-600'
                             }
                             disabled={loading === user.id}
                           >
-                            {isSuspended ? (
+                            {user.isDisabled ? (
                               <UserCheck className='mr-2 h-4 w-4' />
                             ) : (
                               <UserX className='mr-2 h-4 w-4' />
                             )}
                             {loading === user.id
-                              ? isSuspended
-                                ? 'Activating...'
-                                : 'Suspending...'
-                              : isSuspended
-                                ? 'Activate User'
-                                : 'Suspend User'}
+                              ? user.isDisabled
+                                ? 'Enabling...'
+                                : 'Disabling...'
+                              : user.isDisabled
+                                ? 'Enable User'
+                                : 'Disable User'}
                           </DropdownMenuItem>
-                        );
-                      })()}
+                        )}
                       <DropdownMenuItem
                         onClick={() => handleDeleteUser(user.id)}
                         className='text-red-600'

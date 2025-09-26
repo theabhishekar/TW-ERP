@@ -8,18 +8,17 @@ interface RouteParams {
   }>;
 }
 
-// PATCH - Promote a CLIENT user to INTERNAL_USER (ADMIN and MANAGER)
+// PATCH - Promote a CLIENT user to INTERNAL_USER (MANAGER only)
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
     const currentUser = await requireAdminRole();
 
-    // Check if current user is ADMIN or MANAGER (promote is for ADMIN and MANAGER)
-    if (currentUser.role !== 'ADMIN' && currentUser.role !== 'MANAGER') {
+    // Check if current user is MANAGER (promote is exclusive to MANAGER)
+    if (currentUser.role !== 'MANAGER') {
       return NextResponse.json(
         {
           success: false,
-          error:
-            'Access denied. Only ADMIN and MANAGER users can promote other users.'
+          error: 'Access denied. Only MANAGER users can promote other users.'
         },
         { status: 403 }
       );
