@@ -62,8 +62,8 @@ export default function NewSupportRequestPage() {
     description: '',
     relatedTo: '', // 'general', 'project', 'order'
     projectId: '',
-    orderId: '',
-    priority: 'MEDIUM'
+    orderId: ''
+    // priority removed
   });
 
   useEffect(() => {
@@ -219,23 +219,7 @@ export default function NewSupportRequestPage() {
               />
             </div>
 
-            <div className='space-y-2'>
-              <Label htmlFor='priority'>Priority</Label>
-              <Select
-                value={formData.priority}
-                onValueChange={(value) => handleInputChange('priority', value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder='Select priority' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='LOW'>Low</SelectItem>
-                  <SelectItem value='MEDIUM'>Medium</SelectItem>
-                  <SelectItem value='HIGH'>High</SelectItem>
-                  <SelectItem value='URGENT'>Urgent</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Priority removed */}
 
             <div className='space-y-2'>
               <Label htmlFor='relatedTo'>Related To</Label>

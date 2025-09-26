@@ -47,7 +47,6 @@ interface SupportRequest {
   id: string;
   title: string;
   description: string;
-  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
   category: string;
   relatedRecordId?: string | null;
@@ -68,12 +67,7 @@ interface SupportRequest {
   updatedAt: string;
 }
 
-const priorityColors = {
-  LOW: 'bg-green-100 text-green-800',
-  MEDIUM: 'bg-yellow-100 text-yellow-800',
-  HIGH: 'bg-orange-100 text-orange-800',
-  CRITICAL: 'bg-red-100 text-red-800'
-};
+// Priority removed - not used anymore
 
 const statusColors = {
   OPEN: 'bg-blue-100 text-blue-800',
@@ -94,19 +88,17 @@ export default function SupportRequestPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
-  const [selectedPriority, setSelectedPriority] = useState<string>('ALL');
+  // priority removed
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  // Form states for creating new request
+  // Form states for creating new request (priority removed)
   const [newRequest, setNewRequest] = useState<{
     title: string;
     description: string;
-    priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
     category: string;
   }>({
     title: '',
     description: '',
-    priority: 'MEDIUM',
     category: ''
   });
 
@@ -157,7 +149,6 @@ export default function SupportRequestPage() {
         setNewRequest({
           title: '',
           description: '',
-          priority: 'MEDIUM',
           category: ''
         });
         fetchSupportRequests();
@@ -205,10 +196,7 @@ export default function SupportRequestPage() {
 
     const matchesStatus =
       selectedStatus === 'ALL' || request.status === selectedStatus;
-    const matchesPriority =
-      selectedPriority === 'ALL' || request.priority === selectedPriority;
-
-    return matchesSearch && matchesStatus && matchesPriority;
+    return matchesSearch && matchesStatus;
   });
 
   const getRequestsByStatus = (status: string) => {
@@ -292,9 +280,6 @@ export default function SupportRequestPage() {
             </div>
 
             <div className='flex flex-col items-end gap-2'>
-              <Badge className={priorityColors[request.priority]}>
-                {request.priority}
-              </Badge>
               <Badge className={statusColors[request.status]}>
                 <StatusIcon className='mr-1 h-3 w-3' />
                 {request.status.replace('_', ' ')}
@@ -401,7 +386,6 @@ export default function SupportRequestPage() {
                   description:
                     'I need help with my carbon fiber manufacturing order. There seems to be an issue with the specifications.',
                   category: 'Order Support',
-                  priority: 'HIGH',
                   relatedRecordId: 'TW/FP/25/2441',
                   relatedRecordType: 'ORDER',
                   relatedRecordSubType: 'PART',
@@ -437,7 +421,6 @@ export default function SupportRequestPage() {
                   description:
                     'Need assistance with the advanced materials research project timeline and resource allocation.',
                   category: 'Project Support',
-                  priority: 'MEDIUM',
                   relatedRecordId: 'PD/2025/001',
                   relatedRecordType: 'PROJECT',
                   relatedRecordSubType: null,
@@ -509,25 +492,7 @@ export default function SupportRequestPage() {
                     />
                   </div>
 
-                  <div>
-                    <Label htmlFor='priority'>Priority</Label>
-                    <Select
-                      value={newRequest.priority}
-                      onValueChange={(
-                        value: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
-                      ) => setNewRequest({ ...newRequest, priority: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value='LOW'>Low</SelectItem>
-                        <SelectItem value='MEDIUM'>Medium</SelectItem>
-                        <SelectItem value='HIGH'>High</SelectItem>
-                        <SelectItem value='CRITICAL'>Critical</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {/* Priority field removed */}
 
                   <div>
                     <Label htmlFor='description'>Description *</Label>
@@ -592,21 +557,7 @@ export default function SupportRequestPage() {
                 </SelectContent>
               </Select>
 
-              <Select
-                value={selectedPriority}
-                onValueChange={setSelectedPriority}
-              >
-                <SelectTrigger className='w-40'>
-                  <SelectValue placeholder='All Priority' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='ALL'>All Priority</SelectItem>
-                  <SelectItem value='LOW'>Low</SelectItem>
-                  <SelectItem value='MEDIUM'>Medium</SelectItem>
-                  <SelectItem value='HIGH'>High</SelectItem>
-                  <SelectItem value='CRITICAL'>Critical</SelectItem>
-                </SelectContent>
-              </Select>
+              {/* Priority filter removed */}
             </div>
           </CardContent>
         </Card>
