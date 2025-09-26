@@ -4,8 +4,9 @@ import PageContainer from '@/components/layout/page-container';
 import { Heading } from '@/components/ui/heading';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
 import { useCRMIntake } from '@/hooks/use-crm-intake';
 import { useCurrentUser } from '@/hooks/use-current-user';
@@ -76,6 +77,7 @@ const convertMultipleFilesToBase64 = async (files: {
 export default function StartJourneyPage() {
   const { submitPDProject, submitFabProOrder } = useFormIntegration();
   const { user, loading: userLoading } = useCurrentUser();
+  const searchParams = useSearchParams();
 
   // Only check CRM intake for CLIENT users
   const shouldCheckCRM = user?.role === 'CLIENT';
@@ -92,6 +94,14 @@ export default function StartJourneyPage() {
   console.log('- CRM intake data:', crmIntake);
 
   const [selectedJourney, setSelectedJourney] = useState<JourneyType>(null);
+
+  // Handle URL parameters to auto-select journey type
+  useEffect(() => {
+    const type = searchParams.get('type');
+    if (type === 'PD' || type === 'FAB_PRO') {
+      setSelectedJourney(type);
+    }
+  }, [searchParams]);
   const [showPDStages, setShowPDStages] = useState(false);
   const [selectedPDStage, setSelectedPDStage] = useState<PDStageType>(null);
   const [showIdeationForm, setShowIdeationForm] = useState(false);
