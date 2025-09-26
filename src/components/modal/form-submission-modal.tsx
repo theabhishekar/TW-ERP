@@ -185,14 +185,8 @@ export default function FormSubmissionModal({
       <DialogContent className='max-h-[90vh] w-[95vw] max-w-4xl overflow-y-auto'>
         <DialogHeader>
           <div className='flex items-center gap-3'>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={onClose}
-              className='flex items-center gap-2'
-            >
-              <ArrowLeft className='h-4 w-4' />
-              Back to Edit
+            <Button variant='outline' size='sm' onClick={onClose}>
+              Cancel
             </Button>
             <div>
               <DialogTitle className='text-2xl font-bold'>

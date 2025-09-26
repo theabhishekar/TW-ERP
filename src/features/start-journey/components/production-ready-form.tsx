@@ -327,10 +327,10 @@ export default function ProductionReadyForm({
           variant='outline'
           size='sm'
           onClick={handleBackToEdit}
-          className='flex items-center space-x-2'
+          aria-label='Back to edit'
+          className='h-8 w-8 p-0'
         >
-          <Edit3 className='h-4 w-4' />
-          <span>Back to Edit</span>
+          <ArrowLeft className='h-4 w-4' />
         </Button>
         <div>
           <h1 className='text-3xl font-bold'>
@@ -655,33 +655,23 @@ export default function ProductionReadyForm({
         </Card>
 
         {/* Action Buttons */}
-        <div className='flex justify-between pt-6'>
-          <Button
-            variant='outline'
-            onClick={handleBackToEdit}
-            className='flex items-center space-x-2'
-          >
-            <Edit3 className='h-4 w-4' />
-            <span>Back to Edit</span>
+        <div className='flex justify-end space-x-4 pt-6'>
+          <Button variant='outline' onClick={onBack}>
+            Cancel
           </Button>
-          <div className='space-x-4'>
-            <Button variant='outline' onClick={onBack}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleFinalSubmit}
-              disabled={isSubmitting}
-              size='lg'
-              className='flex items-center space-x-2 bg-purple-600 hover:bg-purple-700'
-            >
-              <CheckCircle className='h-4 w-4' />
-              <span>
-                {isSubmitting
-                  ? 'Submitting...'
-                  : 'Submit Final Production Ready Application'}
-              </span>
-            </Button>
-          </div>
+          <Button
+            onClick={handleFinalSubmit}
+            disabled={isSubmitting}
+            size='lg'
+            className='flex items-center space-x-2 bg-purple-600 hover:bg-purple-700'
+          >
+            <CheckCircle className='h-4 w-4' />
+            <span>
+              {isSubmitting
+                ? 'Submitting...'
+                : 'Submit Final Production Ready Application'}
+            </span>
+          </Button>
         </div>
       </div>
     </div>

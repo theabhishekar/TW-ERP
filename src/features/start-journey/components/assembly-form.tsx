@@ -324,10 +324,10 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
         <Button
           onClick={() => setCurrentStep('form')}
           variant='outline'
-          className='flex items-center gap-2'
+          aria-label='Back to edit'
+          className='h-8 w-8 p-0'
         >
           <ArrowLeft className='h-4 w-4' />
-          Back to Edit
         </Button>
         <h1 className='text-2xl font-bold'>Review Your Assembly Submission</h1>
         <div className='w-16' /> {/* Spacer for alignment */}
@@ -479,13 +479,8 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
 
         {/* Action Buttons */}
         <div className='flex justify-end gap-4'>
-          <Button
-            variant='outline'
-            onClick={() => setCurrentStep('form')}
-            className='flex items-center gap-2'
-          >
-            <Edit className='h-4 w-4' />
-            Edit Assembly
+          <Button variant='outline' onClick={onBack}>
+            Cancel
           </Button>
           <Button
             onClick={handleConfirmSubmit}

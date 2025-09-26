@@ -314,10 +314,10 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
           variant='outline'
           size='sm'
           onClick={handleBackToEdit}
-          className='flex items-center space-x-2'
+          aria-label='Back to edit'
+          className='h-8 w-8 p-0'
         >
-          <Edit3 className='h-4 w-4' />
-          <span>Back to Edit</span>
+          <ArrowLeft className='h-4 w-4' />
         </Button>
         <div>
           <h1 className='text-3xl font-bold'>Review Your POC Submission</h1>
@@ -604,33 +604,21 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
         </Card>
 
         {/* Action Buttons */}
-        <div className='flex justify-between pt-6'>
+        <div className='flex justify-end space-x-4 pt-6'>
+          <Button variant='outline' onClick={onBack}>
+            Cancel
+          </Button>
           <Button
-            variant='outline'
-            onClick={handleBackToEdit}
+            onClick={handleFinalSubmit}
+            disabled={isSubmitting}
+            size='lg'
             className='flex items-center space-x-2'
           >
-            <Edit3 className='h-4 w-4' />
-            <span>Back to Edit</span>
+            <CheckCircle className='h-4 w-4' />
+            <span>
+              {isSubmitting ? 'Submitting...' : 'Submit Final POC Application'}
+            </span>
           </Button>
-          <div className='space-x-4'>
-            <Button variant='outline' onClick={onBack}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleFinalSubmit}
-              disabled={isSubmitting}
-              size='lg'
-              className='flex items-center space-x-2'
-            >
-              <CheckCircle className='h-4 w-4' />
-              <span>
-                {isSubmitting
-                  ? 'Submitting...'
-                  : 'Submit Final POC Application'}
-              </span>
-            </Button>
-          </div>
         </div>
       </div>
     </div>
