@@ -13,6 +13,7 @@ export interface NavItem {
   items?: NavItem[];
   adminOnly?: boolean; // Only show for admin and internal users
   clientOnly?: boolean; // Only show for client users
+  hidden?: boolean; // Hide from navigation
 }
 
 export interface NavItemWithChildren extends NavItem {
