@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
+import { FabProPart } from '@/types/dashboard';
 
 interface FabProFormData {
   partName: string;
@@ -103,6 +104,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [showTableView, setShowTableView] = useState(false);
   const [showAdvanceForm, setShowAdvanceForm] = useState(false);
   const [editingFormId, setEditingFormId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmittingMultipleParts, setIsSubmittingMultipleParts] =
+    useState(false);
 
   const handleInputChange = (field: keyof FabProFormData, value: string) => {
     setFormData((prev) => ({
@@ -161,9 +165,64 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     setCurrentStep('review');
   };
 
-  const handleFinalSubmit = () => {
-    // Just show acknowledgment, the actual submission will be handled by onSubmit
+  const handleFinalSubmit = async () => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    let emailSent = false;
+
+    try {
+      // Send email with form data and attachments
+      const { sendFabProFormEmailViaAPI } = await import(
+        '@/lib/utils/fab-pro-email-utils'
+      );
+
+      // Prepare files object with proper typing
+      const files: { [key: string]: File | null } = {
+        engineeringDesign: selectedFiles.engineeringDesign,
+        drawing2d: selectedFiles.drawing2d,
+        advanced: selectedFiles.advanced
+      };
+
+      // Send email
+      await sendFabProFormEmailViaAPI(formData, files);
+      emailSent = true;
+      console.log('FAB & PRO form email sent successfully');
+    } catch (error) {
+      console.error('Failed to send FAB & PRO form email:', error);
+
+      // Check if it's a critical error that should stop submission
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+
+      if (errorMessage.includes('Unauthorized')) {
+        alert('Session expired. Please log in again.');
+        window.location.href = '/auth/sign-in';
+        setIsSubmitting(false);
+        return;
+      }
+
+      // For other errors, log them but continue with form submission
+      console.warn(
+        'Email sending failed, but continuing with form submission:',
+        errorMessage
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    // Always show acknowledgment - form submission should succeed regardless of email status
     setShowAcknowledgment(true);
+
+    // Show appropriate message based on email status
+    if (!emailSent) {
+      // Optional: Show a subtle notification that email failed but form was submitted
+      setTimeout(() => {
+        console.log(
+          'Note: Form submitted successfully, but email notification may have failed.'
+        );
+      }, 1000);
+    }
   };
 
   const handleAcknowledgmentClose = async () => {
@@ -600,8 +659,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           <Button type='button' variant='outline' onClick={onBack}>
             Cancel
           </Button>
-          <Button onClick={handleFinalSubmit} size='lg'>
-            Submit FAB & PRO Form
+          <Button onClick={handleFinalSubmit} disabled={isSubmitting} size='lg'>
+            {isSubmitting ? 'Submitting...' : 'Submit FAB & PRO Form'}
           </Button>
         </div>
       </div>
@@ -1214,23 +1273,105 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <CardTitle>Recorded Parts</CardTitle>
                     <Button
                       onClick={async () => {
-                        // Submit all recorded forms to dashboard via API
-                        for (const record of recordedForms) {
-                          await onSubmit(record.formData);
-                        }
+                        if (isSubmittingMultipleParts) return;
 
-                        alert(
-                          `Successfully submitted ${recordedForms.length} Fab & Pro orders`
-                        );
-                        // Reset after submission
-                        setRecordedForms([]);
-                        setShowTableView(false);
-                        // Navigate to dashboard
-                        router.push('/dashboard/user-dashboard');
+                        setIsSubmittingMultipleParts(true);
+                        try {
+                          // Send email for each recorded form
+                          const { sendFabProFormEmailViaAPI } = await import(
+                            '@/lib/utils/fab-pro-email-utils'
+                          );
+
+                          for (const record of recordedForms) {
+                            try {
+                              // Prepare files object for each part
+                              const files: { [key: string]: File | null } = {
+                                engineeringDesign:
+                                  record.selectedFiles.engineeringDesign,
+                                drawing2d: record.selectedFiles.drawing2d,
+                                advanced: record.selectedFiles.advanced
+                              };
+
+                              // Send email for this part
+                              await sendFabProFormEmailViaAPI(
+                                record.formData,
+                                files
+                              );
+                              console.log(
+                                `FAB & PRO email sent for part: ${record.formData.partName}`
+                              );
+                            } catch (emailError) {
+                              console.error(
+                                `Failed to send email for part ${record.formData.partName}:`,
+                                emailError
+                              );
+                              // Continue with other parts even if one email fails
+                            }
+                          }
+
+                          // Convert recorded forms to parts
+                          const parts = recordedForms.map((record) => ({
+                            partName: record.formData.partName,
+                            quantity: record.formData.quantity,
+                            materialType: record.formData.materialType,
+                            materialGrade: record.formData.materialGrade,
+                            requiresQC: record.formData.requiresQC,
+                            processFlow: record.formData.processFlow,
+                            subProcess: record.formData.subProcess,
+                            postProcessing: record.formData.postProcessing,
+                            qcNotes: record.formData.qcNotes,
+                            processSteps: record.processSteps,
+                            files: record.selectedFiles
+                          }));
+
+                          // Create a single order with multiple parts
+                          const orderName =
+                            parts.length > 1
+                              ? `Multi-Part Order (${parts.length} parts)`
+                              : parts[0]?.partName || 'Fabrication Order';
+
+                          // Submit to API
+                          const response = await fetch(
+                            '/api/orders/multi-part',
+                            {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json'
+                              },
+                              body: JSON.stringify({
+                                orderName,
+                                parts
+                              })
+                            }
+                          );
+
+                          if (!response.ok) {
+                            throw new Error('Failed to submit order');
+                          }
+
+                          const result = await response.json();
+                          console.log('Order submitted successfully:', result);
+
+                          alert(
+                            `Successfully submitted 1 order with ${recordedForms.length} part${recordedForms.length > 1 ? 's' : ''}`
+                          );
+
+                          // Reset after submission
+                          setRecordedForms([]);
+                          setShowTableView(false);
+                          // Navigate to dashboard
+                          router.push('/dashboard/user-dashboard');
+                        } catch (error) {
+                          console.error('Error submitting order:', error);
+                          alert('Failed to submit order. Please try again.');
+                        } finally {
+                          setIsSubmittingMultipleParts(false);
+                        }
                       }}
                       variant='default'
+                      disabled={isSubmittingMultipleParts}
                     >
-                      Submit
+                      {isSubmittingMultipleParts ? 'Submitting...' : 'Submit'}
                     </Button>
                   </div>
                 </CardHeader>

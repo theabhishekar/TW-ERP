@@ -15,7 +15,8 @@ import {
   POCFormView,
   ProductionReadyFormView,
   ValidationFormView,
-  FabProOrderView
+  FabProOrderView,
+  AssemblyFormView
 } from '@/features/user-dashboard/components/form-views';
 
 interface FormViewModalProps {
@@ -43,6 +44,7 @@ export default function FormViewModal({
     }
 
     // Infer from data structure by checking for unique fields
+    if (data.items && Array.isArray(data.items)) return 'assembly'; // Assembly BOM form
     if (data.valueProposition || data.threeFunctions || data.coreFeatures)
       return 'ideation';
     if (data.hasPrototype || data.testingNeeds || data.performanceBenchmarks)
@@ -66,15 +68,57 @@ export default function FormViewModal({
 
   const renderFormView = () => {
     if (type === 'FAB_PRO') {
-      // Handle FAB_PRO orders
+      // Handle FAB_PRO orders - but check if it's actually an assembly order
       const order = data as FabProOrder;
-
-      // Transform order data to include form submission data
       const orderData = {
         ...order,
         ...(order as any) // Include any additional form data stored in the order object
       };
 
+      // Check if this is an assembly order by looking for assembly-specific data
+      const isAssemblyOrder =
+        ((orderData as any).items && Array.isArray((orderData as any).items)) ||
+        (order.orderName &&
+          order.orderName.toLowerCase().includes('assembly')) ||
+        (order.orderName && order.orderName.toLowerCase().includes('bom'));
+
+      if (isAssemblyOrder) {
+        // This is an assembly order, show AssemblyFormView
+        return (
+          <AssemblyFormView
+            orderData={{
+              orderId: order.id || '',
+              orderName: order.orderName || 'Assembly BOM Order',
+              customerName: order.customerName || '',
+              startDate: order.startDate || '',
+              dueDate: order.dueDate || '',
+              status: order.status || 'RFQ Submitted',
+              items: (orderData as any).items || [],
+              disclaimerAgreed: (orderData as any).disclaimerAgreed || false,
+              projectTitle: order.orderName || '',
+              briefDescription: (orderData as any).briefDescription || '',
+              contactName: (orderData as any).contactName || '',
+              contactEmail: (orderData as any).contactEmail || '',
+              contactPhone: (orderData as any).contactPhone || '',
+              organizationName:
+                (orderData as any).organizationName || order.customerName || '',
+              selectedFiles: (orderData as any).selectedFiles || {},
+              additionalNotes: (orderData as any).additionalNotes || '',
+              urgencyLevel: (orderData as any).urgencyLevel || '',
+              submittedByInternal:
+                (orderData as any).submittedByInternal || false,
+              submittedByInternalUserId:
+                (orderData as any).submittedByInternalUserId || '',
+              submittedByInternalUserName:
+                (orderData as any).submittedByInternalUserName || '',
+              submittedAt:
+                (orderData as any).submittedAt || order.startDate || ''
+            }}
+          />
+        );
+      }
+
+      // Regular FAB_PRO order
       return <FabProOrderView orderData={orderData} />;
     }
 
@@ -108,8 +152,22 @@ export default function FormViewModal({
       agreeToDisclaimer: projectData.agreeToDisclaimer || false
     };
 
+    // Debug: Log project data to see what's available
+    console.log('Project data debug:', {
+      selectedFile: projectData.selectedFile,
+      allKeys: Object.keys(projectData),
+      hasFileData: !!projectData.selectedFile,
+      fullProjectData: projectData
+    });
+
+    // Check if this is a newly submitted project with file data
+    const hasStoredFileData =
+      projectData.selectedFile && projectData.selectedFile.data;
+    console.log('Has stored file data:', hasStoredFileData);
+
     switch (formType) {
       case 'ideation':
+        console.log('Ideation form - selectedFile:', projectData.selectedFile);
         return (
           <IdeationFormView
             formData={{
@@ -117,7 +175,7 @@ export default function FormViewModal({
               valueProposition: projectData.valueProposition || '',
               threeFunctions: projectData.threeFunctions || '',
               coreFeatures: projectData.coreFeatures || '',
-              selectedFile: projectData.selectedFile || null
+              selectedFile: hasStoredFileData ? projectData.selectedFile : null
             }}
           />
         );
@@ -179,6 +237,41 @@ export default function FormViewModal({
               requirePackaging: projectData.requirePackaging || '',
               ongoingSupport: projectData.ongoingSupport || '',
               selectedFiles: projectData.selectedFiles || {}
+            }}
+          />
+        );
+
+      case 'assembly':
+        return (
+          <AssemblyFormView
+            orderData={{
+              orderId: (project as any).orderId || project.id || '',
+              orderName: project.projectName || 'Assembly BOM Order',
+              customerName:
+                project.customerName || projectData.organizationName || '',
+              startDate: project.startDate || '',
+              dueDate: project.dueDate || '',
+              status: project.status || 'RFQ Submitted',
+              items: projectData.items || [],
+              disclaimerAgreed: projectData.disclaimerAgreed || false,
+              projectTitle:
+                project.projectName || projectData.projectTitle || '',
+              briefDescription:
+                project.briefOverview || projectData.briefDescription || '',
+              contactName: projectData.contactName || '',
+              contactEmail: projectData.contactEmail || '',
+              contactPhone: projectData.contactPhone || '',
+              organizationName:
+                projectData.organizationName || project.customerName || '',
+              selectedFiles: projectData.selectedFiles || {},
+              additionalNotes: projectData.additionalNotes || '',
+              urgencyLevel: projectData.urgencyLevel || '',
+              submittedByInternal: projectData.submittedByInternal || false,
+              submittedByInternalUserId:
+                projectData.submittedByInternalUserId || '',
+              submittedByInternalUserName:
+                projectData.submittedByInternalUserName || '',
+              submittedAt: projectData.submittedAt || project.startDate || ''
             }}
           />
         );

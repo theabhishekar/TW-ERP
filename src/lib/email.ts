@@ -46,18 +46,50 @@ export const sendEmailWithAttachments = async (
   }>
 ) => {
   try {
-    await transporter.sendMail({
+    console.log(`Email Service: Attempting to send email to ${to}`);
+    console.log(`Email Service: Subject: ${subject}`);
+    console.log(
+      `Email Service: Attachments count: ${attachments?.length || 0}`
+    );
+
+    // Verify transporter configuration
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      throw new Error(
+        'Email configuration missing: EMAIL_USER or EMAIL_PASS not set'
+      );
+    }
+
+    const mailOptions = {
       from: `"T-Works Client Portal" <${process.env.EMAIL_USER}>`,
       to,
       subject,
       text,
       html,
       attachments: attachments || []
-    });
+    };
 
+    console.log('Email Service: Sending email...');
+    const result = await transporter.sendMail(mailOptions);
+    console.log('Email Service: Email sent successfully:', result.messageId);
     console.log(`Email with attachments sent to ${to}: ${subject}`);
   } catch (error) {
-    console.error(`Failed to send email with attachments to ${to}:`, error);
+    console.error(`Email Service: Failed to send email to ${to}:`, error);
+
+    // Provide more specific error information
+    if (error instanceof Error) {
+      if (error.message.includes('Invalid login')) {
+        throw new Error('Email authentication failed: Invalid credentials');
+      } else if (error.message.includes('ECONNREFUSED')) {
+        throw new Error(
+          'Email server connection refused: Check network and SMTP settings'
+        );
+      } else if (error.message.includes('EAUTH')) {
+        throw new Error(
+          'Email authentication error: Check EMAIL_USER and EMAIL_PASS'
+        );
+      }
+    }
+
     throw error;
   }
 };

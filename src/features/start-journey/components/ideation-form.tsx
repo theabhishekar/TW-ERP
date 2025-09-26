@@ -36,6 +36,7 @@ interface IdeationFormData {
   otherFunding: string;
   projectDomain: string;
   agreeToDisclaimer: boolean;
+  selectedFile?: File | null;
 }
 
 interface IdeationFormProps {
@@ -68,6 +69,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
   });
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (
     field: keyof IdeationFormData,
@@ -120,6 +122,11 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
   };
 
   const handleFinalSubmit = async () => {
+    if (isSubmitting) return; // Prevent multiple submissions
+
+    setIsSubmitting(true);
+    let emailSent = false;
+
     try {
       // Send email with form data and attachments
       const { sendPDFormEmailViaAPI } = await import(
@@ -133,22 +140,48 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
 
       // Send email
       await sendPDFormEmailViaAPI('ideation', formData, files);
-
+      emailSent = true;
       console.log('Ideation form email sent successfully');
-      setShowAcknowledgment(true);
     } catch (error) {
       console.error('Failed to send ideation form email:', error);
-      // Still show acknowledgment but log the error
-      alert(
-        'Form submitted successfully, but there was an issue sending the email notification.'
+
+      // Check if it's a critical error that should stop submission
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+
+      if (errorMessage.includes('Unauthorized')) {
+        alert('Session expired. Please log in again.');
+        window.location.href = '/auth/sign-in';
+        setIsSubmitting(false);
+        return;
+      }
+
+      // For other errors, log them but continue with form submission
+      console.warn(
+        'Email sending failed, but continuing with form submission:',
+        errorMessage
       );
-      setShowAcknowledgment(true);
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    // Always show acknowledgment - form submission should succeed regardless of email status
+    setShowAcknowledgment(true);
+
+    // Show appropriate message based on email status
+    if (!emailSent) {
+      // Optional: Show a subtle notification that email failed but form was submitted
+      setTimeout(() => {
+        console.log(
+          'Note: Form submitted successfully, but email notification may have failed.'
+        );
+      }, 1000);
     }
   };
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit(formData);
+    onSubmit({ ...formData, selectedFile });
     router.push('/dashboard/user-dashboard');
   };
 
@@ -472,11 +505,14 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             </Button>
             <Button
               onClick={handleFinalSubmit}
+              disabled={isSubmitting}
               size='lg'
               className='flex items-center space-x-2'
             >
               <CheckCircle className='h-4 w-4' />
-              <span>Submit Final Application</span>
+              <span>
+                {isSubmitting ? 'Submitting...' : 'Submit Final Application'}
+              </span>
             </Button>
           </div>
         </div>

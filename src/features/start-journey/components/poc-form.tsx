@@ -40,6 +40,11 @@ interface POCFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
+  selectedFiles?: {
+    pocReference: File | null;
+    featuresList: File | null;
+    additional: File | null;
+  };
 }
 
 interface POCFormProps {
@@ -84,6 +89,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     featuresList: null,
     additional: null
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (
     field: keyof POCFormData,
@@ -153,6 +159,9 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
   };
 
   const handleFinalSubmit = async () => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
     try {
       // Send email with form data and attachments
       const { sendPDFormEmailViaAPI } = await import(
@@ -178,12 +187,14 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
         'Form submitted successfully, but there was an issue sending the email notification.'
       );
       setShowAcknowledgment(true);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit(formData);
+    onSubmit({ ...formData, selectedFiles });
     router.push('/dashboard/user-dashboard');
   };
 
@@ -597,11 +608,16 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             </Button>
             <Button
               onClick={handleFinalSubmit}
+              disabled={isSubmitting}
               size='lg'
               className='flex items-center space-x-2'
             >
               <CheckCircle className='h-4 w-4' />
-              <span>Submit Final POC Application</span>
+              <span>
+                {isSubmitting
+                  ? 'Submitting...'
+                  : 'Submit Final POC Application'}
+              </span>
             </Button>
           </div>
         </div>

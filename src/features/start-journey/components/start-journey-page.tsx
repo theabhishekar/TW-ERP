@@ -15,7 +15,7 @@ import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
 import ValidationForm from './validation-form';
 import ProductionReadyForm from './production-ready-form';
-import AssemblyForm from './assembly-form';
+import AssemblyFormWithPopup from './assembly-form-with-popup';
 
 type JourneyType = 'PD' | 'FAB_PRO' | null;
 type PDStageType =
@@ -26,6 +26,52 @@ type PDStageType =
   | null;
 
 type FabProType = 'part' | 'assembly' | null;
+
+// File conversion utilities
+const convertFileToBase64 = (
+  file: File
+): Promise<{ name: string; size: number; type: string; data: string }> => {
+  console.log('🔄 Converting file to base64:', {
+    name: file.name,
+    size: file.size,
+    type: file.type
+  });
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      const base64 = (reader.result as string).split(',')[1];
+      const result = {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        data: base64
+      };
+      console.log('✅ File conversion successful:', {
+        name: result.name,
+        size: result.size,
+        dataLength: result.data.length
+      });
+      resolve(result);
+    };
+    reader.onerror = (error) => {
+      console.error('❌ File conversion failed:', error);
+      reject(error);
+    };
+  });
+};
+
+const convertMultipleFilesToBase64 = async (files: {
+  [key: string]: File | null;
+}) => {
+  const result: { [key: string]: any } = {};
+  for (const [key, file] of Object.entries(files)) {
+    if (file) {
+      result[key] = await convertFileToBase64(file);
+    }
+  }
+  return result;
+};
 
 export default function StartJourneyPage() {
   const { submitPDProject, submitFabProOrder } = useFormIntegration();
@@ -177,8 +223,50 @@ export default function StartJourneyPage() {
     setSelectedFabProStage(null);
   };
 
-  const handlePDFormSubmit = (data: any) => {
+  const handlePDFormSubmit = async (data: any) => {
     console.log('PD form submitted:', data);
+    console.log('Has selectedFile:', !!data.selectedFile);
+    console.log('Has selectedFiles:', !!data.selectedFiles);
+    console.log('File data:', {
+      selectedFile: data.selectedFile,
+      selectedFiles: data.selectedFiles
+    });
+
+    // Process files first
+    let selectedFile = null;
+    let selectedFiles = null;
+
+    try {
+      if (data.selectedFile) {
+        console.log('🔄 Processing selectedFile...');
+        selectedFile = await convertFileToBase64(data.selectedFile);
+        console.log(
+          '✅ selectedFile processed:',
+          selectedFile
+            ? { name: selectedFile.name, hasData: !!selectedFile.data }
+            : null
+        );
+      } else {
+        console.log('⚠️ No selectedFile to process');
+      }
+
+      if (data.selectedFiles) {
+        console.log('🔄 Processing selectedFiles...');
+        selectedFiles = await convertMultipleFilesToBase64(data.selectedFiles);
+        console.log('✅ selectedFiles processed:', selectedFiles);
+      } else {
+        console.log('⚠️ No selectedFiles to process');
+      }
+    } catch (error) {
+      console.error('❌ File processing error:', error);
+    }
+
+    console.log('📋 Final processed files:', {
+      selectedFile: selectedFile
+        ? { name: selectedFile.name, hasData: !!selectedFile.data }
+        : null,
+      selectedFiles
+    });
 
     // Add to dashboard with CRM intake information and complete form data
     const completeFormData = {
@@ -192,22 +280,44 @@ export default function StartJourneyPage() {
         'Unknown Organization',
       projectDuration: data.projectDuration || data.timeline || '6 months',
       briefOverview: data.briefOverview || data.description,
-      applicationUseCase: data.applicationUseCase || data.useCase
+      applicationUseCase: data.applicationUseCase || data.useCase,
+      // Include complete file data
+      selectedFile,
+      selectedFiles
     };
 
-    submitPDProject(completeFormData);
+    await submitPDProject(completeFormData);
 
     alert('PD Project submitted successfully and added to User Dashboard!');
     // Navigate back to main page
     handleBackToJourneys();
   };
 
-  const handleFabProFormSubmit = (data: any) => {
+  const handleFabProFormSubmit = async (data: any) => {
     console.log('FAB & PRO form submitted:', data);
+    console.log('Has selectedFiles:', !!data.selectedFiles);
+    console.log('File data:', { selectedFiles: data.selectedFiles });
 
-    // Add to User Dashboard - pass ALL form data
-    submitFabProOrder(
-      data, // Pass the complete form data instead of just a subset
+    // Process files first
+    let selectedFiles = null;
+
+    try {
+      if (data.selectedFiles) {
+        console.log('🔄 Processing FAB & PRO selectedFiles...');
+        selectedFiles = await convertMultipleFilesToBase64(data.selectedFiles);
+        console.log('✅ FAB & PRO selectedFiles processed:', selectedFiles);
+      } else {
+        console.log('⚠️ No FAB & PRO selectedFiles to process');
+      }
+    } catch (error) {
+      console.error('❌ FAB & PRO file processing error:', error);
+    }
+
+    console.log('📋 Final FAB & PRO processed files:', { selectedFiles });
+
+    // Add to User Dashboard - pass ALL form data with processed files
+    await submitFabProOrder(
+      { ...data, selectedFiles }, // Include processed files
       `${data.partName || data.materialType || 'Custom'} Manufacturing Order`
     );
 
@@ -218,13 +328,33 @@ export default function StartJourneyPage() {
     handleBackToJourneys();
   };
 
-  const handleAssemblyFormSubmit = (data: any) => {
+  const handleAssemblyFormSubmit = async (data: any) => {
     console.log('Assembly form submitted:', data);
+    console.log('Has selectedFiles:', !!data.selectedFiles);
+    console.log('File data:', { selectedFiles: data.selectedFiles });
+
+    // Process files first
+    let selectedFiles = null;
+
+    try {
+      if (data.selectedFiles) {
+        console.log('🔄 Processing Assembly selectedFiles...');
+        selectedFiles = await convertMultipleFilesToBase64(data.selectedFiles);
+        console.log('✅ Assembly selectedFiles processed:', selectedFiles);
+      } else {
+        console.log('⚠️ No Assembly selectedFiles to process');
+      }
+    } catch (error) {
+      console.error('❌ Assembly file processing error:', error);
+    }
+
+    console.log('📋 Final Assembly processed files:', { selectedFiles });
 
     // Add to dashboard as Fab Pro order - pass all form data with defaults for required fields
-    submitFabProOrder(
+    await submitFabProOrder(
       {
         ...data, // Include all form data
+        selectedFiles, // Include processed files
         partName: data.partName || `${data.assemblyType || 'Custom'} Assembly`,
         quantity: data.quantity || '1',
         materialType: data.materialType || 'Assembly Components',
@@ -409,7 +539,7 @@ export default function StartJourneyPage() {
     return (
       <PageContainer>
         <div className='mx-auto max-w-4xl'>
-          <AssemblyForm
+          <AssemblyFormWithPopup
             onBack={handleBackToFabProStages}
             onSubmit={handleAssemblyFormSubmit}
           />

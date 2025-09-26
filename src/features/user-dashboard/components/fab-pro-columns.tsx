@@ -31,7 +31,8 @@ export const createFabProColumns = (
   onViewForm: (order: FabProOrder) => void,
   onStatusUpdate: (order: FabProOrder) => void,
   onSupportRequest?: (order: FabProOrder) => void,
-  userRole?: string
+  userRole?: string,
+  onViewParts?: (order: FabProOrder) => void
 ): ColumnDef<FabProOrder>[] => {
   const baseColumns: ColumnDef<FabProOrder>[] = [
     {
@@ -73,6 +74,42 @@ export const createFabProColumns = (
         const date = row.getValue('dueDate') as string;
         return <div>{formatDate(date)}</div>;
       }
+    },
+    {
+      accessorKey: 'parts',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Number of Parts' />
+      ),
+      cell: ({ row }) => {
+        const order = row.original;
+        const partsCount = order.parts?.length || 1;
+        const isAssemblyOrder = order.isAssemblyOrder;
+        const label = isAssemblyOrder
+          ? partsCount === 1
+            ? '1 Component'
+            : `${partsCount} Components`
+          : partsCount === 1
+            ? '1 Part'
+            : `${partsCount} Parts`;
+
+        return (
+          <div className='flex items-center gap-2'>
+            <span className='font-medium'>{partsCount}</span>
+            {partsCount >= 1 && onViewParts && (
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => onViewParts(order)}
+                className='h-6 px-2 text-xs'
+                title={`View ${isAssemblyOrder ? 'Component' : 'Part'} Details`}
+              >
+                View Details
+              </Button>
+            )}
+          </div>
+        );
+      },
+      enableSorting: true
     },
     {
       accessorKey: 'materialType',

@@ -24,6 +24,37 @@ export interface PDProject {
   formData?: any;
 }
 
+export interface FabProPart {
+  id: string;
+  partName: string;
+  quantity: string;
+  materialType: string;
+  materialGrade?: string;
+  requiresQC?: string;
+  processFlow: string;
+  subProcess?: string;
+  postProcessing?: string;
+  qcNotes?: string;
+  processSteps?: Array<{
+    id: string;
+    step: string;
+  }>;
+  files?: {
+    advanced: File | null;
+    drawing2d: File | null;
+    engineeringDesign: File | null;
+  };
+  // Assembly component specific fields
+  isAssemblyComponent?: boolean;
+  itemNo?: string;
+  categorySubAssembly?: string;
+  partDescription?: string;
+  modelNumber?: string;
+  unitsForQty?: string;
+  packagingRequirements?: string;
+  specialCertifications?: string;
+}
+
 export interface FabProOrder {
   id: string;
   orderId: string;
@@ -33,7 +64,11 @@ export interface FabProOrder {
   dueDate: string;
   createdAt: string;
   status: ProjectStatus;
-  // Form submission data - basic fields
+  // Multiple parts support
+  parts: FabProPart[];
+  // Assembly order flag
+  isAssemblyOrder?: boolean;
+  // Legacy fields for backward compatibility
   quantity?: string;
   materialType?: string;
   processFlow?: string;
