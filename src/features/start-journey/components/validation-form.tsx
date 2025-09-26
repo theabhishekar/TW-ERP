@@ -16,6 +16,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
+import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface ValidationFormData {
@@ -97,6 +98,14 @@ export default function ValidationForm({
     mvpReference: null,
     additional: null
   });
+
+  const [driveLinks, setDriveLinks] = useState<{
+    mvpReference: string;
+    additional: string;
+  }>({
+    mvpReference: '',
+    additional: ''
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Basic validation
@@ -131,8 +140,11 @@ export default function ValidationForm({
     );
   };
 
-  const handleInputChange = (field: keyof ValidationFormData, value: any) => {
-    setFormData((prev) => ({
+  const handleInputChange = (
+    field: keyof ValidationFormData,
+    value: string | boolean
+  ) => {
+    setFormData((prev: ValidationFormData) => ({
       ...prev,
       [field]: value
     }));
@@ -143,14 +155,14 @@ export default function ValidationForm({
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
-    if (file && file.size <= 10 * 1024 * 1024) {
+    if (file && file.size <= 100 * 1024 * 1024) {
       // 10MB limit
       setSelectedFiles((prev) => ({
         ...prev,
         [fileType]: file
       }));
     } else {
-      alert('File size must be less than 10MB');
+      // File size handled by FileUploadWithDriveLink component
     }
   };
 
@@ -1046,7 +1058,7 @@ export default function ValidationForm({
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload 1 supported file. Max 10 MB.
+                    Upload 1 supported file. Max 100 MB.
                   </p>
                 </div>
               </CardContent>
@@ -1382,7 +1394,7 @@ export default function ValidationForm({
                     )}
                   </div>
                   <p className='text-muted-foreground text-xs'>
-                    Upload supported files. Max 10 MB each.
+                    Upload supported files. Max 100 MB each.
                   </p>
                 </div>
 
