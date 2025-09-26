@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,8 +14,54 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import Link from 'next/link';
+import { useCurrentUser } from '@/hooks/use-current-user';
+import { useCRMIntake } from '@/hooks/use-crm-intake';
+import CRMIntakeModal from '@/components/modal/crm-intake-modal';
 
 export default function ProductDevelopmentPage() {
+  const router = useRouter();
+  const { user } = useCurrentUser();
+
+  // Only check CRM intake for CLIENT users
+  const shouldCheckCRM = user?.role === 'CLIENT';
+  const { isCRMIntakeComplete } = useCRMIntake(shouldCheckCRM);
+
+  // CRM intake modal state
+  const [showCRMIntakeModal, setShowCRMIntakeModal] = useState(false);
+
+  const handleProductDevelopmentClick = () => {
+    // Admin, manager, and internal users can proceed without CRM intake
+    if (
+      user?.role === 'ADMIN' ||
+      user?.role === 'MANAGER' ||
+      user?.role === 'INTERNAL_USER'
+    ) {
+      router.push('/dashboard/start-journey?type=PD&stage=select');
+      return;
+    }
+
+    // Only check CRM completion for CLIENT users
+    if (user?.role === 'CLIENT') {
+      if (!isCRMIntakeComplete) {
+        setShowCRMIntakeModal(true);
+        return;
+      }
+    }
+
+    // Proceed to journey
+    router.push('/dashboard/start-journey?type=PD&stage=select');
+  };
+
+  const handleCRMIntakeComplete = () => {
+    setShowCRMIntakeModal(false);
+    // Redirect to CRM intake form with return URL
+    const returnUrl = encodeURIComponent('/dashboard/product-development');
+    router.push(`/crm-intake?returnUrl=${returnUrl}`);
+  };
+
+  const handleCRMIntakeModalClose = () => {
+    setShowCRMIntakeModal(false);
+  };
   return (
     <PageContainer scrollable>
       <div className='mx-auto w-full max-w-4xl space-y-8 py-8'>
@@ -33,15 +81,14 @@ export default function ProductDevelopmentPage() {
 
         {/* Top Action Button */}
         <div className='text-center'>
-          <Link href='/dashboard/start-journey?type=PD&stage=select'>
-            <Button
-              size='lg'
-              className='mb-8 bg-blue-600 px-8 py-4 text-lg hover:bg-blue-700'
-            >
-              <Lightbulb className='mr-3 h-6 w-6' />
-              Product Development
-            </Button>
-          </Link>
+          <Button
+            size='lg'
+            className='mb-8 bg-blue-600 px-8 py-4 text-lg hover:bg-blue-700'
+            onClick={handleProductDevelopmentClick}
+          >
+            <Lightbulb className='mr-3 h-6 w-6' />
+            Product Development
+          </Button>
         </div>
 
         {/* Main PD Button */}
@@ -140,6 +187,14 @@ export default function ProductDevelopmentPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* CRM Intake Modal */}
+      <CRMIntakeModal
+        isOpen={showCRMIntakeModal}
+        onClose={handleCRMIntakeModalClose}
+        onComplete={handleCRMIntakeComplete}
+        journeyType='PD'
+      />
     </PageContainer>
   );
 }
