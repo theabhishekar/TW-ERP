@@ -29,9 +29,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const activeThemeValue = cookieStore.get('active_theme')?.value;
-  const isScaled = activeThemeValue?.endsWith('-scaled');
+  const redTheme = 'red';
 
   return (
     <html lang='en' suppressHydrationWarning>
@@ -51,8 +49,7 @@ export default async function RootLayout({
       <body
         className={cn(
           'bg-background font-sans antialiased',
-          activeThemeValue ? `theme-${activeThemeValue}` : '',
-          isScaled ? 'theme-scaled' : '',
+          `theme-${redTheme}`,
           fontVariables
         )}
       >
@@ -65,7 +62,7 @@ export default async function RootLayout({
             disableTransitionOnChange
             enableColorScheme
           >
-            <Providers activeThemeValue={activeThemeValue as string}>
+            <Providers activeThemeValue={redTheme}>
               <Toaster />
               {children}
             </Providers>
