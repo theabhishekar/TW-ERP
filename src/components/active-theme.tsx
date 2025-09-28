@@ -31,26 +31,21 @@ export function ActiveThemeProvider({
   children: ReactNode;
   initialTheme?: string;
 }) {
-  const [activeTheme, setActiveTheme] = useState<string>(
-    () => initialTheme || DEFAULT_THEME
-  );
+  const [activeTheme] = useState<string>(DEFAULT_THEME);
 
   useEffect(() => {
-    setThemeCookie(activeTheme);
+    setThemeCookie(DEFAULT_THEME);
 
     Array.from(document.body.classList)
       .filter((className) => className.startsWith('theme-'))
       .forEach((className) => {
         document.body.classList.remove(className);
       });
-    document.body.classList.add(`theme-${activeTheme}`);
-    if (activeTheme.endsWith('-scaled')) {
-      document.body.classList.add('theme-scaled');
-    }
-  }, [activeTheme]);
+    document.body.classList.add(`theme-${DEFAULT_THEME}`);
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ activeTheme, setActiveTheme }}>
+    <ThemeContext.Provider value={{ activeTheme, setActiveTheme: () => {} }}>
       {children}
     </ThemeContext.Provider>
   );
