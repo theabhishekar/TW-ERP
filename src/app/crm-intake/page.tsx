@@ -107,6 +107,11 @@ export default function CRMIntakePage() {
       const result = await response.json();
       console.log('Form submitted successfully:', result);
 
+      // Dispatch event to refresh user data in other components
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('crmIntakeCompleted'));
+      }
+
       // Redirect based on service type or return to previous page
       if (service === 'fabrication') {
         router.push('/fabrication-form');

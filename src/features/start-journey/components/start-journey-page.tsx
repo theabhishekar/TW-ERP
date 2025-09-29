@@ -8,7 +8,6 @@ import { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
-import { useCRMIntake } from '@/hooks/use-crm-intake';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import CRMIntakeModal from '@/components/modal/crm-intake-modal';
 import IdeationForm from './ideation-form';
@@ -89,8 +88,11 @@ export default function StartJourneyPage() {
 
   // Only check CRM intake for CLIENT users
   const shouldCheckCRM = user?.role === 'CLIENT';
-  const { crmIntake, isCRMIntakeComplete, isLoading } =
-    useCRMIntake(shouldCheckCRM);
+
+  // Use CRM intake data directly from user object instead of separate API call
+  const crmIntake = user?.crmIntake || null;
+  const isCRMIntakeComplete = shouldCheckCRM ? crmIntake !== null : true;
+  const isLoading = userLoading; // Use user loading state
 
   // Debug logging
   console.log('Start Journey Debug:');

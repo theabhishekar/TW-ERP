@@ -10,14 +10,15 @@ import {
   CardTitle
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useCRMIntake } from '@/hooks/use-crm-intake';
 import { useCurrentUser } from '@/hooks/use-current-user';
 
 export default function FabricationFormPage() {
   const router = useRouter();
   const { user, loading: userLoading } = useCurrentUser();
   const shouldCheckCRM = user?.role === 'CLIENT';
-  const { isCRMIntakeComplete, isLoading } = useCRMIntake(shouldCheckCRM);
+  // Use CRM intake data directly from user object
+  const isCRMIntakeComplete = shouldCheckCRM ? user?.crmIntake !== null : true;
+  const isLoading = userLoading;
 
   useEffect(() => {
     // Don't redirect if still loading user data

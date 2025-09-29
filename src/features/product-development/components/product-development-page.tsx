@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/hooks/use-current-user';
-import { useCRMIntake } from '@/hooks/use-crm-intake';
 import CRMIntakeModal from '@/components/modal/crm-intake-modal';
 
 export default function ProductDevelopmentPage() {
@@ -24,7 +23,8 @@ export default function ProductDevelopmentPage() {
 
   // Only check CRM intake for CLIENT users
   const shouldCheckCRM = user?.role === 'CLIENT';
-  const { isCRMIntakeComplete } = useCRMIntake(shouldCheckCRM);
+  // Use CRM intake data directly from user object
+  const isCRMIntakeComplete = shouldCheckCRM ? user?.crmIntake !== null : true;
 
   // CRM intake modal state
   const [showCRMIntakeModal, setShowCRMIntakeModal] = useState(false);

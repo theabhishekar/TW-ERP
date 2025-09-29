@@ -54,6 +54,12 @@ export function useCRMIntake(shouldCheck: boolean = true) {
   };
 
   useEffect(() => {
+    if (!shouldCheck) {
+      setIsLoading(false);
+      setCrmIntake(null);
+      return;
+    }
+
     checkCRMIntakeStatus();
   }, [shouldCheck]);
 
