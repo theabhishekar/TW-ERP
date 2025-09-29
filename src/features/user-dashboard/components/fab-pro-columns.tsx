@@ -66,16 +66,6 @@ export const createFabProColumns = (
       }
     },
     {
-      accessorKey: 'dueDate',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Due Date' />
-      ),
-      cell: ({ row }) => {
-        const date = row.getValue('dueDate') as string;
-        return <div>{formatDate(date)}</div>;
-      }
-    },
-    {
       accessorKey: 'parts',
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Number of Parts' />
