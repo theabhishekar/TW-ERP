@@ -61,6 +61,12 @@ enum SupportRequestPriority {
   CRITICAL
 }
 
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
 model User {
   id            String     @id @default(cuid())
   email         String     @unique
@@ -69,7 +75,7 @@ model User {
   lastName      String?
   role          UserRole   @default(CLIENT)
   isVerified    Boolean    @default(false)
-  isDisabled    Boolean    @default(false)
+  status        UserStatus @default(ACTIVE)
 
   // Relations
   crmIntake     CRMIntake?

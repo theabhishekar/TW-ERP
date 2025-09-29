@@ -40,6 +40,7 @@ export async function POST(request: Request) {
       data: {
         userId: user.id,
         ...validatedData,
+        projectDescription: validatedData.projectDescription || '',
         agreedAt: validatedData.disclaimerAgreed ? new Date() : null
       }
     });

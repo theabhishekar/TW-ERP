@@ -268,7 +268,7 @@ export default function DashboardTables() {
             </Link>
           )}
           {/* Hide project buttons for disabled users */}
-          {!user?.isDisabled && (
+          {user?.status === 'ACTIVE' && (
             <>
               <Link href='/dashboard/product-development'>
                 <Button

@@ -112,7 +112,10 @@ export default function AppSidebar() {
                   }
 
                   // Hide "Start journey" for disabled users
-                  if (user?.isDisabled && item.title === 'Start journey') {
+                  if (
+                    user?.status !== 'ACTIVE' &&
+                    item.title === 'Start journey'
+                  ) {
                     return false;
                   }
 

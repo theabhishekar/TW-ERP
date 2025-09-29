@@ -22,7 +22,7 @@ async function getUsers() {
       lastName: true,
       role: true,
       isVerified: true,
-      isDisabled: true,
+      status: true,
       createdAt: true,
       crmIntake: true,
       _count: {

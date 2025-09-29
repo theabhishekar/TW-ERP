@@ -6,6 +6,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  canManageUser,
+  getToggleAction,
+  getDisplayStatus,
+  getStatusBadgeVariant,
+  UserWithStatus,
+  UserStatus
+} from '@/lib/user-status';
+import {
   Table,
   TableBody,
   TableCell,
@@ -37,7 +45,7 @@ interface User {
   lastName: string | null;
   role: string;
   isVerified: boolean;
-  isDisabled: boolean;
+  status: UserStatus;
   createdAt: Date;
   crmIntake: any;
   _count: {
@@ -130,26 +138,50 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
     }
   };
 
-  const handleDisableUser = async (
-    userId: string,
-    currentDisabledStatus: boolean
-  ) => {
-    const action = currentDisabledStatus ? 'enable' : 'disable';
+  const handleToggleUserStatus = async (userId: string, user: User) => {
+    if (!currentUser) return;
+
+    // Create UserWithStatus objects for permission checking
+    const currentUserWithStatus: UserWithStatus = {
+      id: currentUser.id,
+      role: currentUser.role,
+      status: 'ACTIVE', // Admin/Manager users are assumed active
+      email: currentUser.email,
+      firstName: currentUser.firstName,
+      lastName: currentUser.lastName
+    };
+
+    const targetUserWithStatus: UserWithStatus = {
+      id: user.id,
+      role: user.role as any,
+      status: user.status,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName
+    };
+
+    // Check permissions
+    if (!canManageUser(currentUserWithStatus, targetUserWithStatus)) {
+      alert('You do not have permission to manage this user.');
+      return;
+    }
+
+    const action = getToggleAction(targetUserWithStatus);
     console.log(
-      `Attempting to ${action} user ${userId}, current status: ${currentDisabledStatus}`
+      `Attempting to ${action} user ${userId}, current status: ${user.status}`
     );
 
     if (
       !confirm(
-        `Are you sure you want to ${action} this user? ${!currentDisabledStatus ? 'They will not be able to create projects or orders.' : ''}`
+        `Are you sure you want to ${action} this user? ${action === 'suspend' ? 'They will not be able to access the system.' : 'They will regain access to the system.'}`
       )
     )
       return;
 
     setLoading(userId);
     try {
-      console.log(`Making request to /api/admin/users/${userId}/disable`);
-      const response = await fetch(`/api/admin/users/${userId}/disable`, {
+      console.log(`Making request to /api/admin/users/${userId}/status`);
+      const response = await fetch(`/api/admin/users/${userId}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json'
@@ -157,10 +189,20 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
       });
 
       console.log('Response status:', response.status);
-      const responseData = await response.json();
-      console.log('Response data:', responseData);
 
-      if (response.ok) {
+      let responseData;
+      try {
+        const rawResponse = await response.text();
+        console.log('Raw response:', rawResponse);
+        responseData = JSON.parse(rawResponse);
+        console.log('Parsed response data:', responseData);
+      } catch (parseError) {
+        console.error('JSON parsing error:', parseError);
+        alert('Server returned invalid response');
+        return;
+      }
+
+      if (response.ok && responseData.success) {
         console.log(`Successfully ${action}d user`);
         window.location.reload();
       } else {
@@ -212,8 +254,8 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredUsers.map((user: User) => (
-              <TableRow key={user.id}>
+            {filteredUsers.map((user: User, index: number) => (
+              <TableRow key={`user-row-${user.id}-${index}`}>
                 <TableCell className='font-medium'>
                   <Link
                     href={`/admin/users/${user.id}`}
@@ -245,14 +287,9 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                     >
                       {user.isVerified ? 'Verified' : 'Not Verified'}
                     </Badge>
-                    {user.isDisabled && (
-                      <Badge
-                        variant='outline'
-                        className='border-orange-200 bg-orange-100 text-orange-800 dark:border-orange-800 dark:bg-orange-900 dark:text-orange-300'
-                      >
-                        Disabled
-                      </Badge>
-                    )}
+                    <Badge variant={getStatusBadgeVariant(user.status)}>
+                      {getDisplayStatus(user.status)}
+                    </Badge>
                   </div>
                 </TableCell>
                 <TableCell>{user._count.projects}</TableCell>
@@ -265,8 +302,8 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                   })}
                 </TableCell>
                 <TableCell className='text-right'>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
+                  <DropdownMenu key={`dropdown-${user.id}-${index}`}>
+                    <DropdownMenuTrigger asChild suppressHydrationWarning>
                       <Button variant='ghost' className='h-8 w-8 p-0'>
                         <span className='sr-only'>Open menu</span>
                         <MoreHorizontal className='h-4 w-4' />
@@ -282,8 +319,8 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                           </Link>
                         </DropdownMenuItem>
                       )}
-                      {/* Promote button - only for MANAGER users and only for CLIENT users */}
-                      {currentUser?.role === 'MANAGER' &&
+                      {/* Promote button - for ADMIN and MANAGER users, only for CLIENT users */}
+                      {['ADMIN', 'MANAGER'].includes(currentUser?.role || '') &&
                         user.role === 'CLIENT' && (
                           <DropdownMenuItem
                             onClick={() => handlePromoteUser(user.id)}
@@ -296,32 +333,50 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                               : 'Promote to Internal User'}
                           </DropdownMenuItem>
                         )}
-                      {/* Disable/Enable button - only for MANAGER users and only for CLIENT users */}
-                      {currentUser?.role === 'MANAGER' &&
-                        user.role === 'CLIENT' && (
+                      {/* Suspend/Activate button - for ADMIN and MANAGER users */}
+                      {['ADMIN', 'MANAGER'].includes(currentUser?.role || '') &&
+                        currentUser &&
+                        canManageUser(
+                          {
+                            id: currentUser.id,
+                            role: currentUser.role,
+                            status: 'ACTIVE',
+                            email: currentUser.email,
+                            firstName: currentUser.firstName,
+                            lastName: currentUser.lastName
+                          },
+                          {
+                            id: user.id,
+                            role: user.role as any,
+                            status: user.status,
+                            email: user.email,
+                            firstName: user.firstName,
+                            lastName: user.lastName
+                          }
+                        ) && (
                           <DropdownMenuItem
                             onClick={() =>
-                              handleDisableUser(user.id, user.isDisabled)
+                              handleToggleUserStatus(user.id, user)
                             }
                             className={
-                              user.isDisabled
+                              user.status === 'SUSPENDED'
                                 ? 'text-green-600'
                                 : 'text-orange-600'
                             }
                             disabled={loading === user.id}
                           >
-                            {user.isDisabled ? (
+                            {user.status === 'SUSPENDED' ? (
                               <UserCheck className='mr-2 h-4 w-4' />
                             ) : (
                               <UserX className='mr-2 h-4 w-4' />
                             )}
                             {loading === user.id
-                              ? user.isDisabled
-                                ? 'Enabling...'
-                                : 'Disabling...'
-                              : user.isDisabled
-                                ? 'Enable User'
-                                : 'Disable User'}
+                              ? user.status === 'SUSPENDED'
+                                ? 'Activating...'
+                                : 'Suspending...'
+                              : user.status === 'SUSPENDED'
+                                ? 'Activate User'
+                                : 'Suspend User'}
                           </DropdownMenuItem>
                         )}
                       <DropdownMenuItem
