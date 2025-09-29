@@ -14,8 +14,7 @@ const baseConfig: NextConfig = {
   },
   transpilePackages: ['geist'],
   // Enable React strict mode
-  reactStrictMode: true,
-  // Increase API route body size limit for file uploads
+  reactStrictMode: true, // Increase API route body size limit for file uploads
   api: {
     bodyParser: {
       sizeLimit: '50mb'
