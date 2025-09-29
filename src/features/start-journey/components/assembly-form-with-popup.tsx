@@ -391,7 +391,40 @@ export default function AssemblyFormWithPopup({
     if (isSubmitting) return;
 
     setIsSubmitting(true);
+    let emailSent = false;
+
     try {
+      // Send email with form data and attachments
+      const { sendAssemblyFormEmailViaAPI } = await import(
+        '@/lib/utils/assembly-email-utils'
+      );
+
+      // Send email (Assembly forms don't have file uploads currently)
+      await sendAssemblyFormEmailViaAPI(formData);
+      emailSent = true;
+      console.log('Assembly form email sent successfully');
+
+      setCurrentStep('form');
+      setShowAcknowledgment(true);
+    } catch (error) {
+      console.error('Failed to send Assembly form email:', error);
+
+      // Check if it's a critical error that should stop submission
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+
+      if (errorMessage.includes('Unauthorized')) {
+        alert('Session expired. Please log in again.');
+        window.location.href = '/auth/sign-in';
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Optional: Show a subtle notification that email failed but form was submitted
+      alert(
+        'Note: Form submitted successfully, but email notification may have failed.'
+      );
+
       setCurrentStep('form');
       setShowAcknowledgment(true);
     } finally {
