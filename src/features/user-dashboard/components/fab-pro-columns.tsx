@@ -161,28 +161,7 @@ export const createFabProColumns = (
         );
       }
     },
-    {
-      id: 'formView',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Form View' />
-      ),
-      cell: ({ row }) => {
-        const order = row.original;
-        return (
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={() => onViewForm(order)}
-            className='flex items-center gap-2'
-          >
-            <Eye className='h-4 w-4' />
-            View
-          </Button>
-        );
-      },
-      enableSorting: false,
-      enableHiding: false
-    },
+
     {
       id: 'support',
       header: ({ column }) => (

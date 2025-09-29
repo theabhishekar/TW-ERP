@@ -226,32 +226,14 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const handleAcknowledgmentClose = async () => {
     setShowAcknowledgment(false);
 
-    // Prepare form data with file information
+    // Prepare form data with actual file objects
     const formDataWithFiles = {
       ...formData,
-      // Include file metadata (name, size, type) for display in view
+      // Include actual File objects for processing
       selectedFiles: {
-        engineeringDesign: selectedFiles.engineeringDesign
-          ? {
-              name: selectedFiles.engineeringDesign.name,
-              size: selectedFiles.engineeringDesign.size,
-              type: selectedFiles.engineeringDesign.type
-            }
-          : null,
-        drawing2d: selectedFiles.drawing2d
-          ? {
-              name: selectedFiles.drawing2d.name,
-              size: selectedFiles.drawing2d.size,
-              type: selectedFiles.drawing2d.type
-            }
-          : null,
+        engineeringDesign: selectedFiles.engineeringDesign,
+        drawing2d: selectedFiles.drawing2d,
         advanced: selectedFiles.advanced
-          ? {
-              name: selectedFiles.advanced.name,
-              size: selectedFiles.advanced.size,
-              type: selectedFiles.advanced.type
-            }
-          : null
       },
       // Include process steps
       processSteps: processSteps.filter((step) => step.step.trim())

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -40,8 +40,13 @@ import {
   IconX,
   IconUser,
   IconCalendar,
-  IconTag
+  IconTag,
+  IconExternalLink
 } from '@tabler/icons-react';
+import { useRouter } from 'next/navigation';
+import { ElapsedTime } from '@/components/ui/elapsed-time';
+import { useRealtimeSupport } from '@/hooks/use-realtime-support';
+import { getElapsedTimeColor } from '@/lib/utils/elapsed-time';
 
 interface SupportRequest {
   id: string;
@@ -53,6 +58,7 @@ interface SupportRequest {
   relatedRecordType?: string | null;
   relatedRecordSubType?: string | null;
   relatedRecordTitle?: string | null;
+  projectStage?: string | null;
   requestedBy: {
     firstName: string;
     lastName: string;
@@ -84,6 +90,7 @@ const statusIcons = {
 };
 
 export default function SupportRequestPage() {
+  const router = useRouter();
   const [requests, setRequests] = useState<SupportRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -102,10 +109,6 @@ export default function SupportRequestPage() {
     category: ''
   });
 
-  useEffect(() => {
-    fetchSupportRequests();
-  }, []);
-
   const fetchSupportRequests = async () => {
     try {
       setLoading(true);
@@ -123,6 +126,16 @@ export default function SupportRequestPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchSupportRequests();
+  }, []);
+
+  // Real-time updates
+  useRealtimeSupport({
+    onUpdate: fetchSupportRequests,
+    enabled: true
+  });
 
   const handleCreateRequest = async () => {
     try {
@@ -183,164 +196,311 @@ export default function SupportRequestPage() {
     }
   };
 
-  const filteredRequests = requests.filter((request) => {
-    const matchesSearch =
-      request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.requestedBy.firstName
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase()) ||
-      request.requestedBy.lastName
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+  const filteredRequests = requests
+    .filter((request) => {
+      const matchesSearch =
+        request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        request.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        request.requestedBy.firstName
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        request.requestedBy.lastName
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase());
 
-    const matchesStatus =
-      selectedStatus === 'ALL' || request.status === selectedStatus;
-    return matchesSearch && matchesStatus;
-  });
+      const matchesStatus =
+        selectedStatus === 'ALL' || request.status === selectedStatus;
+      return matchesSearch && matchesStatus;
+    })
+    .sort((a, b) => {
+      // Sort by elapsed time (oldest first for urgent cases)
+      const aTime = new Date(a.createdAt).getTime();
+      const bTime = new Date(b.createdAt).getTime();
+      return aTime - bTime;
+    });
 
   const getRequestsByStatus = (status: string) => {
-    if (status === 'ALL') return filteredRequests;
-    return filteredRequests.filter((request) => request.status === status);
+    const statusFiltered =
+      status === 'ALL'
+        ? filteredRequests
+        : filteredRequests.filter((request) => request.status === status);
+    // Sort by elapsed time (oldest first for urgent cases)
+    return statusFiltered.sort((a, b) => {
+      const aTime = new Date(a.createdAt).getTime();
+      const bTime = new Date(b.createdAt).getTime();
+      return aTime - bTime;
+    });
   };
 
-  const RequestCard = ({ request }: { request: SupportRequest }) => {
-    const StatusIcon = statusIcons[request.status];
+  const RequestTable = ({ requests }: { requests: SupportRequest[] }) => {
+    const [columnWidths, setColumnWidths] = useState({
+      recordId: 120,
+      projectName: 200,
+      projectType: 100,
+      client: 150,
+      clientText: 160,
+      projectStage: 140,
+      waitingTime: 120,
+      actions: 120
+    });
+    const resizingRef = useRef<{
+      column: string;
+      startX: number;
+      startWidth: number;
+    } | null>(null);
+
+    const handleMouseDown = (e: React.MouseEvent, column: string) => {
+      e.preventDefault();
+      resizingRef.current = {
+        column,
+        startX: e.clientX,
+        startWidth: columnWidths[column as keyof typeof columnWidths]
+      };
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!resizingRef.current) return;
+      const { column, startX, startWidth } = resizingRef.current;
+      const diff = e.clientX - startX;
+      const newWidth = Math.max(80, startWidth + diff);
+      setColumnWidths((prev) => ({ ...prev, [column]: newWidth }));
+    };
+
+    const handleMouseUp = () => {
+      resizingRef.current = null;
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
 
     return (
-      <Card className='mb-4 transition-shadow hover:shadow-md'>
-        <CardHeader className='pb-3'>
-          <div className='flex items-start justify-between'>
-            <div className='flex-1'>
-              {/* Record ID prominently displayed at top */}
-              <div className='mb-3'>
-                <Badge
-                  variant='outline'
-                  className='px-3 py-1 text-lg font-semibold'
+      <div className='overflow-x-auto'>
+        <table
+          className='border-collapse border border-gray-200'
+          style={{ minWidth: '100%' }}
+        >
+          <thead>
+            <tr className='bg-gray-50'>
+              <th
+                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.recordId }}
+              >
+                Record ID
+                <div
+                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  onMouseDown={(e) => handleMouseDown(e, 'recordId')}
+                />
+              </th>
+              <th
+                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.projectName }}
+              >
+                Project Name
+                <div
+                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  onMouseDown={(e) => handleMouseDown(e, 'projectName')}
+                />
+              </th>
+              <th
+                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.projectType }}
+              >
+                Project Type
+                <div
+                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  onMouseDown={(e) => handleMouseDown(e, 'projectType')}
+                />
+              </th>
+              <th
+                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.client }}
+              >
+                Client
+                <div
+                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  onMouseDown={(e) => handleMouseDown(e, 'client')}
+                />
+              </th>
+              <th
+                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.clientText }}
+              >
+                Client Text
+                <div
+                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  onMouseDown={(e) => handleMouseDown(e, 'clientText')}
+                />
+              </th>
+              <th
+                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.projectStage }}
+              >
+                Project Stage
+                <div
+                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  onMouseDown={(e) => handleMouseDown(e, 'projectStage')}
+                />
+              </th>
+              <th
+                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.waitingTime }}
+              >
+                Waiting Time
+                <div
+                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  onMouseDown={(e) => handleMouseDown(e, 'waitingTime')}
+                />
+              </th>
+              <th
+                className='border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                style={{ width: columnWidths.actions }}
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {requests.map((request) => {
+              const StatusIcon = statusIcons[request.status];
+              const urgencyColor = getElapsedTimeColor(request.createdAt);
+              const isUrgent =
+                urgencyColor === 'text-red-600' ||
+                urgencyColor === 'text-orange-600';
+
+              return (
+                <tr
+                  key={request.id}
+                  className={`hover:bg-gray-50 ${isUrgent ? 'bg-red-50' : ''}`}
                 >
-                  Record ID:{' '}
-                  {(() => {
-                    // If we have relatedRecordId, use it
-                    if (request.relatedRecordId) return request.relatedRecordId;
-
-                    // Try to extract order ID from description or title
-                    const orderMatch = (
-                      request.description +
-                      ' ' +
-                      request.title
-                    ).match(/TW\/[A-Z]+\/\d+\/\d+/);
-                    if (orderMatch) return orderMatch[0];
-
-                    // Fallback to database ID
-                    return request.id;
-                  })()}
-                </Badge>
-              </div>
-
-              {/* Project Type and Related Information */}
-              <div className='mb-3 space-y-2'>
-                {(request.relatedRecordType ||
-                  request.title.includes('Order')) && (
-                  <div className='flex flex-wrap items-center gap-2'>
-                    <Badge className='border-blue-200 bg-blue-100 text-blue-800'>
-                      {request.relatedRecordType === 'PROJECT'
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm font-medium'
+                    style={{ width: columnWidths.recordId }}
+                  >
+                    <div className='truncate'>
+                      {(() => {
+                        if (request.relatedRecordId)
+                          return request.relatedRecordId;
+                        const orderMatch = (
+                          request.description +
+                          ' ' +
+                          request.title
+                        ).match(/TW\/[A-Z]+\/\d+\/\d+/);
+                        if (orderMatch) return orderMatch[0];
+                        return request.id.slice(0, 8);
+                      })()}
+                    </div>
+                  </td>
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm'
+                    style={{ width: columnWidths.projectName }}
+                  >
+                    <div
+                      className='truncate'
+                      title={
+                        request.relatedRecordTitle ||
+                        request.title.replace(
+                          /^Support for (Project|Order):\s*/,
+                          ''
+                        )
+                      }
+                    >
+                      {request.relatedRecordTitle ||
+                        request.title.replace(
+                          /^Support for (Project|Order):\s*/,
+                          ''
+                        )}
+                    </div>
+                  </td>
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm'
+                    style={{ width: columnWidths.projectType }}
+                  >
+                    <Badge
+                      className={
+                        request.relatedRecordType === 'PROJECT' ||
+                        request.title.includes('Project')
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-green-100 text-green-800'
+                      }
+                    >
+                      {request.relatedRecordType === 'PROJECT' ||
+                      request.title.includes('Project')
                         ? 'PD'
                         : 'FAB & PRO'}
                     </Badge>
-
-                    {request.relatedRecordTitle && (
-                      <span className='text-sm font-medium text-gray-700'>
-                        {request.relatedRecordTitle}
-                      </span>
-                    )}
-
-                    {(request.relatedRecordType === 'ORDER' ||
-                      request.title.includes('Order')) &&
-                      request.relatedRecordSubType && (
-                        <Badge
-                          variant='secondary'
-                          className='border-green-200 bg-green-100 text-green-800'
-                        >
-                          {request.relatedRecordSubType}
-                        </Badge>
-                      )}
-                  </div>
-                )}
-              </div>
-
-              {/* Support Request Title - Updated to show correct project type */}
-              <CardTitle className='mb-2 text-lg text-gray-800'>
-                {request.relatedRecordType === 'PROJECT'
-                  ? 'Support for PD'
-                  : request.relatedRecordType === 'ORDER' ||
-                      request.title.includes('Order')
-                    ? 'Support for FAB & PRO'
-                    : request.title}
-              </CardTitle>
-            </div>
-
-            <div className='flex flex-col items-end gap-2'>
-              <Badge className={statusColors[request.status]}>
-                <StatusIcon className='mr-1 h-3 w-3' />
-                {request.status.replace('_', ' ')}
-              </Badge>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {/* User Query Text */}
-          <div className='mb-4 rounded-lg border-l-4 border-blue-500 bg-gray-50 p-3'>
-            <p className='text-sm whitespace-pre-wrap text-gray-700'>
-              {request.description}
-            </p>
-          </div>
-
-          {/* Record Details */}
-          <div className='grid grid-cols-1 gap-4 text-sm text-gray-600 md:grid-cols-2'>
-            <div className='flex items-center gap-2'>
-              <IconUser className='h-4 w-4' />
-              <span>
-                {request.requestedBy.firstName} {request.requestedBy.lastName}
-              </span>
-            </div>
-            <div className='flex items-center gap-2'>
-              <IconTag className='h-4 w-4' />
-              <span>{request.category}</span>
-            </div>
-            <div className='flex items-center gap-2'>
-              <IconCalendar className='h-4 w-4' />
-              <span>{new Date(request.createdAt).toLocaleDateString()}</span>
-            </div>
-            {request.assignedTo && (
-              <div className='flex items-center gap-2'>
-                <IconUser className='h-4 w-4' />
-                <span>
-                  Assigned to: {request.assignedTo.firstName}{' '}
-                  {request.assignedTo.lastName}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className='mt-4 flex gap-2'>
-            <Select
-              value={request.status}
-              onValueChange={(value) => handleStatusUpdate(request.id, value)}
-            >
-              <SelectTrigger className='w-40'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='OPEN'>Open</SelectItem>
-                <SelectItem value='IN_PROGRESS'>In Progress</SelectItem>
-                <SelectItem value='RESOLVED'>Resolved</SelectItem>
-                <SelectItem value='CLOSED'>Closed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
+                  </td>
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm'
+                    style={{ width: columnWidths.client }}
+                  >
+                    <div className='truncate'>
+                      {request.requestedBy.firstName}{' '}
+                      {request.requestedBy.lastName}
+                    </div>
+                  </td>
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm'
+                    style={{ width: columnWidths.clientText }}
+                  >
+                    <div className='flex flex-col gap-1'>
+                      <div className='truncate' title={request.description}>
+                        {request.description}
+                      </div>
+                      <button
+                        onClick={() =>
+                          router.push(`/admin/support-request/${request.id}`)
+                        }
+                        className='flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800'
+                        title='View full details'
+                      >
+                        <IconExternalLink className='h-3 w-3' />
+                        View Details
+                      </button>
+                    </div>
+                  </td>
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm'
+                    style={{ width: columnWidths.projectStage }}
+                  >
+                    <Badge className={statusColors[request.status]}>
+                      <StatusIcon className='mr-1 h-3 w-3' />
+                      {request.projectStage || request.status.replace('_', ' ')}
+                    </Badge>
+                  </td>
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm'
+                    style={{ width: columnWidths.waitingTime }}
+                  >
+                    <ElapsedTime createdAt={request.createdAt} />
+                  </td>
+                  <td
+                    className='border border-gray-200 px-4 py-3 text-sm'
+                    style={{ width: columnWidths.actions }}
+                  >
+                    <Select
+                      value={request.status}
+                      onValueChange={(value) =>
+                        handleStatusUpdate(request.id, value)
+                      }
+                    >
+                      <SelectTrigger className='h-8 w-full'>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='OPEN'>Open</SelectItem>
+                        <SelectItem value='IN_PROGRESS'>In Progress</SelectItem>
+                        <SelectItem value='RESOLVED'>Resolved</SelectItem>
+                        <SelectItem value='CLOSED'>Closed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     );
   };
 
@@ -363,7 +523,23 @@ export default function SupportRequestPage() {
         {/* Header */}
         <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div>
-            <h1 className='text-3xl font-bold'>Support Requests</h1>
+            <div className='flex items-center gap-4'>
+              <h1 className='text-3xl font-bold'>Support Requests</h1>
+              {(() => {
+                const urgentCount = requests.filter((request) => {
+                  const urgencyColor = getElapsedTimeColor(request.createdAt);
+                  return (
+                    urgencyColor === 'text-red-600' ||
+                    urgencyColor === 'text-orange-600'
+                  );
+                }).length;
+                return urgentCount > 0 ? (
+                  <Badge className='border-red-200 bg-red-100 text-red-800'>
+                    {urgentCount} Urgent
+                  </Badge>
+                ) : null;
+              })()}
+            </div>
             <p className='text-muted-foreground'>
               Manage and track support requests from users
             </p>
@@ -592,11 +768,7 @@ export default function SupportRequestPage() {
                 </CardContent>
               </Card>
             ) : (
-              <div className='space-y-4'>
-                {filteredRequests.map((request) => (
-                  <RequestCard key={request.id} request={request} />
-                ))}
-              </div>
+              <RequestTable requests={filteredRequests} />
             )}
           </TabsContent>
 
@@ -611,11 +783,7 @@ export default function SupportRequestPage() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className='space-y-4'>
-                  {getRequestsByStatus(status).map((request) => (
-                    <RequestCard key={request.id} request={request} />
-                  ))}
-                </div>
+                <RequestTable requests={getRequestsByStatus(status)} />
               )}
             </TabsContent>
           ))}

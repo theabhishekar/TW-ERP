@@ -37,6 +37,13 @@ const convertFileToBase64 = (
     size: file.size,
     type: file.type
   });
+
+  // Validate that file is actually a File object
+  if (!(file instanceof File)) {
+    console.error('❌ Invalid file object:', file);
+    return Promise.reject(new Error('Parameter is not a valid File object'));
+  }
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);

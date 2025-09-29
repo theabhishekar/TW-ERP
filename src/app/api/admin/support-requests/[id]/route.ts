@@ -71,10 +71,13 @@ export async function PATCH(
 }
 
 // GET - Get a specific support request (for INTERNAL_USER and ADMIN only)
-export async function GET(request: NextRequest, context: any) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     await requireInternalRole();
-    const { id } = context?.params || {};
+    const { id } = await params;
 
     const supportRequest = await db.supportRequest.findUnique({
       where: { id },
