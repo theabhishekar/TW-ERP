@@ -12,6 +12,8 @@ import { createFabProColumns } from '@/features/user-dashboard/components/fab-pr
 import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { SupportDialog } from '@/features/user-dashboard/components/support-dialog';
 import { PDProject, FabProOrder, ProjectStatus } from '@/types/dashboard';
+import { dashboardToKanbanStatus } from '@/lib/status-sync';
+import { toast } from 'sonner';
 
 interface UserProjectsAndOrdersProps {
   projects: PDProject[];
@@ -93,55 +95,74 @@ export function UserProjectsAndOrders({
   };
 
   const handleStatusChange = async (newStatus: ProjectStatus) => {
-    if (!selectedStatusItem) return;
+    if (!selectedStatusItem) {
+      console.error('No selected status item');
+      return;
+    }
+
+    console.log('Starting status update...');
+    console.log('Selected item:', selectedStatusItem);
+    console.log('Modal type:', statusModalType);
+    console.log('New status:', newStatus);
 
     try {
-      const itemType = statusModalType === 'PD' ? 'project' : 'order';
-      const response = await fetch('/api/admin/status-update', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      // Convert dashboard status to database enum format
+      const dbStatus = dashboardToKanbanStatus(newStatus);
+
+      // Use the correct API endpoint based on item type
+      const apiEndpoint =
+        statusModalType === 'PD'
+          ? `/api/projects/${selectedStatusItem.id}/status`
+          : `/api/orders/${selectedStatusItem.id}/status`;
+
+      console.log('API request details:', {
+        endpoint: apiEndpoint,
+        itemId: selectedStatusItem.id,
+        newStatus,
+        dbStatus,
+        modalType: statusModalType,
+        requestBody: {
+          status: dbStatus,
+          notes: `Status updated to ${newStatus} by admin`
+        }
+      });
+
+      const response = await fetch(apiEndpoint, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
-          itemId: selectedStatusItem.id,
-          itemType,
-          newStatus
+          status: dbStatus,
+          notes: `Status updated to ${newStatus} by admin`
         })
       });
 
-      if (response.ok) {
-        const result = await response.json();
-        console.log('Status updated successfully:', result);
-
-        // Update local state
-        if (statusModalType === 'PD') {
-          setProjects((prev) =>
-            prev.map((project) =>
-              project.id === selectedStatusItem.id
-                ? { ...project, status: newStatus }
-                : project
-            )
-          );
-        } else {
-          setOrders((prev) =>
-            prev.map((order) =>
-              order.id === selectedStatusItem.id
-                ? { ...order, status: newStatus }
-                : order
-            )
-          );
-        }
-
-        // Show success message (you can implement toast notifications here)
-        alert(`${itemType} status updated to ${newStatus} successfully!`);
-      } else {
-        console.error('Failed to update status');
-        alert('Failed to update status. Please try again.');
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('API Error Details:');
+        console.error('Status:', response.status);
+        console.error('Status Text:', response.statusText);
+        console.error('Response Body:', errorData);
+        console.error('Full Response:', response);
+        throw new Error(
+          `Failed to update status: ${response.status} ${response.statusText} - ${errorData}`
+        );
       }
+
+      const itemType = statusModalType === 'PD' ? 'Project' : 'Order';
+      toast.success(`${itemType} status updated to ${newStatus}`);
+
+      // Close the modal
+      handleCloseStatusModal();
+
+      // Refresh the page to show updated status
+      window.location.reload();
     } catch (error) {
       console.error('Error updating status:', error);
-      alert('Error updating status. Please try again.');
+      const itemType = statusModalType === 'PD' ? 'project' : 'order';
+      toast.error(`Failed to update ${itemType} status`);
     }
-
-    handleCloseStatusModal();
   };
 
   const pdColumns = createPDColumns(
