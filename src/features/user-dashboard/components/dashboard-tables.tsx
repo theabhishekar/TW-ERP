@@ -4,14 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  FileText,
-  Package,
-  BarChart3,
-  Kanban,
-  Lightbulb,
-  Wrench
-} from 'lucide-react';
+import { FileText, Package, BarChart3, Kanban } from 'lucide-react';
 import Link from 'next/link';
 import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
@@ -266,26 +259,6 @@ export default function DashboardTables() {
                 Stages
               </Button>
             </Link>
-          )}
-          {/* Hide project buttons for disabled users */}
-          {user?.status === 'ACTIVE' && (
-            <>
-              <Link href='/dashboard/product-development'>
-                <Button
-                  variant='outline'
-                  className='border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
-                >
-                  <Lightbulb className='mr-2 h-4 w-4' />
-                  Product Development
-                </Button>
-              </Link>
-              <Link href='/dashboard/fab-pro'>
-                <Button className='bg-green-600 hover:bg-green-700'>
-                  <Wrench className='mr-2 h-4 w-4' />
-                  Fab & Pro
-                </Button>
-              </Link>
-            </>
           )}
         </div>
 
