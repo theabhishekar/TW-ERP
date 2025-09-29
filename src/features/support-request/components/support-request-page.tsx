@@ -467,8 +467,7 @@ export default function SupportRequestPage() {
                   >
                     <Badge className={statusColors[request.status]}>
                       <StatusIcon className='mr-1 h-3 w-3' />
-                      {request.projectStage?.replace('_', ' ') ||
-                        request.status.replace('_', ' ')}
+                      {request.projectStage || request.status.replace('_', ' ')}
                     </Badge>
                   </td>
                   <td

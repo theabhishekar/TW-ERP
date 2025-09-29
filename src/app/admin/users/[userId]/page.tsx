@@ -16,7 +16,6 @@ import { redirect, notFound } from 'next/navigation';
 
 import { PDProject, FabProOrder, ProjectStatus } from '@/types/dashboard';
 import { UserProjectsAndOrders } from '@/components/admin/user-details/user-projects-and-orders';
-import { kanbanToDashboardStatus } from '@/lib/status-sync';
 
 async function getUserData(userId: string) {
   const user = await db.user.findUnique({
@@ -92,7 +91,7 @@ export default async function UserDetailsPage({
         startDate: project.createdAt.toISOString().split('T')[0],
         dueDate: formData?.dueDate || '',
         createdAt: project.createdAt.toISOString(),
-        status: kanbanToDashboardStatus(project.status as any),
+        status: project.status.replace('_', ' ') as ProjectStatus,
         briefOverview: project.description,
         applicationUseCase: formData?.applicationUseCase || '',
         projectDuration: formData?.projectDuration || '',
@@ -121,7 +120,7 @@ export default async function UserDetailsPage({
       startDate: order.createdAt.toISOString().split('T')[0],
       dueDate: orderData?.dueDate || '',
       createdAt: order.createdAt.toISOString(),
-      status: kanbanToDashboardStatus(order.status as any),
+      status: order.status.replace('_', ' ') as ProjectStatus,
       quantity: orderData?.quantity || '',
       materialType: orderData?.materialType || '',
       processFlow: orderData?.processFlow || '',

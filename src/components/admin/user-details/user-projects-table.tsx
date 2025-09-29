@@ -6,9 +6,7 @@ import { createPDColumns } from '@/features/user-dashboard/components/pd-columns
 // FormSubmissionModal import removed - now using dedicated page
 import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { SupportDialog } from '@/features/user-dashboard/components/support-dialog';
-import { PDProject, ProjectStatus } from '@/types/dashboard';
-import { dashboardToKanbanStatus } from '@/lib/status-sync';
-import { toast } from 'sonner';
+import { PDProject } from '@/types/dashboard';
 
 interface UserProjectsTableProps {
   projects: PDProject[];
@@ -49,44 +47,6 @@ export function UserProjectsTable({ projects }: UserProjectsTableProps) {
     setSelectedSupportItem(null);
   };
 
-  const handleStatusChange = async (newStatus: ProjectStatus) => {
-    if (!selectedStatusItem) return;
-
-    try {
-      // Convert dashboard status to database enum format
-      const dbStatus = dashboardToKanbanStatus(newStatus);
-
-      const response = await fetch(
-        `/api/projects/${selectedStatusItem.id}/status`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            status: dbStatus,
-            notes: `Status updated to ${newStatus} by admin`
-          })
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to update status');
-      }
-
-      toast.success(`Project status updated to ${newStatus}`);
-
-      // Close the modal
-      handleCloseStatusModal();
-
-      // Refresh the page to show updated status
-      window.location.reload();
-    } catch (error) {
-      console.error('Error updating status:', error);
-      toast.error('Failed to update project status');
-    }
-  };
-
   const pdColumns = createPDColumns(
     handleViewForm,
     handleStatusUpdate,
@@ -110,7 +70,7 @@ export function UserProjectsTable({ projects }: UserProjectsTableProps) {
           isOpen={showStatusModal}
           onClose={handleCloseStatusModal}
           currentStatus={selectedStatusItem.status}
-          onStatusUpdate={handleStatusChange}
+          onStatusUpdate={(status) => console.log('Status update:', status)}
           itemName={selectedStatusItem.projectName}
         />
       )}
