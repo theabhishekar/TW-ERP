@@ -77,7 +77,7 @@ export async function POST() {
         description: sampleOrderData.briefDescription,
         userId: userId,
         serviceType: 'FABRICATION_PROTOTYPING',
-        status: 'SUBMITTED'
+        status: 'RFQ_SUBMITTED' as any
       }
     });
 
@@ -88,9 +88,14 @@ export async function POST() {
         userId: userId,
         createdById: userId,
         serviceType: 'FABRICATION_PROTOTYPING',
-        status: 'SUBMITTED',
+        status: 'RFQ_SUBMITTED' as any,
         orderData: sampleOrderData
-      },
+      }
+    });
+
+    // Fetch the order with includes separately to avoid type issues
+    const orderWithIncludes = await db.order.findUnique({
+      where: { id: order.id },
       include: {
         project: {
           select: {
@@ -112,9 +117,9 @@ export async function POST() {
         order: {
           id: order.id,
           orderNumber: order.orderNumber,
-          projectTitle: order.project?.title,
-          customerName: order.user
-            ? `${order.user.firstName} ${order.user.lastName}`
+          projectTitle: orderWithIncludes?.project?.title,
+          customerName: orderWithIncludes?.user
+            ? `${orderWithIncludes.user.firstName} ${orderWithIncludes.user.lastName}`
             : 'Test User',
           status: order.status
         }

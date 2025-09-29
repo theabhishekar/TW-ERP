@@ -24,7 +24,7 @@ export async function POST(req: Request) {
           description: `Project for ${body.orderName || 'order'}`,
           userId: user.id, // Use authenticated user's ID
           serviceType: 'FABRICATION_PROTOTYPING',
-          status: 'SUBMITTED'
+          status: 'RFQ_SUBMITTED' as any
         }
       });
       projectId = defaultProject.id;
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
         userId: user.id, // Use authenticated user's ID
         createdById: user.id, // Use authenticated user's ID
         serviceType: body.serviceType || 'FABRICATION_PROTOTYPING',
-        status: body.status || 'SUBMITTED',
+        status: body.status || 'RFQ_SUBMITTED',
         // Store complete order data in orderData JSON field
         orderData: body.orderData || body
       },
