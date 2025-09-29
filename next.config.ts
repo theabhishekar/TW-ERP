@@ -15,6 +15,12 @@ const baseConfig: NextConfig = {
   transpilePackages: ['geist'],
   // Enable React strict mode
   reactStrictMode: true,
+  // Increase API route body size limit for file uploads
+  api: {
+    bodyParser: {
+      sizeLimit: '50mb'
+    }
+  },
   // Webpack configuration to handle hydration issues
   webpack: (config, { dev, isServer }) => {
     // Help resolve hydration issues in development

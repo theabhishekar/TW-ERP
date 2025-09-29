@@ -95,8 +95,6 @@ export async function getCurrentUser() {
     where: { id: session.userId },
     include: {
       crmIntake: true,
-      projects: true,
-      orders: true,
       _count: {
         select: {
           projects: true,
