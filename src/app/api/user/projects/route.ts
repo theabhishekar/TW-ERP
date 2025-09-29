@@ -5,13 +5,12 @@ import { db } from '@/lib/db';
 // Map database enum values to frontend status names
 function mapDatabaseStatusToFrontend(status: string) {
   const statusMap: Record<string, string> = {
-    DRAFT: 'RFQ Submitted',
-    SUBMITTED: 'RFQ Submitted',
-    IN_REVIEW: 'Quote Submitted',
-    APPROVED: 'Payment Pending',
-    IN_PROGRESS: 'Fabrication',
-    COMPLETED: 'Complete',
-    CANCELLED: 'Closed'
+    RFQ_SUBMITTED: 'RFQ Submitted',
+    QUOTE_SUBMITTED: 'Quote Submitted',
+    PAYMENT_PENDING: 'Payment Pending',
+    FABRICATION: 'Fabrication',
+    COMPLETE: 'Complete',
+    CLOSED: 'Closed'
   };
 
   return statusMap[status] || status;

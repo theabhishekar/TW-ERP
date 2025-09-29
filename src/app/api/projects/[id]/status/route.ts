@@ -34,13 +34,12 @@ export async function PUT(
 
     // Valid status values
     const validStatuses = [
-      'DRAFT',
-      'SUBMITTED',
-      'IN_REVIEW',
-      'APPROVED',
-      'IN_PROGRESS',
-      'COMPLETED',
-      'CANCELLED'
+      'RFQ_SUBMITTED',
+      'QUOTE_SUBMITTED',
+      'PAYMENT_PENDING',
+      'FABRICATION',
+      'COMPLETE',
+      'CLOSED'
     ];
 
     if (!validStatuses.includes(status)) {

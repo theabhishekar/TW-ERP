@@ -45,14 +45,13 @@ interface StatusHistoryModalProps {
 
 const statusLabels = {
   // Database statuses
-  DRAFT: 'Draft',
-  SUBMITTED: 'Submitted',
-  IN_REVIEW: 'In Review',
-  APPROVED: 'Approved',
-  IN_PROGRESS: 'In Progress',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-  // Dashboard display statuses
+  RFQ_SUBMITTED: 'RFQ Submitted',
+  QUOTE_SUBMITTED: 'Quote Submitted',
+  PAYMENT_PENDING: 'Payment Pending',
+  FABRICATION: 'Fabrication',
+  COMPLETE: 'Complete',
+  CLOSED: 'Closed',
+  // Dashboard display statuses (keeping for backward compatibility)
   'RFQ Submitted': 'RFQ Submitted',
   'Quote Submitted': 'Quote Submitted',
   'Payment Pending': 'Payment Pending',
@@ -63,11 +62,12 @@ const statusLabels = {
 
 const statusColors = {
   // Database statuses
-  DRAFT: 'bg-gray-100 text-gray-800',
-  SUBMITTED: 'bg-yellow-100 text-yellow-800',
-  IN_REVIEW: 'bg-blue-100 text-blue-800',
-  APPROVED: 'bg-green-100 text-green-800',
-  IN_PROGRESS: 'bg-purple-100 text-purple-800',
+  RFQ_SUBMITTED: 'bg-blue-100 text-blue-800',
+  QUOTE_SUBMITTED: 'bg-purple-100 text-purple-800',
+  PAYMENT_PENDING: 'bg-orange-100 text-orange-800',
+  FABRICATION: 'bg-yellow-100 text-yellow-800',
+  COMPLETE: 'bg-green-100 text-green-800',
+  CLOSED: 'bg-red-100 text-red-800',
   COMPLETED: 'bg-emerald-100 text-emerald-800',
   CANCELLED: 'bg-red-100 text-red-800',
   // Dashboard display statuses

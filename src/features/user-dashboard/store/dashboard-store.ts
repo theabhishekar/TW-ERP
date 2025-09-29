@@ -15,6 +15,8 @@ interface DashboardStore {
   fabProOrders: FabProOrder[];
   currentView: DashboardDataType;
   isLoading: boolean;
+  hasLocalUpdates: boolean;
+  lastUpdateTimestamp: number | null;
 
   // Actions
   setCurrentView: (view: DashboardDataType) => void;
@@ -32,8 +34,14 @@ interface DashboardStore {
     orderName: string,
     parts: Omit<FabProPart, 'id'>[]
   ) => void;
-  updatePDProjectStatus: (projectId: string, status: ProjectStatus) => void;
-  updateFabProOrderStatus: (orderId: string, status: ProjectStatus) => void;
+  updatePDProjectStatus: (
+    projectId: string,
+    status: ProjectStatus
+  ) => Promise<void>;
+  updateFabProOrderStatus: (
+    orderId: string,
+    status: ProjectStatus
+  ) => Promise<void>;
   clearAllData: () => void;
   clearPersistentData: () => void;
 
@@ -64,10 +72,24 @@ export const useDashboardStore = create<DashboardStore>()(
       fabProOrders: [],
       currentView: 'pd',
       isLoading: false,
+      hasLocalUpdates: false,
+      lastUpdateTimestamp: null,
 
       setCurrentView: (view) => set({ currentView: view }),
 
       loadProjectsFromAPI: async () => {
+        const state = get();
+        // Don't override local data if there are recent updates (within 5 minutes)
+        const fiveMinutesAgo = Date.now() - 5 * 60 * 1000;
+        if (
+          state.hasLocalUpdates &&
+          state.lastUpdateTimestamp &&
+          state.lastUpdateTimestamp > fiveMinutesAgo
+        ) {
+          console.log('Skipping API load due to recent local updates');
+          return;
+        }
+
         set({ isLoading: true });
         try {
           const response = await fetch('/api/user/projects');
@@ -85,6 +107,13 @@ export const useDashboardStore = create<DashboardStore>()(
       },
 
       loadOrdersFromAPI: async () => {
+        const state = get();
+        // Don't override local data if there are pending updates
+        if (state.hasLocalUpdates) {
+          console.log('Skipping API load due to local updates');
+          return;
+        }
+
         set({ isLoading: true });
         try {
           const response = await fetch('/api/user/orders');
@@ -175,11 +204,16 @@ export const useDashboardStore = create<DashboardStore>()(
         );
       },
 
-      updatePDProjectStatus: (projectId, status) => {
+      updatePDProjectStatus: async (projectId, status) => {
+        console.log('🔥 updatePDProjectStatus called:', { projectId, status });
+
+        // Update local state immediately for responsive UI
         set((state) => ({
           pdProjects: state.pdProjects.map((project) =>
             project.id === projectId ? { ...project, status } : project
-          )
+          ),
+          hasLocalUpdates: true,
+          lastUpdateTimestamp: Date.now()
         }));
 
         // Sync with kanban store
@@ -189,13 +223,50 @@ export const useDashboardStore = create<DashboardStore>()(
           projectId,
           dashboardToKanbanStatus(status)
         );
+
+        // Persist to database via API
+        try {
+          const response = await fetch('/api/admin/status-update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              itemId: projectId,
+              itemType: 'project',
+              newStatus: status
+            })
+          });
+
+          if (response.ok) {
+            console.log(
+              'PD project status updated in database:',
+              projectId,
+              status
+            );
+            // Clear the flags since we've synced with backend
+            set((state) => ({
+              ...state,
+              hasLocalUpdates: false,
+              lastUpdateTimestamp: null
+            }));
+          } else {
+            console.error(
+              'Failed to update PD project status in database:',
+              response.status
+            );
+          }
+        } catch (error) {
+          console.error('Error updating PD project status in database:', error);
+        }
       },
 
-      updateFabProOrderStatus: (orderId, status) => {
+      updateFabProOrderStatus: async (orderId, status) => {
+        // Update local state immediately for responsive UI
         set((state) => ({
           fabProOrders: state.fabProOrders.map((order) =>
             order.id === orderId ? { ...order, status } : order
-          )
+          ),
+          hasLocalUpdates: true,
+          lastUpdateTimestamp: Date.now()
         }));
 
         // Sync with kanban store
@@ -206,6 +277,40 @@ export const useDashboardStore = create<DashboardStore>()(
         );
         const kanbanStore = useTaskStore.getState();
         kanbanStore.updateTaskStatus(orderId, dashboardToKanbanStatus(status));
+
+        // Persist to database via API
+        try {
+          const response = await fetch('/api/admin/status-update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              itemId: orderId,
+              itemType: 'order',
+              newStatus: status
+            })
+          });
+
+          if (response.ok) {
+            console.log(
+              'Fab Pro order status updated in database:',
+              orderId,
+              status
+            );
+            // Clear the flags since we've synced with backend
+            set((state) => ({
+              ...state,
+              hasLocalUpdates: false,
+              lastUpdateTimestamp: null
+            }));
+          } else {
+            console.error('Failed to update Fab Pro order status in database');
+          }
+        } catch (error) {
+          console.error(
+            'Error updating Fab Pro order status in database:',
+            error
+          );
+        }
       },
 
       addFabProOrderWithParts: (orderName, parts) => {
@@ -270,7 +375,9 @@ export const useDashboardStore = create<DashboardStore>()(
         set({
           pdProjects: [],
           fabProOrders: [],
-          currentView: 'pd'
+          currentView: 'pd',
+          hasLocalUpdates: false,
+          lastUpdateTimestamp: null
         });
       },
 
@@ -281,7 +388,10 @@ export const useDashboardStore = create<DashboardStore>()(
       name: 'dashboard-storage',
       partialize: (state) => ({
         currentView: state.currentView,
-        fabProOrders: state.fabProOrders // Only persist Fab Pro orders, not PD projects
+        pdProjects: state.pdProjects,
+        fabProOrders: state.fabProOrders,
+        hasLocalUpdates: state.hasLocalUpdates,
+        lastUpdateTimestamp: state.lastUpdateTimestamp
       })
     }
   )

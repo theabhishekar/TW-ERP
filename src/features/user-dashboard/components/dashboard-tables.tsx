@@ -22,48 +22,45 @@ import {
 
 // Status mapping between old dashboard types and new Prisma types
 type PrismaProjectStatus =
-  | 'DRAFT'
-  | 'SUBMITTED'
-  | 'IN_REVIEW'
-  | 'APPROVED'
-  | 'IN_PROGRESS'
-  | 'COMPLETED'
-  | 'CANCELLED';
+  | 'RFQ_SUBMITTED'
+  | 'QUOTE_SUBMITTED'
+  | 'PAYMENT_PENDING'
+  | 'FABRICATION'
+  | 'COMPLETE'
+  | 'CLOSED';
 
 const mapOldStatusToNew = (oldStatus: ProjectStatus): PrismaProjectStatus => {
   switch (oldStatus) {
     case 'RFQ Submitted':
-      return 'SUBMITTED';
+      return 'RFQ_SUBMITTED';
     case 'Quote Submitted':
-      return 'IN_REVIEW';
+      return 'QUOTE_SUBMITTED';
     case 'Payment Pending':
-      return 'APPROVED';
+      return 'PAYMENT_PENDING';
     case 'Fabrication':
-      return 'IN_PROGRESS';
+      return 'FABRICATION';
     case 'Complete':
-      return 'COMPLETED';
+      return 'COMPLETE';
     case 'Closed':
-      return 'COMPLETED';
+      return 'CLOSED';
     default:
-      return 'SUBMITTED';
+      return 'RFQ_SUBMITTED';
   }
 };
 
 const mapNewStatusToOld = (newStatus: PrismaProjectStatus): ProjectStatus => {
   switch (newStatus) {
-    case 'DRAFT':
+    case 'RFQ_SUBMITTED':
       return 'RFQ Submitted';
-    case 'SUBMITTED':
-      return 'RFQ Submitted';
-    case 'IN_REVIEW':
+    case 'QUOTE_SUBMITTED':
       return 'Quote Submitted';
-    case 'APPROVED':
+    case 'PAYMENT_PENDING':
       return 'Payment Pending';
-    case 'IN_PROGRESS':
+    case 'FABRICATION':
       return 'Fabrication';
-    case 'COMPLETED':
+    case 'COMPLETE':
       return 'Complete';
-    case 'CANCELLED':
+    case 'CLOSED':
       return 'Closed';
     default:
       return 'RFQ Submitted';
@@ -159,13 +156,17 @@ export default function DashboardTables() {
     setSelectedStatusItem(null);
   };
 
-  const handleStatusChange = (newStatus: ProjectStatus) => {
+  const handleStatusChange = async (newStatus: ProjectStatus) => {
     if (!selectedStatusItem) return;
 
-    if (statusModalType === 'PD') {
-      updatePDProjectStatus(selectedStatusItem.id, newStatus);
-    } else {
-      updateFabProOrderStatus(selectedStatusItem.id, newStatus);
+    try {
+      if (statusModalType === 'PD') {
+        await updatePDProjectStatus(selectedStatusItem.id, newStatus);
+      } else {
+        await updateFabProOrderStatus(selectedStatusItem.id, newStatus);
+      }
+    } catch (error) {
+      console.error('Error updating status:', error);
     }
   };
 

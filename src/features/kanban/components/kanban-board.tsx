@@ -75,7 +75,7 @@ export function KanbanBoard({
   }, []);
 
   // Helper function to sync kanban status changes back to dashboard
-  const syncStatusToDashboard = (task: Task, newStatus: Status) => {
+  const syncStatusToDashboard = async (task: Task, newStatus: Status) => {
     if (!task.projectId) return;
 
     console.log(
@@ -85,10 +85,14 @@ export function KanbanBoard({
     );
     const dashboardStatus = kanbanToDashboardStatus(newStatus);
 
-    if (task.category === 'PD') {
-      updatePDProjectStatus(task.projectId, dashboardStatus);
-    } else if (task.category === 'FAB_PRO') {
-      updateFabProOrderStatus(task.projectId, dashboardStatus);
+    try {
+      if (task.category === 'PD') {
+        await updatePDProjectStatus(task.projectId, dashboardStatus);
+      } else if (task.category === 'FAB_PRO') {
+        await updateFabProOrderStatus(task.projectId, dashboardStatus);
+      }
+    } catch (error) {
+      console.error('Error syncing status to dashboard:', error);
     }
   };
 
