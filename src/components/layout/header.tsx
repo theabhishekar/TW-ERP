@@ -1,41 +1,67 @@
 import React from 'react';
 import SearchInput from '../search-input';
 import { UserNav } from './user-nav';
+import { MobileUserNav } from './mobile-user-nav';
 import { ModeToggle } from './ThemeToggle/theme-toggle';
 import { Button } from '../ui/button';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Header() {
   return (
-    <header className='flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4'>
-      <div className='flex items-center gap-2'>
-        <Link href='/dashboard/user-dashboard'>
-          <Button variant='outline'>User Dashboard</Button>
+    <header className='flex h-16 shrink-0 items-center justify-between gap-1 border-b bg-white px-2 md:h-20 md:gap-2 md:px-4'>
+      <div className='flex min-w-0 flex-1 items-center gap-2 md:gap-6'>
+        <div className='mr-2 flex flex-shrink-0 items-center gap-2 md:mr-4'>
+          <Image
+            src='/assets/t-works-logo.svg'
+            alt='T-Works Logo'
+            width={32}
+            height={32}
+            className='md:h-[64px] md:w-[64px]'
+          />
+          <Image
+            src='/assets/ts-logo.svg'
+            alt='TS Logo'
+            width={32}
+            height={32}
+            className='md:h-[64px] md:w-[64px]'
+          />
+        </div>
+        <Link
+          href='/dashboard/user-dashboard'
+          className='flex-shrink-0 text-xs text-black hover:text-gray-600 md:text-sm'
+        >
+          <span className='hidden sm:inline'>User Dashboard</span>
+          <span className='sm:hidden'>Dashboard</span>
         </Link>
-        <Link href='/dashboard/product-development'>
-          <Button
-            variant='outline'
-            className='border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
-          >
-            <Plus className='mr-2 h-4 w-4' />
-            New Product Development
-          </Button>
+        <Link
+          href='/dashboard/product-development'
+          className='flex-shrink-0 text-xs text-black hover:text-gray-600 md:text-sm'
+        >
+          <span className='hidden md:inline'>New Product Development</span>
+          <span className='md:hidden'>Product Dev</span>
         </Link>
-        <Link href='/dashboard/fab-pro'>
-          <Button className='bg-green-600 hover:bg-green-700'>
-            <Plus className='mr-2 h-4 w-4' />
-            New Fab & Pro
-          </Button>
+        <Link
+          href='/dashboard/fab-pro'
+          className='flex-shrink-0 text-xs text-black hover:text-gray-600 md:text-sm'
+        >
+          <span className='hidden sm:inline'>New Fab & Pro</span>
+          <span className='sm:hidden'>Fab & Pro</span>
         </Link>
       </div>
 
-      <div className='flex items-center gap-2'>
-        <div className='hidden md:flex'>
+      <div className='flex flex-shrink-0 items-center gap-1 md:gap-2'>
+        <div className='hidden lg:flex'>
           <SearchInput />
         </div>
-        <UserNav />
-        <ModeToggle />
+        <div className='md:hidden'>
+          <MobileUserNav />
+        </div>
+        <div className='hidden items-center gap-2 md:flex'>
+          <UserNav />
+          <ModeToggle />
+        </div>
       </div>
     </header>
   );
