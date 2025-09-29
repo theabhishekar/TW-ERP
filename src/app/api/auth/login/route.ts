@@ -34,11 +34,11 @@ export async function POST(request: Request) {
       );
     }
 
-    if (user.isDisabled) {
+    if (user.status !== 'ACTIVE') {
       return NextResponse.json(
-        { error: "Your account has been disabled. Please contact support." },
+        { error: 'Your account has been disabled. Please contact support.' },
         { status: 403 }
-      )
+      );
     }
 
     if (!user.password) {

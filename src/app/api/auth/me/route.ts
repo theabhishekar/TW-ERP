@@ -17,7 +17,7 @@ export async function GET() {
         lastName: user.lastName,
         role: user.role,
         isVerified: user.isVerified,
-        isDisabled: user.isDisabled, // Add the isDisabled field
+        status: user.status, // Add the status field
         createdAt: user.createdAt,
         crmIntake: user.crmIntake
       }

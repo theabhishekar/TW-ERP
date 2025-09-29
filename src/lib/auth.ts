@@ -182,7 +182,7 @@ export async function deleteSession(token: string): Promise<void> {
 export async function requireActiveUser() {
   const user = await requireAuth();
 
-  if (user.isDisabled) {
+  if (user.status !== 'ACTIVE') {
     throw new Error(
       'Account disabled. Your account has been disabled by an administrator. Please contact support for assistance.'
     );
