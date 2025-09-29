@@ -34,7 +34,7 @@ export async function POST(req: Request) {
         description: `Multi-part project for ${orderName}`,
         userId: user.id,
         serviceType: 'FABRICATION_PROTOTYPING',
-        status: 'SUBMITTED'
+        status: 'RFQ_SUBMITTED'
       }
     });
 
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
         userId: user.id,
         createdById: user.id,
         serviceType: 'FABRICATION_PROTOTYPING',
-        status: 'SUBMITTED',
+        status: 'RFQ_SUBMITTED',
         // Store complete order data including all parts
         orderData: {
           orderName,

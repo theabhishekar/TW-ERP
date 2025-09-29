@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
         serviceType: serviceType || 'FABRICATION_PROTOTYPING',
         title: orderName,
         description: `Project created for internal order: ${orderName}`,
-        status: 'SUBMITTED',
+        status: 'RFQ_SUBMITTED',
         formData: {
           ...orderData,
           ...restData,
@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
         userId,
         createdById: internalUser.id, // Internal user who created this order
         serviceType: serviceType || 'FABRICATION_PROTOTYPING',
-        status: 'SUBMITTED',
+        status: 'RFQ_SUBMITTED',
         // Store complete order data with internal submission info
         orderData: {
           ...orderData,

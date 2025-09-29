@@ -77,7 +77,7 @@ export async function POST() {
         description: sampleOrderData.briefDescription,
         userId: userId,
         serviceType: 'FABRICATION_PROTOTYPING',
-        status: 'SUBMITTED'
+        status: 'RFQ_SUBMITTED'
       }
     });
 
@@ -88,7 +88,7 @@ export async function POST() {
         userId: userId,
         createdById: userId,
         serviceType: 'FABRICATION_PROTOTYPING',
-        status: 'SUBMITTED',
+        status: 'RFQ_SUBMITTED',
         orderData: sampleOrderData
       },
       include: {
