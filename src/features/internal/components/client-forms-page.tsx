@@ -38,7 +38,8 @@ import {
   History,
   Eye,
   Calendar,
-  Users
+  Users,
+  Settings
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
@@ -52,6 +53,7 @@ import POCForm from '@/features/start-journey/components/poc-form';
 import ValidationForm from '@/features/start-journey/components/validation-form';
 import ProductionReadyForm from '@/features/start-journey/components/production-ready-form';
 import FabProForm from '@/features/start-journey/components/fab-pro-form';
+import AssemblyForm from '@/features/start-journey/components/assembly-form-with-popup';
 
 // Import form view components
 import IdeationFormView from '@/features/user-dashboard/components/form-views/ideation-form-view';
@@ -59,6 +61,7 @@ import POCFormView from '@/features/user-dashboard/components/form-views/poc-for
 import ValidationFormView from '@/features/user-dashboard/components/form-views/validation-form-view';
 import ProductionReadyFormView from '@/features/user-dashboard/components/form-views/production-ready-form-view';
 import FabProOrderView from '@/features/user-dashboard/components/form-views/fab-pro-order-view';
+import AssemblyFormView from '@/features/user-dashboard/components/form-views/assembly-form-view';
 
 interface User {
   id: string;
@@ -128,6 +131,12 @@ const formTypes: FormType[] = [
     name: 'Fabrication & Production (FAB & PRO)',
     description: 'Create fabrication and production orders',
     icon: <FileText className='h-6 w-6' />
+  },
+  {
+    id: 'assembly',
+    name: 'Assembly',
+    description: 'Create assembly orders',
+    icon: <Settings className='h-6 w-6' />
   }
 ];
 
@@ -150,8 +159,11 @@ export default function ClientFormsPage() {
   const [viewSubmission, setViewSubmission] = useState<Submission | null>(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
-  const { submitPDProjectForUser, submitFabProOrderForUser } =
-    useInternalFormIntegration();
+  const {
+    submitPDProjectForUser,
+    submitFabProOrderForUser,
+    submitAssemblyOrderForUser
+  } = useInternalFormIntegration();
 
   // Fetch users on component mount
   useEffect(() => {
@@ -297,6 +309,11 @@ export default function ClientFormsPage() {
   const getSubmissionFormType = (submission: Submission) => {
     // Determine form type based on service type and form data structure
     if (submission.serviceType === 'FABRICATION_PROTOTYPING') {
+      // Check if it's an assembly form based on form data structure
+      const formData = submission.formData;
+      if (formData?.items && Array.isArray(formData.items)) {
+        return 'assembly';
+      }
       return 'fab-pro';
     }
 
@@ -362,6 +379,22 @@ export default function ClientFormsPage() {
           submittedAt: viewSubmission.createdAt
         };
         return <FabProOrderView orderData={orderData} />;
+      case 'assembly':
+        // For Assembly orders, format the data according to AssemblyFormView expectations
+        const assemblyOrderData = {
+          orderId: viewSubmission.number,
+          orderName: viewSubmission.title,
+          customerName: `${viewSubmission.clientUser.firstName} ${viewSubmission.clientUser.lastName}`,
+          startDate: viewSubmission.createdAt,
+          dueDate: formData?.dueDate || '',
+          status: viewSubmission.status,
+          ...formData,
+          submittedByInternal: true,
+          submittedByInternalUserId: viewSubmission.id,
+          submittedByInternalUserName: 'Internal User',
+          submittedAt: viewSubmission.createdAt
+        };
+        return <AssemblyFormView orderData={assemblyOrderData} />;
       default:
         return <div>Unknown form type</div>;
     }
@@ -549,6 +582,23 @@ export default function ClientFormsPage() {
               }}
             />
           )}
+          {selectedFormType === 'assembly' && (
+            <AssemblyForm
+              onBack={handleBackToFormSelection}
+              onSubmit={async (data) => {
+                try {
+                  await submitAssemblyOrderForUser(data, selectedUser.id);
+                  toast.success(
+                    `Assembly form submitted successfully for ${selectedUser.firstName} ${selectedUser.lastName}!`
+                  );
+                  handleBackToUserSelection();
+                } catch (error) {
+                  console.error('Error submitting Assembly form:', error);
+                  toast.error('Failed to submit Assembly form');
+                }
+              }}
+            />
+          )}
         </div>
       </div>
     );
@@ -697,6 +747,23 @@ export default function ClientFormsPage() {
                           error
                         );
                         toast.error('Failed to submit FAB & PRO form');
+                      }
+                    }}
+                  />
+                )}
+                {selectedFormType === 'assembly' && (
+                  <AssemblyForm
+                    onBack={handleBackToFormSelection}
+                    onSubmit={async (data) => {
+                      try {
+                        await submitAssemblyOrderForUser(data, selectedUser.id);
+                        toast.success(
+                          `Assembly form submitted successfully for ${selectedUser.firstName} ${selectedUser.lastName}!`
+                        );
+                        handleBackToUserSelection();
+                      } catch (error) {
+                        console.error('Error submitting Assembly form:', error);
+                        toast.error('Failed to submit Assembly form');
                       }
                     }}
                   />
