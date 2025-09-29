@@ -66,16 +66,6 @@ export const createPDColumns = (
       }
     },
     {
-      accessorKey: 'dueDate',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Due Date' />
-      ),
-      cell: ({ row }) => {
-        const date = row.getValue('dueDate') as string;
-        return <div>{formatDate(date)}</div>;
-      }
-    },
-    {
       accessorKey: 'status',
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Status' />
