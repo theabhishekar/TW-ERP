@@ -40,14 +40,6 @@ export const navItems: NavItem[] = [
     items: [] // No child items
   },
   {
-    title: 'User Dashboard',
-    url: '/dashboard/user-dashboard',
-    icon: 'user',
-    shortcut: ['u', 'd'],
-    isActive: false,
-    items: [] // No child items
-  },
-  {
     title: 'Support',
     url: '/dashboard/support',
     icon: 'help',
