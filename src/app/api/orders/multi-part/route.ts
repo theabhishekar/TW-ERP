@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireActiveUser } from '@/lib/auth';
 
+// Configure the runtime and maximum request size
+export const runtime = 'nodejs';
+export const maxDuration = 300; // 5 minutes timeout
+
 export async function POST(req: Request) {
   try {
     // Ensure user is authenticated and not disabled

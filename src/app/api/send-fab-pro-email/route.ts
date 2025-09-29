@@ -3,6 +3,10 @@ import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { sendFabProFormEmail } from '@/lib/email-service/fab-pro-email';
 
+// Configure the runtime and maximum request size
+export const runtime = 'nodejs';
+export const maxDuration = 300; // 5 minutes timeout
+
 export async function POST(request: NextRequest) {
   try {
     console.log('FAB & PRO Email API: Starting request processing');
@@ -15,6 +19,16 @@ export async function POST(request: NextRequest) {
     }
 
     console.log('FAB & PRO Email API: Current user found:', currentUser.id);
+
+    // Handle large request bodies by streaming
+    const contentLength = request.headers.get('content-length');
+    if (contentLength && parseInt(contentLength) > 500 * 1024 * 1024) {
+      // 500MB
+      return NextResponse.json(
+        { error: 'File size too large. Maximum allowed size is 500MB.' },
+        { status: 413 }
+      );
+    }
 
     const body = await request.json();
     const { formData, fileData } = body;

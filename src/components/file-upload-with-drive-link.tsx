@@ -24,7 +24,7 @@ export function FileUploadWithDriveLink({
   label,
   accept = '.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png',
   required = false,
-  maxSize = 100 * 1024 * 1024,
+  maxSize = 500 * 1024 * 1024, // Increased to 500MB
   file,
   driveLink,
   onFileChange,

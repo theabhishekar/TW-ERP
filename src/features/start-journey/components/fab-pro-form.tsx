@@ -771,7 +771,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       engineeringDesign: link
                     }))
                   }
-                  description='Required - Upload engineering design files. Max 100 MB.'
+                  description='Required - Upload engineering design files. Max 500 MB.'
                 />
 
                 {/* QC Verification */}
@@ -836,7 +836,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       onDriveLinkChange={(link) =>
                         setDriveLinks((prev) => ({ ...prev, drawing2d: link }))
                       }
-                      description='Required when QC verification is "Yes". Max 100 MB.'
+                      description='Required when QC verification is "Yes". Max 500 MB.'
                     />
                   </>
                 )}
@@ -914,7 +914,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       onDriveLinkChange={(link) =>
                         setDriveLinks((prev) => ({ ...prev, advanced: link }))
                       }
-                      description='Optional - Upload additional documentation. Max 100 MB.'
+                      description='Optional - Upload additional documentation. Max 500 MB.'
                     />
 
                     {/* Recommended Process Flow Table */}
