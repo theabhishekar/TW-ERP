@@ -109,7 +109,7 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem onClick={() => router.push('/crm-intake')}>
+          <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
             <UserIcon className='mr-2 h-4 w-4' />
             Profile
           </DropdownMenuItem>
