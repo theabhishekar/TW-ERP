@@ -39,9 +39,68 @@ export async function GET() {
       }
     });
 
+    // Enhance requests with project stage information
+    const enhancedRequests = await Promise.all(
+      requests.map(async (request) => {
+        let projectStage = null;
+        let relatedRecordId = null;
+        let relatedRecordType = null;
+        let relatedRecordSubType = null;
+        let relatedRecordTitle = null;
+
+        // Extract record ID from title or description
+        const recordMatch = (request.title + ' ' + request.description).match(
+          /TW\/[A-Z]+\/\d+\/\d+/
+        );
+        if (recordMatch) {
+          relatedRecordId = recordMatch[0];
+
+          // Determine if it's a project or order based on the ID format
+          if (recordMatch[0].includes('/PD/')) {
+            relatedRecordType = 'PROJECT';
+            // Fetch project status
+            const project = await db.project.findFirst({
+              where: { projectNumber: recordMatch[0] },
+              select: { status: true, title: true }
+            });
+            if (project) {
+              projectStage = project.status;
+              relatedRecordTitle = project.title;
+            }
+          } else if (recordMatch[0].includes('/FP/')) {
+            relatedRecordType = 'ORDER';
+            // Fetch order status
+            const order = await db.order.findFirst({
+              where: { orderNumber: recordMatch[0] },
+              select: { status: true, orderData: true }
+            });
+            if (order) {
+              projectStage = order.status;
+              const orderData = order.orderData as any;
+              relatedRecordTitle =
+                orderData?.partName ||
+                orderData?.orderName ||
+                'Manufacturing Order';
+              relatedRecordSubType =
+                orderData?.formType === 'ASSEMBLY' ? 'ASSEMBLY' : 'PART';
+            }
+          }
+        }
+
+        return {
+          ...request,
+          relatedRecordId,
+          relatedRecordType,
+          relatedRecordSubType,
+          relatedRecordTitle,
+          projectStage
+        };
+      })
+    );
+
     return NextResponse.json({
       success: true,
-      requests
+      requests: enhancedRequests
     });
   } catch (error: any) {
     console.error('Error fetching support requests:', error);
