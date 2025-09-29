@@ -10,7 +10,7 @@ import Image from 'next/image';
 
 export default function Header() {
   return (
-    <header className='flex h-16 shrink-0 items-center justify-between gap-1 border-b bg-white px-2 md:h-20 md:gap-2 md:px-4'>
+    <header className='bg-background flex h-16 shrink-0 items-center justify-between gap-1 border-b px-2 md:h-20 md:gap-2 md:px-4'>
       <div className='flex min-w-0 flex-1 items-center gap-2 md:gap-6'>
         <div className='mr-2 flex flex-shrink-0 items-center gap-2 md:mr-4'>
           <Image
@@ -30,21 +30,21 @@ export default function Header() {
         </div>
         <Link
           href='/dashboard/user-dashboard'
-          className='flex-shrink-0 text-xs text-black hover:text-gray-600 md:text-sm'
+          className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
         >
           <span className='hidden sm:inline'>User Dashboard</span>
           <span className='sm:hidden'>Dashboard</span>
         </Link>
         <Link
           href='/dashboard/product-development'
-          className='flex-shrink-0 text-xs text-black hover:text-gray-600 md:text-sm'
+          className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
         >
           <span className='hidden md:inline'>New Product Development</span>
           <span className='md:hidden'>Product Dev</span>
         </Link>
         <Link
           href='/dashboard/fab-pro'
-          className='flex-shrink-0 text-xs text-black hover:text-gray-600 md:text-sm'
+          className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
         >
           <span className='hidden sm:inline'>New Fab & Pro</span>
           <span className='sm:hidden'>Fab & Pro</span>
