@@ -85,7 +85,7 @@ model Project {
   serviceType       ServiceType
   title             String
   description       String
-  status            ProjectStatus      @default(RFQ_SUBMITTED)
+  status            ProjectStatus      @default(DRAFT)
   formData          Json?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
@@ -120,7 +120,7 @@ model Order {
   userId      String
   createdById String
   serviceType ServiceType
-  status      ProjectStatus @default(RFQ_SUBMITTED)
+  status      ProjectStatus @default(SUBMITTED)
   orderData   Json?
   totalAmount Decimal?      @db.Decimal(10, 2)
   createdAt   DateTime      @default(now())
@@ -192,12 +192,13 @@ enum DiscoverySource {
 }
 
 enum ProjectStatus {
-  RFQ_SUBMITTED
-  QUOTE_SUBMITTED
-  PAYMENT_PENDING
-  FABRICATION
-  COMPLETE
-  CLOSED
+  DRAFT
+  SUBMITTED
+  IN_REVIEW
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
 }
 
 enum ServiceType {
