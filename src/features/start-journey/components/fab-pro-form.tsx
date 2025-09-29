@@ -475,7 +475,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Add Engineering Design File
+                  Add Engineering Design File *
                 </Label>
                 <p className='mt-1 text-sm'>
                   {selectedFiles.engineeringDesign
@@ -755,7 +755,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 {/* Engineering Design File Upload */}
                 <FileUploadWithDriveLink
                   id='engineeringDesignUpload'
-                  label='Add Engineering Design File'
+                  label='Add Engineering Design File *'
                   accept='.pdf,.dwg,.dxf,.step,.stp,.iges,.igs,.jpg,.jpeg,.png'
                   file={selectedFiles.engineeringDesign}
                   driveLink={driveLinks.engineeringDesign}
@@ -771,7 +771,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       engineeringDesign: link
                     }))
                   }
-                  description='Optional - Upload engineering design files. Max 100 MB.'
+                  description='Required - Upload engineering design files. Max 100 MB.'
                 />
 
                 {/* QC Verification */}
@@ -1047,7 +1047,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     !formData.partName ||
                     !formData.quantity ||
                     !formData.materialType ||
-                    !formData.requiresQC
+                    !formData.requiresQC ||
+                    (!selectedFiles.engineeringDesign &&
+                      !driveLinks.engineeringDesign)
                   ) {
                     alert('Please fill in all required fields.');
                     return;
