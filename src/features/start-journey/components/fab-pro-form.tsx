@@ -1282,73 +1282,79 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </CardHeader>
                 <CardContent>
                   <div className='overflow-x-auto'>
-                    <table className='w-full border-collapse border border-gray-300'>
+                    <table className='border-border w-full border-collapse border'>
                       <thead>
-                        <tr className='bg-gray-50'>
-                          <th className='border border-gray-300 px-4 py-2 text-left'>
+                        <tr className='bg-muted/50'>
+                          <th className='border-border text-foreground border px-4 py-2 text-left font-medium'>
                             Part Name
                           </th>
-                          <th className='border border-gray-300 px-4 py-2 text-left'>
+                          <th className='border-border text-foreground border px-4 py-2 text-left font-medium'>
                             Quantity
                           </th>
-                          <th className='border border-gray-300 px-4 py-2 text-left'>
+                          <th className='border-border text-foreground border px-4 py-2 text-left font-medium'>
                             Material Type
                           </th>
-                          <th className='border border-gray-300 px-4 py-2 text-left'>
+                          <th className='border-border text-foreground border px-4 py-2 text-left font-medium'>
                             QC Required
                           </th>
-                          <th className='border border-gray-300 px-4 py-2 text-left'>
+                          <th className='border-border text-foreground border px-4 py-2 text-left font-medium'>
                             Files
                           </th>
-                          <th className='border border-gray-300 px-4 py-2 text-left'>
+                          <th className='border-border text-foreground border px-4 py-2 text-left font-medium'>
                             Process Steps
                           </th>
-                          <th className='border border-gray-300 px-4 py-2 text-center'>
+                          <th className='border-border text-foreground border px-4 py-2 text-center font-medium'>
                             Actions
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         {recordedForms.map((record) => (
-                          <tr key={record.id}>
-                            <td className='border border-gray-300 px-4 py-2'>
+                          <tr key={record.id} className='hover:bg-muted/30'>
+                            <td className='border-border text-foreground border px-4 py-2'>
                               {record.formData.partName}
                             </td>
-                            <td className='border border-gray-300 px-4 py-2'>
+                            <td className='border-border text-foreground border px-4 py-2'>
                               {record.formData.quantity}
                             </td>
-                            <td className='border border-gray-300 px-4 py-2'>
+                            <td className='border-border text-foreground border px-4 py-2'>
                               {getMaterialTypeDisplay(
                                 record.formData.materialType
                               )}
                             </td>
-                            <td className='border border-gray-300 px-4 py-2'>
+                            <td className='border-border text-foreground border px-4 py-2'>
                               {record.formData.requiresQC === 'yes'
                                 ? 'Yes'
                                 : 'No'}
                             </td>
-                            <td className='border border-gray-300 px-4 py-2'>
-                              <div className='space-y-1 text-xs'>
+                            <td className='border-border border px-4 py-2'>
+                              <div className='text-foreground space-y-1 text-xs'>
                                 {record.selectedFiles.engineeringDesign && (
-                                  <div>Design: ✓</div>
+                                  <div className='text-green-600'>
+                                    Design: ✓
+                                  </div>
                                 )}
                                 {record.selectedFiles.advanced && (
-                                  <div>Advanced: ✓</div>
+                                  <div className='text-green-600'>
+                                    Advanced: ✓
+                                  </div>
                                 )}
                                 {record.selectedFiles.drawing2d && (
-                                  <div>2D File: ✓</div>
+                                  <div className='text-green-600'>
+                                    2D File: ✓
+                                  </div>
                                 )}
                                 {!record.selectedFiles.engineeringDesign &&
                                   !record.selectedFiles.advanced &&
                                   !record.selectedFiles.drawing2d && (
-                                    <div className='text-gray-500'>
+                                    <div className='text-muted-foreground'>
                                       No files
                                     </div>
                                   )}
                               </div>
                             </td>
-                            <td className='border border-gray-300 px-4 py-2'>
-                              <div className='space-y-1 text-xs'>
+                            <td className='border-border border px-4 py-2'>
+                              <div className='text-foreground space-y-1 text-xs'>
                                 {record.processSteps
                                   .filter((step) => step.step.trim())
                                   .map((step, index) => (
@@ -1362,13 +1368,13 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                                 {record.processSteps.filter((step) =>
                                   step.step.trim()
                                 ).length === 0 && (
-                                  <div className='text-gray-500'>
+                                  <div className='text-muted-foreground'>
                                     No process steps
                                   </div>
                                 )}
                               </div>
                             </td>
-                            <td className='border border-gray-300 px-4 py-2 text-center'>
+                            <td className='border-border border px-4 py-2 text-center'>
                               <Button
                                 variant='outline'
                                 size='sm'
