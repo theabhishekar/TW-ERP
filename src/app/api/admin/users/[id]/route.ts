@@ -30,9 +30,58 @@ export async function DELETE(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Delete the user (cascade should handle related records)
-    await db.user.delete({
-      where: { id }
+    // Delete related records first to avoid foreign key constraints
+    await db.$transaction(async (tx) => {
+      // Delete support requests assigned to this user (set assignedToId to null)
+      await tx.supportRequest.updateMany({
+        where: { assignedToId: id },
+        data: { assignedToId: null }
+      });
+
+      // Delete support requests created by this user
+      await tx.supportRequest.deleteMany({
+        where: { requestedById: id }
+      });
+
+      // Delete status transitions created by this user
+      await tx.statusTransition.deleteMany({
+        where: { changedById: id }
+      });
+
+      // Delete orders created by this user
+      await tx.order.deleteMany({
+        where: { createdById: id }
+      });
+
+      // Delete orders belonging to this user
+      await tx.order.deleteMany({
+        where: { userId: id }
+      });
+
+      // Delete projects belonging to this user
+      await tx.project.deleteMany({
+        where: { userId: id }
+      });
+
+      // Delete CRM intake record
+      await tx.cRMIntake.deleteMany({
+        where: { userId: id }
+      });
+
+      // Delete OTP tokens
+      await tx.oTPToken.deleteMany({
+        where: { userId: id }
+      });
+
+      // Delete sessions
+      await tx.session.deleteMany({
+        where: { userId: id }
+      });
+
+      // Finally, delete the user
+      await tx.user.delete({
+        where: { id }
+      });
     });
 
     return NextResponse.json({
