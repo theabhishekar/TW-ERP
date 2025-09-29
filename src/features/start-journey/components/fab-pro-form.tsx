@@ -1035,6 +1035,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 type='button'
                 variant='outline'
                 size='lg'
+                disabled={!formData.agreeToDisclaimer}
                 className={
                   editingFormId
                     ? 'h-auto px-4 py-2'
@@ -1049,6 +1050,14 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     !formData.requiresQC
                   ) {
                     alert('Please fill in all required fields.');
+                    return;
+                  }
+
+                  // Disclaimer validation
+                  if (!formData.agreeToDisclaimer) {
+                    alert(
+                      'Please agree to the disclaimer above before proceeding.'
+                    );
                     return;
                   }
 
