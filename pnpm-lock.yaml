@@ -191,9 +191,6 @@ importers:
       postcss:
         specifier: 8.4.49
         version: 8.4.49
-      prisma:
-        specifier: ^6.16.2
-        version: 6.16.2(typescript@5.7.2)
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -294,6 +291,9 @@ importers:
       prettier-plugin-tailwindcss:
         specifier: ^0.6.11
         version: 0.6.11(prettier@3.4.2)
+      prisma:
+        specifier: ^6.16.2
+        version: 6.16.2(typescript@5.7.2)
       tw-animate-css:
         specifier: ^1.2.4
         version: 1.2.4

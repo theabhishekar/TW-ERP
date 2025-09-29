@@ -51,7 +51,7 @@ const statusColors = {
   OPEN: 'bg-blue-100 text-blue-800',
   IN_PROGRESS: 'bg-purple-100 text-purple-800',
   RESOLVED: 'bg-green-100 text-green-800',
-  CLOSED: 'bg-gray-100 text-gray-800'
+  CLOSED: 'bg-muted text-muted-foreground'
 };
 
 interface Props {
@@ -160,7 +160,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
               <CardContent className='space-y-4'>
                 <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                   <div>
-                    <label className='text-sm font-medium text-gray-600'>
+                    <label className='text-muted-foreground text-sm font-medium'>
                       Record ID
                     </label>
                     <p className='text-lg font-semibold'>
@@ -172,7 +172,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                     </p>
                   </div>
                   <div>
-                    <label className='text-sm font-medium text-gray-600'>
+                    <label className='text-muted-foreground text-sm font-medium'>
                       Project Type
                     </label>
                     <div className='mt-1'>
@@ -192,7 +192,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                     </div>
                   </div>
                   <div>
-                    <label className='text-sm font-medium text-gray-600'>
+                    <label className='text-muted-foreground text-sm font-medium'>
                       Project Name
                     </label>
                     <p className='font-medium'>
@@ -204,7 +204,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                     </p>
                   </div>
                   <div>
-                    <label className='text-sm font-medium text-gray-600'>
+                    <label className='text-muted-foreground text-sm font-medium'>
                       Category
                     </label>
                     <p>{request.category}</p>
@@ -219,8 +219,8 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                 <CardTitle>Client Text</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className='rounded-lg border-l-4 border-blue-500 bg-gray-50 p-4'>
-                  <p className='whitespace-pre-wrap text-gray-700'>
+                <div className='bg-muted/50 rounded-lg border-l-4 border-blue-500 p-4'>
+                  <p className='text-foreground whitespace-pre-wrap'>
                     {request.description}
                   </p>
                 </div>
@@ -237,7 +237,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
               </CardHeader>
               <CardContent className='space-y-4'>
                 <div>
-                  <label className='text-sm font-medium text-gray-600'>
+                  <label className='text-muted-foreground text-sm font-medium'>
                     Current Status
                   </label>
                   <div className='mt-1'>
@@ -248,7 +248,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                 </div>
 
                 <div>
-                  <label className='text-sm font-medium text-gray-600'>
+                  <label className='text-muted-foreground text-sm font-medium'>
                     Update Status
                   </label>
                   <Select
@@ -268,7 +268,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                 </div>
 
                 <div>
-                  <label className='text-sm font-medium text-gray-600'>
+                  <label className='text-muted-foreground text-sm font-medium'>
                     Waiting Time
                   </label>
                   <div className='mt-1'>
@@ -285,25 +285,25 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
               </CardHeader>
               <CardContent className='space-y-3'>
                 <div className='flex items-center gap-2'>
-                  <IconUser className='h-4 w-4 text-gray-500' />
+                  <IconUser className='text-muted-foreground h-4 w-4' />
                   <span>
                     {request.requestedBy.firstName}{' '}
                     {request.requestedBy.lastName}
                   </span>
                 </div>
                 <div className='flex items-center gap-2'>
-                  <IconTag className='h-4 w-4 text-gray-500' />
+                  <IconTag className='text-muted-foreground h-4 w-4' />
                   <span>{request.requestedBy.email}</span>
                 </div>
                 <div className='flex items-center gap-2'>
-                  <IconCalendar className='h-4 w-4 text-gray-500' />
+                  <IconCalendar className='text-muted-foreground h-4 w-4' />
                   <span>
                     {new Date(request.createdAt).toLocaleDateString()}
                   </span>
                 </div>
                 {request.assignedTo && (
                   <div className='border-t pt-2'>
-                    <p className='text-sm font-medium text-gray-600'>
+                    <p className='text-muted-foreground text-sm font-medium'>
                       Assigned To
                     </p>
                     <p>

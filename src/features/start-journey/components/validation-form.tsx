@@ -254,7 +254,7 @@ export default function ValidationForm({
 
         <Button
           onClick={handleAcknowledgmentClose}
-          className='w-full bg-orange-600 hover:bg-orange-700'
+          className='w-full bg-red-600 hover:bg-red-700'
         >
           Go to Dashboard
         </Button>
@@ -687,7 +687,7 @@ export default function ValidationForm({
             onClick={handleFinalSubmit}
             disabled={isSubmitting}
             size='lg'
-            className='flex items-center space-x-2 bg-orange-600 hover:bg-orange-700'
+            className='flex items-center space-x-2 bg-red-600 hover:bg-red-700'
           >
             <CheckCircle className='h-4 w-4' />
             <span>
@@ -1466,7 +1466,7 @@ export default function ValidationForm({
               <Button
                 type='submit'
                 disabled={!isFormValid()}
-                className='bg-orange-600 hover:bg-orange-700'
+                className='bg-red-600 hover:bg-red-700'
               >
                 Submit Validation Form
               </Button>
