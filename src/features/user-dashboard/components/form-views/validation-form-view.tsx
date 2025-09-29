@@ -3,7 +3,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { CheckCircle, Download } from 'lucide-react';
 
 interface ValidationFormData {
   projectTitle: string;
@@ -34,8 +35,18 @@ interface ValidationFormData {
   otherFunding: string;
   agreeToDisclaimer: boolean;
   selectedFiles?: {
-    mvpReference: { name: string; size: number } | null;
-    additional: { name: string; size: number } | null;
+    mvpReference: {
+      name: string;
+      size: number;
+      type?: string;
+      data?: string;
+    } | null;
+    additional: {
+      name: string;
+      size: number;
+      type?: string;
+      data?: string;
+    } | null;
   };
 
   // Internal submission information
@@ -93,6 +104,41 @@ export default function ValidationFormView({
       month: 'long',
       day: 'numeric'
     });
+  };
+
+  const handleDownload = (file: {
+    name: string;
+    size: number;
+    type?: string;
+    data?: string;
+  }) => {
+    if (!file.data) {
+      console.error('No file data available for download');
+      return;
+    }
+
+    try {
+      const byteCharacters = atob(file.data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], {
+        type: file.type || 'application/octet-stream'
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading file:', error);
+    }
   };
 
   return (
@@ -260,29 +306,59 @@ export default function ValidationFormView({
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Files Uploaded:
                 </Label>
-                <div className='mt-1 space-y-1 text-sm'>
+                <div className='mt-1 space-y-2 text-sm'>
                   {formData.selectedFiles?.mvpReference ? (
-                    <p>
-                      MVP Reference: {formData.selectedFiles.mvpReference.name}{' '}
-                      (
-                      {(
-                        formData.selectedFiles.mvpReference.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
+                    <div className='flex items-center justify-between rounded border p-2'>
+                      <span>
+                        MVP Reference:{' '}
+                        {formData.selectedFiles.mvpReference.name} (
+                        {(
+                          formData.selectedFiles.mvpReference.size /
+                          1024 /
+                          1024
+                        ).toFixed(2)}{' '}
+                        MB)
+                      </span>
+                      {formData.selectedFiles.mvpReference.data && (
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          onClick={() =>
+                            handleDownload(
+                              formData.selectedFiles!.mvpReference!
+                            )
+                          }
+                          className='ml-2'
+                        >
+                          <Download className='h-4 w-4' />
+                        </Button>
+                      )}
+                    </div>
                   ) : null}
                   {formData.selectedFiles?.additional ? (
-                    <p>
-                      Additional: {formData.selectedFiles.additional.name} (
-                      {(
-                        formData.selectedFiles.additional.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
+                    <div className='flex items-center justify-between rounded border p-2'>
+                      <span>
+                        Additional: {formData.selectedFiles.additional.name} (
+                        {(
+                          formData.selectedFiles.additional.size /
+                          1024 /
+                          1024
+                        ).toFixed(2)}{' '}
+                        MB)
+                      </span>
+                      {formData.selectedFiles.additional.data && (
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          onClick={() =>
+                            handleDownload(formData.selectedFiles!.additional!)
+                          }
+                          className='ml-2'
+                        >
+                          <Download className='h-4 w-4' />
+                        </Button>
+                      )}
+                    </div>
                   ) : null}
                   {!formData.selectedFiles?.mvpReference &&
                     !formData.selectedFiles?.additional && (

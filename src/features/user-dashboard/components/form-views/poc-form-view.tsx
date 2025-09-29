@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { CheckCircle } from 'lucide-react';
 
 interface POCFormData {
@@ -28,9 +29,24 @@ interface POCFormData {
   otherFunding: string;
   agreeToDisclaimer: boolean;
   selectedFiles?: {
-    pocReference: { name: string; size: number } | null;
-    featuresList: { name: string; size: number } | null;
-    additional: { name: string; size: number } | null;
+    pocReference: {
+      name: string;
+      size: number;
+      type?: string;
+      data?: string;
+    } | null;
+    featuresList: {
+      name: string;
+      size: number;
+      type?: string;
+      data?: string;
+    } | null;
+    additional: {
+      name: string;
+      size: number;
+      type?: string;
+      data?: string;
+    } | null;
   };
 
   // Internal submission information
@@ -249,21 +265,91 @@ export default function POCFormView({ formData }: POCFormViewProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   POC Reference Document
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {formData.selectedFiles?.pocReference
-                    ? `${formData.selectedFiles.pocReference.name} (${(formData.selectedFiles.pocReference.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
-                </p>
+                {formData.selectedFiles?.pocReference ? (
+                  formData.selectedFiles.pocReference.data ? (
+                    <div className='mt-1 flex items-center gap-2'>
+                      <span className='text-sm'>
+                        {formData.selectedFiles.pocReference.name} (
+                        {(
+                          formData.selectedFiles.pocReference.size /
+                          1024 /
+                          1024
+                        ).toFixed(2)}{' '}
+                        MB)
+                      </span>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => {
+                          const link = document.createElement('a');
+                          link.href = `data:${formData.selectedFiles!.pocReference!.type};base64,${formData.selectedFiles!.pocReference!.data}`;
+                          link.download =
+                            formData.selectedFiles!.pocReference!.name;
+                          link.click();
+                        }}
+                      >
+                        Download
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className='mt-1 text-sm'>
+                      {formData.selectedFiles.pocReference.name} (
+                      {(
+                        formData.selectedFiles.pocReference.size /
+                        1024 /
+                        1024
+                      ).toFixed(2)}{' '}
+                      MB)
+                    </p>
+                  )
+                ) : (
+                  <p className='mt-1 text-sm'>No file uploaded</p>
+                )}
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Features List Document
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {formData.selectedFiles?.featuresList
-                    ? `${formData.selectedFiles.featuresList.name} (${(formData.selectedFiles.featuresList.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
-                </p>
+                {formData.selectedFiles?.featuresList ? (
+                  formData.selectedFiles.featuresList.data ? (
+                    <div className='mt-1 flex items-center gap-2'>
+                      <span className='text-sm'>
+                        {formData.selectedFiles.featuresList.name} (
+                        {(
+                          formData.selectedFiles.featuresList.size /
+                          1024 /
+                          1024
+                        ).toFixed(2)}{' '}
+                        MB)
+                      </span>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => {
+                          const link = document.createElement('a');
+                          link.href = `data:${formData.selectedFiles!.featuresList!.type};base64,${formData.selectedFiles!.featuresList!.data}`;
+                          link.download =
+                            formData.selectedFiles!.featuresList!.name;
+                          link.click();
+                        }}
+                      >
+                        Download
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className='mt-1 text-sm'>
+                      {formData.selectedFiles.featuresList.name} (
+                      {(
+                        formData.selectedFiles.featuresList.size /
+                        1024 /
+                        1024
+                      ).toFixed(2)}{' '}
+                      MB)
+                    </p>
+                  )
+                ) : (
+                  <p className='mt-1 text-sm'>No file uploaded</p>
+                )}
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
@@ -358,11 +444,46 @@ export default function POCFormView({ formData }: POCFormViewProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {formData.selectedFiles?.additional
-                    ? `${formData.selectedFiles.additional.name} (${(formData.selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
-                </p>
+                {formData.selectedFiles?.additional ? (
+                  formData.selectedFiles.additional.data ? (
+                    <div className='mt-1 flex items-center gap-2'>
+                      <span className='text-sm'>
+                        {formData.selectedFiles.additional.name} (
+                        {(
+                          formData.selectedFiles.additional.size /
+                          1024 /
+                          1024
+                        ).toFixed(2)}{' '}
+                        MB)
+                      </span>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => {
+                          const link = document.createElement('a');
+                          link.href = `data:${formData.selectedFiles!.additional!.type};base64,${formData.selectedFiles!.additional!.data}`;
+                          link.download =
+                            formData.selectedFiles!.additional!.name;
+                          link.click();
+                        }}
+                      >
+                        Download
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className='mt-1 text-sm'>
+                      {formData.selectedFiles.additional.name} (
+                      {(
+                        formData.selectedFiles.additional.size /
+                        1024 /
+                        1024
+                      ).toFixed(2)}{' '}
+                      MB)
+                    </p>
+                  )
+                ) : (
+                  <p className='mt-1 text-sm'>No file uploaded</p>
+                )}
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>

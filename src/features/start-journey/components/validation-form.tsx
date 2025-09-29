@@ -47,6 +47,10 @@ interface ValidationFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
+  selectedFiles?: {
+    mvpReference: File | null;
+    additional: File | null;
+  };
 }
 
 interface ValidationFormProps {
@@ -209,7 +213,8 @@ export default function ValidationForm({
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit(formData);
+    // Include selectedFiles in the submission
+    onSubmit({ ...formData, selectedFiles });
     router.push('/dashboard/user-dashboard');
   };
 

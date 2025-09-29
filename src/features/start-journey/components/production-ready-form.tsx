@@ -43,6 +43,10 @@ interface ProductionReadyFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
+  selectedFiles?: {
+    bom: File | null;
+    additional: File | null;
+  };
 }
 
 interface ProductionReadyFormProps {
@@ -211,7 +215,8 @@ export default function ProductionReadyForm({
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit(formData);
+    // Include selectedFiles in the submission
+    onSubmit({ ...formData, selectedFiles });
     router.push('/dashboard/user-dashboard');
   };
 
