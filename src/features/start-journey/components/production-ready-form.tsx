@@ -256,7 +256,7 @@ export default function ProductionReadyForm({
 
         <Button
           onClick={handleAcknowledgmentClose}
-          className='w-full bg-purple-600 hover:bg-purple-700'
+          className='w-full bg-red-600 hover:bg-red-700'
         >
           Go to User Dashboard
         </Button>
@@ -663,7 +663,7 @@ export default function ProductionReadyForm({
             onClick={handleFinalSubmit}
             disabled={isSubmitting}
             size='lg'
-            className='flex items-center space-x-2 bg-purple-600 hover:bg-purple-700'
+            className='flex items-center space-x-2 bg-red-600 hover:bg-red-700'
           >
             <CheckCircle className='h-4 w-4' />
             <span>
@@ -1361,7 +1361,7 @@ export default function ProductionReadyForm({
               <Button
                 type='submit'
                 disabled={!isFormValid()}
-                className='bg-purple-600 hover:bg-purple-700'
+                className='bg-red-600 hover:bg-red-700'
               >
                 Submit Production Ready Form
               </Button>

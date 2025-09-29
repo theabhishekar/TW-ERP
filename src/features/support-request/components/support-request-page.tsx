@@ -76,10 +76,12 @@ interface SupportRequest {
 // Priority removed - not used anymore
 
 const statusColors = {
-  OPEN: 'bg-blue-100 text-blue-800',
-  IN_PROGRESS: 'bg-purple-100 text-purple-800',
-  RESOLVED: 'bg-green-100 text-green-800',
-  CLOSED: 'bg-gray-100 text-gray-800'
+  OPEN: 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-200',
+  IN_PROGRESS:
+    'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-200',
+  RESOLVED:
+    'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-200',
+  CLOSED: 'bg-muted text-muted-foreground'
 };
 
 const statusIcons = {
@@ -277,83 +279,83 @@ export default function SupportRequestPage() {
     return (
       <div className='overflow-x-auto'>
         <table
-          className='border-collapse border border-gray-200'
+          className='border-border border-collapse border'
           style={{ minWidth: '100%' }}
         >
           <thead>
-            <tr className='bg-gray-50'>
+            <tr className='bg-muted/50'>
               <th
-                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground relative border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.recordId }}
               >
                 Record ID
                 <div
-                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  className='hover:bg-primary absolute top-0 right-0 h-full w-1 cursor-col-resize'
                   onMouseDown={(e) => handleMouseDown(e, 'recordId')}
                 />
               </th>
               <th
-                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground relative border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.projectName }}
               >
                 Project Name
                 <div
-                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  className='hover:bg-primary absolute top-0 right-0 h-full w-1 cursor-col-resize'
                   onMouseDown={(e) => handleMouseDown(e, 'projectName')}
                 />
               </th>
               <th
-                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground relative border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.projectType }}
               >
                 Project Type
                 <div
-                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  className='hover:bg-primary absolute top-0 right-0 h-full w-1 cursor-col-resize'
                   onMouseDown={(e) => handleMouseDown(e, 'projectType')}
                 />
               </th>
               <th
-                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground relative border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.client }}
               >
                 Client
                 <div
-                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  className='hover:bg-primary absolute top-0 right-0 h-full w-1 cursor-col-resize'
                   onMouseDown={(e) => handleMouseDown(e, 'client')}
                 />
               </th>
               <th
-                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground relative border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.clientText }}
               >
                 Client Text
                 <div
-                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  className='hover:bg-primary absolute top-0 right-0 h-full w-1 cursor-col-resize'
                   onMouseDown={(e) => handleMouseDown(e, 'clientText')}
                 />
               </th>
               <th
-                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground relative border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.projectStage }}
               >
                 Project Stage
                 <div
-                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  className='hover:bg-primary absolute top-0 right-0 h-full w-1 cursor-col-resize'
                   onMouseDown={(e) => handleMouseDown(e, 'projectStage')}
                 />
               </th>
               <th
-                className='relative border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground relative border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.waitingTime }}
               >
                 Waiting Time
                 <div
-                  className='absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-blue-500'
+                  className='hover:bg-primary absolute top-0 right-0 h-full w-1 cursor-col-resize'
                   onMouseDown={(e) => handleMouseDown(e, 'waitingTime')}
                 />
               </th>
               <th
-                className='border border-gray-200 px-4 py-3 text-left text-sm font-semibold'
+                className='border-border text-foreground border px-4 py-3 text-left text-sm font-semibold'
                 style={{ width: columnWidths.actions }}
               >
                 Actions
@@ -371,10 +373,10 @@ export default function SupportRequestPage() {
               return (
                 <tr
                   key={request.id}
-                  className={`hover:bg-gray-50 ${isUrgent ? 'bg-red-50' : ''}`}
+                  className={`hover:bg-muted/50 ${isUrgent ? 'bg-red-50 dark:bg-red-950/20' : ''}`}
                 >
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm font-medium'
+                    className='border-border text-foreground border px-4 py-3 text-sm font-medium'
                     style={{ width: columnWidths.recordId }}
                   >
                     <div className='truncate'>
@@ -392,7 +394,7 @@ export default function SupportRequestPage() {
                     </div>
                   </td>
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm'
+                    className='border-border text-foreground border px-4 py-3 text-sm'
                     style={{ width: columnWidths.projectName }}
                   >
                     <div
@@ -413,7 +415,7 @@ export default function SupportRequestPage() {
                     </div>
                   </td>
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm'
+                    className='border-border text-foreground border px-4 py-3 text-sm'
                     style={{ width: columnWidths.projectType }}
                   >
                     <Badge
@@ -431,7 +433,7 @@ export default function SupportRequestPage() {
                     </Badge>
                   </td>
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm'
+                    className='border-border text-foreground border px-4 py-3 text-sm'
                     style={{ width: columnWidths.client }}
                   >
                     <div className='truncate'>
@@ -440,7 +442,7 @@ export default function SupportRequestPage() {
                     </div>
                   </td>
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm'
+                    className='border-border text-foreground border px-4 py-3 text-sm'
                     style={{ width: columnWidths.clientText }}
                   >
                     <div className='flex flex-col gap-1'>
@@ -460,7 +462,7 @@ export default function SupportRequestPage() {
                     </div>
                   </td>
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm'
+                    className='border-border text-foreground border px-4 py-3 text-sm'
                     style={{ width: columnWidths.projectStage }}
                   >
                     <Badge className={statusColors[request.status]}>
@@ -469,13 +471,13 @@ export default function SupportRequestPage() {
                     </Badge>
                   </td>
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm'
+                    className='border-border text-foreground border px-4 py-3 text-sm'
                     style={{ width: columnWidths.waitingTime }}
                   >
                     <ElapsedTime createdAt={request.createdAt} />
                   </td>
                   <td
-                    className='border border-gray-200 px-4 py-3 text-sm'
+                    className='border-border text-foreground border px-4 py-3 text-sm'
                     style={{ width: columnWidths.actions }}
                   >
                     <Select
@@ -710,7 +712,7 @@ export default function SupportRequestPage() {
             <div className='flex flex-col gap-4 sm:flex-row'>
               <div className='flex-1'>
                 <div className='relative'>
-                  <IconSearch className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400' />
+                  <IconSearch className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform' />
                   <Input
                     placeholder='Search requests...'
                     value={searchTerm}
