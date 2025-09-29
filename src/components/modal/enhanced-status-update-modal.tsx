@@ -17,12 +17,13 @@ import { CheckCircle, Clock, ArrowRight, User } from 'lucide-react';
 
 // Prisma ProjectStatus enum values
 type ProjectStatus =
-  | 'RFQ_SUBMITTED'
-  | 'QUOTE_SUBMITTED'
-  | 'PAYMENT_PENDING'
-  | 'FABRICATION'
-  | 'COMPLETE'
-  | 'CLOSED';
+  | 'DRAFT'
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'APPROVED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED';
 
 interface StatusTransition {
   id: string;
@@ -50,35 +51,39 @@ interface EnhancedStatusUpdateModalProps {
 }
 
 const statusStages: ProjectStatus[] = [
-  'RFQ_SUBMITTED',
-  'QUOTE_SUBMITTED',
-  'PAYMENT_PENDING',
-  'FABRICATION',
-  'COMPLETE'
+  'DRAFT',
+  'SUBMITTED',
+  'IN_REVIEW',
+  'APPROVED',
+  'IN_PROGRESS',
+  'COMPLETED'
 ];
 
 const statusLabels = {
-  RFQ_SUBMITTED: 'RFQ Submitted',
-  QUOTE_SUBMITTED: 'Quote Submitted',
-  PAYMENT_PENDING: 'Payment Pending',
-  FABRICATION: 'Fabrication',
-  COMPLETE: 'Complete',
-  CLOSED: 'Closed'
+  DRAFT: 'Draft',
+  SUBMITTED: 'RFQ Submitted',
+  IN_REVIEW: 'Quote Submitted',
+  APPROVED: 'Payment Pending',
+  IN_PROGRESS: 'Fabrication',
+  COMPLETED: 'Complete',
+  CANCELLED: 'Cancelled'
 };
 
 const getStatusColor = (status: ProjectStatus) => {
   switch (status) {
-    case 'RFQ_SUBMITTED':
+    case 'DRAFT':
+      return 'bg-gray-100 text-gray-800 border-gray-200';
+    case 'SUBMITTED':
       return 'bg-blue-100 text-blue-800 border-blue-200';
-    case 'QUOTE_SUBMITTED':
+    case 'IN_REVIEW':
       return 'bg-purple-100 text-purple-800 border-purple-200';
-    case 'PAYMENT_PENDING':
+    case 'APPROVED':
       return 'bg-orange-100 text-orange-800 border-orange-200';
-    case 'FABRICATION':
+    case 'IN_PROGRESS':
       return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-    case 'COMPLETE':
+    case 'COMPLETED':
       return 'bg-green-100 text-green-800 border-green-200';
-    case 'CLOSED':
+    case 'CANCELLED':
       return 'bg-red-100 text-red-800 border-red-200';
     default:
       return 'bg-gray-100 text-gray-800 border-gray-200';

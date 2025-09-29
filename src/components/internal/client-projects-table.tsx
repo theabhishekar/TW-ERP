@@ -70,23 +70,25 @@ export function ClientProjectsTable({ projects }: ClientProjectsTableProps) {
 
   const getStatusInfo = (status: string) => {
     switch (status) {
-      case 'RFQ_SUBMITTED':
+      case 'DRAFT':
+        return { label: 'Draft', color: 'bg-gray-100 text-gray-800' };
+      case 'SUBMITTED':
         return { label: 'RFQ Submitted', color: 'bg-blue-100 text-blue-800' };
-      case 'QUOTE_SUBMITTED':
+      case 'IN_REVIEW':
         return {
           label: 'Quote Submitted',
           color: 'bg-purple-100 text-purple-800'
         };
-      case 'PAYMENT_PENDING':
+      case 'APPROVED':
         return {
           label: 'Payment Pending',
           color: 'bg-orange-100 text-orange-800'
         };
-      case 'FABRICATION':
+      case 'IN_PROGRESS':
         return { label: 'Fabrication', color: 'bg-yellow-100 text-yellow-800' };
-      case 'COMPLETE':
+      case 'COMPLETED':
         return { label: 'Complete', color: 'bg-green-100 text-green-800' };
-      case 'CLOSED':
+      case 'CANCELLED':
         return { label: 'Closed', color: 'bg-red-100 text-red-800' };
       default:
         return {

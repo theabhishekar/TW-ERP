@@ -17,7 +17,7 @@ export async function POST(req: Request) {
         userId: user.id, // Use authenticated user's ID
         title: body.projectName || body.projectTitle || 'Untitled Project',
         description: body.briefOverview || body.description || '',
-        status: body.status || 'RFQ_SUBMITTED',
+        status: body.status || 'SUBMITTED',
         serviceType: body.serviceType || 'PRODUCT_DEVELOPMENT',
         formData: body
       }

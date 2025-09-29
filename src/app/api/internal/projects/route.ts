@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
         title,
         description:
           formData.briefOverview || `Project created internally: ${title}`,
-        status: 'RFQ_SUBMITTED' as any,
+        status: 'SUBMITTED',
         // Store form data and internal submission info
         formData: {
           ...formData,

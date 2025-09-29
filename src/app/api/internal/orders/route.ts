@@ -1,7 +1,6 @@
 import { requireInternalRole } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
-import { ProjectStatus } from '@prisma/client';
 
 // Function to generate order number
 async function generateOrderNumber(): Promise<string> {
@@ -96,7 +95,7 @@ export async function POST(request: NextRequest) {
         serviceType: serviceType || 'FABRICATION_PROTOTYPING',
         title: orderName,
         description: `Project created for internal order: ${orderName}`,
-        status: 'RFQ_SUBMITTED' as any,
+        status: 'SUBMITTED',
         formData: {
           ...orderData,
           ...restData,
@@ -119,7 +118,7 @@ export async function POST(request: NextRequest) {
         userId,
         createdById: internalUser.id, // Internal user who created this order
         serviceType: serviceType || 'FABRICATION_PROTOTYPING',
-        status: 'RFQ_SUBMITTED' as any,
+        status: 'SUBMITTED',
         // Store complete order data with internal submission info
         orderData: {
           ...orderData,

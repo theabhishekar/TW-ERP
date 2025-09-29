@@ -5,12 +5,12 @@ import { requireAdminRole } from '@/lib/auth';
 // Map frontend status names to database enum values
 function mapStatusToDatabase(status: string) {
   const statusMap: Record<string, string> = {
-    'RFQ Submitted': 'RFQ_SUBMITTED',
-    'Quote Submitted': 'QUOTE_SUBMITTED',
-    'Payment Pending': 'PAYMENT_PENDING',
-    Fabrication: 'FABRICATION',
-    Complete: 'COMPLETE',
-    Closed: 'CLOSED'
+    'RFQ Submitted': 'SUBMITTED',
+    'Quote Submitted': 'IN_REVIEW',
+    'Payment Pending': 'APPROVED',
+    Fabrication: 'IN_PROGRESS',
+    Complete: 'COMPLETED',
+    Closed: 'CANCELLED'
   };
 
   return statusMap[status] || status;

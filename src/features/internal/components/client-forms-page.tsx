@@ -268,17 +268,17 @@ export default function ClientFormsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'RFQ_SUBMITTED':
+      case 'SUBMITTED':
         return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'QUOTE_SUBMITTED':
+      case 'IN_REVIEW':
         return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'PAYMENT_PENDING':
+      case 'APPROVED':
         return 'bg-green-100 text-green-800 border-green-200';
-      case 'FABRICATION':
+      case 'IN_PROGRESS':
         return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'COMPLETE':
+      case 'COMPLETED':
         return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      case 'CLOSED':
+      case 'CANCELLED':
         return 'bg-red-100 text-red-800 border-red-200';
       default:
         return 'bg-gray-100 text-gray-800 border-gray-200';

@@ -20,47 +20,50 @@ import {
   ProjectStatus
 } from '@/types/dashboard';
 
-// Status mapping between dashboard types and new Prisma types
+// Status mapping between old dashboard types and new Prisma types
 type PrismaProjectStatus =
-  | 'RFQ_SUBMITTED'
-  | 'QUOTE_SUBMITTED'
-  | 'PAYMENT_PENDING'
-  | 'FABRICATION'
-  | 'COMPLETE'
-  | 'CLOSED';
+  | 'DRAFT'
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'APPROVED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED';
 
 const mapOldStatusToNew = (oldStatus: ProjectStatus): PrismaProjectStatus => {
   switch (oldStatus) {
     case 'RFQ Submitted':
-      return 'RFQ_SUBMITTED';
+      return 'SUBMITTED';
     case 'Quote Submitted':
-      return 'QUOTE_SUBMITTED';
+      return 'IN_REVIEW';
     case 'Payment Pending':
-      return 'PAYMENT_PENDING';
+      return 'APPROVED';
     case 'Fabrication':
-      return 'FABRICATION';
+      return 'IN_PROGRESS';
     case 'Complete':
-      return 'COMPLETE';
+      return 'COMPLETED';
     case 'Closed':
-      return 'CLOSED';
+      return 'COMPLETED';
     default:
-      return 'RFQ_SUBMITTED';
+      return 'SUBMITTED';
   }
 };
 
 const mapNewStatusToOld = (newStatus: PrismaProjectStatus): ProjectStatus => {
   switch (newStatus) {
-    case 'RFQ_SUBMITTED':
+    case 'DRAFT':
       return 'RFQ Submitted';
-    case 'QUOTE_SUBMITTED':
+    case 'SUBMITTED':
+      return 'RFQ Submitted';
+    case 'IN_REVIEW':
       return 'Quote Submitted';
-    case 'PAYMENT_PENDING':
+    case 'APPROVED':
       return 'Payment Pending';
-    case 'FABRICATION':
+    case 'IN_PROGRESS':
       return 'Fabrication';
-    case 'COMPLETE':
+    case 'COMPLETED':
       return 'Complete';
-    case 'CLOSED':
+    case 'CANCELLED':
       return 'Closed';
     default:
       return 'RFQ Submitted';
