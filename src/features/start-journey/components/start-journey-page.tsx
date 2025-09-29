@@ -511,7 +511,7 @@ export default function StartJourneyPage() {
   // Show ideation form if selected
   if (showIdeationForm) {
     return (
-      <PageContainer>
+      <PageContainer scrollable={false}>
         <div className='mx-auto max-w-4xl'>
           <IdeationForm
             onBack={handleBackToPDStages}
@@ -525,7 +525,7 @@ export default function StartJourneyPage() {
   // Show POC form if selected
   if (showPOCForm) {
     return (
-      <PageContainer>
+      <PageContainer scrollable={false}>
         <div className='mx-auto max-w-4xl'>
           <POCForm
             onBack={handleBackToPDStages}
@@ -539,7 +539,7 @@ export default function StartJourneyPage() {
   // Show FAB & PRO form if selected
   if (showFabProForm) {
     return (
-      <PageContainer>
+      <PageContainer scrollable={false}>
         <div className='mx-auto max-w-4xl'>
           <FabProForm
             onBack={handleBackToFabProStages}
@@ -553,7 +553,7 @@ export default function StartJourneyPage() {
   // Show Validation form if selected
   if (showValidationForm) {
     return (
-      <PageContainer>
+      <PageContainer scrollable={false}>
         <div className='mx-auto max-w-4xl'>
           <ValidationForm
             onBack={handleBackToPDStages}
@@ -567,7 +567,7 @@ export default function StartJourneyPage() {
   // Show Production Ready form if selected
   if (showProductionReadyForm) {
     return (
-      <PageContainer>
+      <PageContainer scrollable={false}>
         <div className='mx-auto max-w-4xl'>
           <ProductionReadyForm
             onBack={handleBackToPDStages}
@@ -581,7 +581,7 @@ export default function StartJourneyPage() {
   // Show Assembly form if selected
   if (showAssemblyForm) {
     return (
-      <PageContainer>
+      <PageContainer scrollable={false}>
         <div className='mx-auto max-w-4xl'>
           <AssemblyFormWithPopup
             onBack={handleBackToFabProStages}

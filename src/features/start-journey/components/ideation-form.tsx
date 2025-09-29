@@ -256,7 +256,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
 
   // Review Component
   const ReviewPage = () => (
-    <div className='mx-auto max-w-4xl space-y-6'>
+    <div className='space-y-6'>
       {/* Header */}
       <div className='mb-6 flex items-center space-x-4'>
         <Button
@@ -508,7 +508,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
       {currentStep === 'review' ? (
         <ReviewPage />
       ) : (
-        <div className='mx-auto max-w-4xl space-y-6'>
+        <div className='space-y-6'>
           {/* Header */}
           <div className='mb-6 flex items-center space-x-4'>
             <Button
