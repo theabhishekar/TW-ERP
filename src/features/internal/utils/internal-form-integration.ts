@@ -56,6 +56,68 @@ export const useInternalFormIntegration = () => {
     }
   };
 
+  const submitAssemblyOrderForUser = async (
+    formData: any, // Assembly form data structure
+    onBehalfOfUserId: string,
+    projectTitle?: string
+  ) => {
+    console.log(
+      'submitAssemblyOrderForUser called with:',
+      formData,
+      onBehalfOfUserId,
+      projectTitle
+    );
+
+    // Create order name from available information
+    const orderName = projectTitle || 'Assembly Order';
+
+    // Calculate dates (default 3 months for assembly orders)
+    const startDate = new Date().toISOString().split('T')[0];
+    const dueDate = new Date();
+    dueDate.setMonth(dueDate.getMonth() + 3);
+
+    try {
+      // Store complete form data in orderData field for view component
+      const payload = {
+        userId: onBehalfOfUserId, // The user this order is for
+        orderName,
+        startDate,
+        dueDate: dueDate.toISOString().split('T')[0],
+        serviceType: 'FABRICATION_PROTOTYPING',
+        // Store ALL form data in orderData for the view component
+        orderData: {
+          ...formData, // Include all original form fields
+          orderName,
+          startDate,
+          dueDate: dueDate.toISOString().split('T')[0],
+          submittedAt: new Date().toISOString()
+        },
+        // Mark as submitted by internal user
+        submittedByInternal: true
+      };
+
+      console.log('Sending payload to /api/internal/orders:', payload);
+
+      const res = await fetch('/api/internal/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || 'Failed to save assembly order');
+      }
+
+      const saved = await res.json();
+      console.log('Assembly order saved on behalf of user:', saved);
+      return saved;
+    } catch (err) {
+      console.error('Error saving assembly order for user', err);
+      throw err;
+    }
+  };
+
   const submitFabProOrderForUser = async (
     formData: FabProFormSubmission,
     onBehalfOfUserId: string,
@@ -122,6 +184,7 @@ export const useInternalFormIntegration = () => {
 
   return {
     submitPDProjectForUser,
-    submitFabProOrderForUser
+    submitFabProOrderForUser,
+    submitAssemblyOrderForUser
   };
 };
