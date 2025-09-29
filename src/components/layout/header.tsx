@@ -5,8 +5,9 @@ import { MobileUserNav } from './mobile-user-nav';
 import { ModeToggle } from './ThemeToggle/theme-toggle';
 import { Button } from '../ui/button';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { Plus, Users, Settings, BarChart } from 'lucide-react';
 import Image from 'next/image';
+import { AdminSidebarButton } from './admin-sidebar-button';
 
 export default function Header() {
   return (
@@ -55,6 +56,10 @@ export default function Header() {
         <div className='hidden lg:flex'>
           <SearchInput />
         </div>
+
+        {/* Admin Sidebar Button */}
+        <AdminSidebarButton />
+
         <div className='md:hidden'>
           <MobileUserNav />
         </div>
