@@ -16,6 +16,7 @@ import {
 import { FabProOrder } from '@/types/dashboard';
 import PageContainer from '@/components/layout/page-container';
 import { Heading } from '@/components/ui/heading';
+import AssemblyFormView from '@/features/user-dashboard/components/form-views/assembly-form-view';
 
 export default function OrderPartsDetailsPage() {
   const params = useParams();
@@ -89,6 +90,49 @@ export default function OrderPartsDetailsPage() {
   }
 
   const parts = order.parts || [];
+
+  // Check if this is an assembly order
+  const isAssemblyOrder =
+    order.isAssemblyOrder ||
+    (order.orderName &&
+      (order.orderName.toLowerCase().includes('assembly') ||
+        order.orderName.toLowerCase().includes('bom'))) ||
+    ((order as any).items && Array.isArray((order as any).items));
+
+  // If it's an assembly order, use AssemblyFormView
+  if (isAssemblyOrder) {
+    const assemblyOrderData = {
+      orderId: order.id || '',
+      orderName: order.orderName || 'Assembly BOM Order',
+      customerName: order.customerName || '',
+      startDate: order.startDate || '',
+      dueDate: order.dueDate || '',
+      status: order.status || 'RFQ Submitted',
+      items: (order as any).items || [],
+      disclaimerAgreed: (order as any).disclaimerAgreed || false,
+      projectTitle: order.orderName || '',
+      briefDescription: (order as any).briefDescription || '',
+      contactName: (order as any).contactName || '',
+      contactEmail: (order as any).contactEmail || '',
+      contactPhone: (order as any).contactPhone || '',
+      organizationName: (order as any).organizationName || '',
+      selectedFiles: (order as any).selectedFiles || {},
+      additionalNotes: (order as any).additionalNotes || '',
+      urgencyLevel: (order as any).urgencyLevel || ''
+    };
+
+    return (
+      <PageContainer>
+        <div className='mb-6'>
+          <Button variant='outline' onClick={() => router.back()}>
+            <ArrowLeft className='mr-2 h-4 w-4' />
+            Back to Dashboard
+          </Button>
+        </div>
+        <AssemblyFormView orderData={assemblyOrderData} />
+      </PageContainer>
+    );
+  }
 
   return (
     <PageContainer>
