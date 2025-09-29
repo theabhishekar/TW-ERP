@@ -264,16 +264,37 @@ export default function DashboardTables() {
 
         {/* Clear button for testing - remove after production */}
         {(pdProjects.length > 0 || fabProOrders.length > 0) &&
-          user?.role !== 'CLIENT' && (
+          user?.role === 'ADMIN' && (
             <Button
               variant='destructive'
               size='sm'
-              onClick={() => {
+              onClick={async () => {
                 if (
                   confirm(
-                    'Are you sure you want to clear all local data and reload from database?'
+                    'Are you sure you want to DELETE ALL projects and orders for ALL users? This cannot be undone.'
                   )
                 ) {
+                  try {
+                    const res = await fetch(
+                      '/api/admin/clear-projects-orders',
+                      { method: 'POST' }
+                    );
+                    if (!res.ok) {
+                      const err = await res.json();
+                      alert(
+                        'Failed to delete: ' + (err.error || 'Unknown error')
+                      );
+                      return;
+                    }
+                  } catch (e) {
+                    alert(
+                      'Error: ' +
+                        (typeof e === 'object' && e !== null && 'message' in e
+                          ? (e as any).message
+                          : String(e))
+                    );
+                    return;
+                  }
                   clearPersistentData();
                   loadProjectsFromAPI();
                   loadOrdersFromAPI();
