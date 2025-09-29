@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdminRole } from '@/lib/auth';
+import { canDeleteUser } from '@/lib/user-status';
 
 export async function DELETE(
   request: Request,
@@ -28,6 +29,32 @@ export async function DELETE(
 
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    // Check if current user has permission to delete this user
+    const currentUserWithStatus = {
+      id: currentUser.id,
+      role: currentUser.role,
+      status: 'ACTIVE' as const,
+      email: currentUser.email,
+      firstName: currentUser.firstName,
+      lastName: currentUser.lastName
+    };
+
+    const targetUserWithStatus = {
+      id: user.id,
+      role: user.role,
+      status: user.status,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName
+    };
+
+    if (!canDeleteUser(currentUserWithStatus, targetUserWithStatus)) {
+      return NextResponse.json(
+        { error: 'You do not have permission to delete this user' },
+        { status: 403 }
+      );
     }
 
     // Delete related records first to avoid foreign key constraints

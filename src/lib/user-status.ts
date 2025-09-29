@@ -73,6 +73,70 @@ export function getNewStatus(currentStatus: UserStatus): UserStatus {
 }
 
 /**
+ * Check if current user can delete the target user
+ * ADMIN can delete anyone except other ADMINs
+ * MANAGER cannot delete CLIENT users
+ */
+export function canDeleteUser(
+  currentUser: UserWithStatus,
+  targetUser: UserWithStatus
+): boolean {
+  // Users cannot delete themselves
+  if (currentUser.id === targetUser.id) {
+    return false;
+  }
+
+  // Only ADMIN and MANAGER can delete users
+  if (!['ADMIN', 'MANAGER'].includes(currentUser.role)) {
+    return false;
+  }
+
+  // ADMIN can delete anyone except other ADMINs
+  if (currentUser.role === 'ADMIN') {
+    return targetUser.role !== 'ADMIN';
+  }
+
+  // MANAGER cannot delete CLIENT users - only INTERNAL_USER
+  if (currentUser.role === 'MANAGER') {
+    return targetUser.role === 'INTERNAL_USER';
+  }
+
+  return false;
+}
+
+/**
+ * Check if current user can suspend/activate the target user
+ * ADMIN can suspend/activate anyone except other ADMINs
+ * MANAGER cannot suspend/activate CLIENT users
+ */
+export function canSuspendUser(
+  currentUser: UserWithStatus,
+  targetUser: UserWithStatus
+): boolean {
+  // Users cannot suspend themselves
+  if (currentUser.id === targetUser.id) {
+    return false;
+  }
+
+  // Only ADMIN and MANAGER can suspend users
+  if (!['ADMIN', 'MANAGER'].includes(currentUser.role)) {
+    return false;
+  }
+
+  // ADMIN can suspend anyone except other ADMINs
+  if (currentUser.role === 'ADMIN') {
+    return targetUser.role !== 'ADMIN';
+  }
+
+  // MANAGER cannot suspend CLIENT users - only INTERNAL_USER
+  if (currentUser.role === 'MANAGER') {
+    return targetUser.role === 'INTERNAL_USER';
+  }
+
+  return false;
+}
+
+/**
  * Get display-friendly role name
  */
 export function getDisplayRole(role: string): string {

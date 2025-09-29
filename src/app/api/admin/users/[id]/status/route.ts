@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { requireAdminRole } from '@/lib/auth';
 import {
   canManageUser,
+  canSuspendUser,
   getToggleAction,
   getNewStatus,
   UserWithStatus,
@@ -125,11 +126,11 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       lastName: targetUser.lastName
     };
 
-    // Check if current user can manage the target user
-    let canManage;
+    // Check if current user can suspend/activate the target user
+    let canSuspend;
     try {
-      canManage = canManageUser(managerUser, targetUserWithStatus);
-      console.log('Permission check result:', canManage);
+      canSuspend = canSuspendUser(managerUser, targetUserWithStatus);
+      console.log('Permission check result:', canSuspend);
     } catch (permissionError: any) {
       console.error('Permission check error:', permissionError.message);
       return createErrorResponse(
@@ -139,19 +140,17 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    if (!canManage) {
+    if (!canSuspend) {
       console.log(
         'Access denied for user:',
         currentUser.role,
-        'managing:',
+        'suspending/activating:',
         targetUser.role
       );
       return createErrorResponse(
-        `Access denied. ${currentUser.role} users can only manage ${
-          currentUser.role === 'MANAGER'
-            ? 'CLIENT and INTERNAL_USER'
-            : 'lower-level'
-        } users.`,
+        `Access denied. ${currentUser.role} users can only suspend/activate ${
+          currentUser.role === 'MANAGER' ? 'INTERNAL_USER' : 'lower-level'
+        } users. Cannot suspend/activate CLIENT users.`,
         403
       );
     }
