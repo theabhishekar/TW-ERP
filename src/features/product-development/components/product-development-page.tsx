@@ -93,13 +93,15 @@ export default function ProductDevelopmentPage() {
 
         {/* Main PD Button */}
         <div className='text-center'>
-          <div className='mb-6 inline-flex h-32 w-32 items-center justify-center rounded-full bg-blue-100'>
-            <div className='text-6xl font-bold text-blue-600'>PD</div>
+          <div className='mb-6 inline-flex h-32 w-32 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900'>
+            <div className='text-6xl font-bold text-blue-600 dark:text-blue-400'>
+              PD
+            </div>
           </div>
-          <h1 className='mb-4 text-4xl font-bold text-gray-900'>
+          <h1 className='mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100'>
             Product Development
           </h1>
-          <p className='mx-auto max-w-2xl text-xl text-gray-600'>
+          <p className='mx-auto max-w-2xl text-xl text-gray-600 dark:text-gray-300'>
             Transform your innovative ideas into market-ready products through
             our comprehensive development process
           </p>
@@ -114,7 +116,7 @@ export default function ProductDevelopmentPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className='space-y-4'>
-            <p className='leading-relaxed text-gray-700'>
+            <p className='leading-relaxed text-gray-700 dark:text-gray-300'>
               Product Development (PD) is a comprehensive journey that takes
               your ideas from concept to market-ready products. Our structured
               approach ensures that every aspect of your product is carefully
@@ -127,7 +129,7 @@ export default function ProductDevelopmentPage() {
                   <Zap className='h-5 w-5 text-yellow-500' />
                   Our PD Process Includes:
                 </h3>
-                <ul className='space-y-2 text-gray-700'>
+                <ul className='space-y-2 text-gray-700 dark:text-gray-300'>
                   <li className='flex items-start gap-2'>
                     <ArrowRight className='mt-1 h-4 w-4 flex-shrink-0 text-blue-500' />
                     <span>
@@ -164,7 +166,7 @@ export default function ProductDevelopmentPage() {
                   <Target className='h-5 w-5 text-green-500' />
                   Why Choose Our PD Services?
                 </h3>
-                <ul className='space-y-2 text-gray-700'>
+                <ul className='space-y-2 text-gray-700 dark:text-gray-300'>
                   <li className='flex items-start gap-2'>
                     <ArrowRight className='mt-1 h-4 w-4 flex-shrink-0 text-green-500' />
                     <span>Expert guidance through every development stage</span>
