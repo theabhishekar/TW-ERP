@@ -334,7 +334,7 @@ export default function StartJourneyPage() {
 
     await submitPDProject(completeFormData);
 
-    alert('PD Project submitted successfully and added to User Dashboard!');
+    alert('PD Project submitted successfully and added to Dashboard!');
     // Navigate back to main page
     handleBackToJourneys();
   };
@@ -361,15 +361,13 @@ export default function StartJourneyPage() {
 
     console.log('📋 Final FAB & PRO processed files:', { selectedFiles });
 
-    // Add to User Dashboard - pass ALL form data with processed files
+    // Add to Dashboard - pass ALL form data with processed files
     await submitFabProOrder(
       { ...data, selectedFiles }, // Include processed files
       `${data.partName || data.materialType || 'Custom'} Manufacturing Order`
     );
 
-    alert(
-      'FAB & PRO order submitted successfully and added to User Dashboard!'
-    );
+    alert('FAB & PRO order submitted successfully and added to Dashboard!');
     // Navigate back to main page
     handleBackToJourneys();
   };
@@ -605,10 +603,9 @@ export default function StartJourneyPage() {
                 variant='outline'
                 size='sm'
                 onClick={handleBackToJourneys}
-                className='flex items-center space-x-2'
+                className='flex items-center justify-center p-2'
               >
                 <ArrowLeft className='h-4 w-4' />
-                <span>Back</span>
               </Button>
             )}
             <Heading

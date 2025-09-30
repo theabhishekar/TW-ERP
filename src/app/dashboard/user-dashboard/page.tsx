@@ -1,7 +1,7 @@
 import UserDashboardPage from '@/features/user-dashboard/components';
 
 export const metadata = {
-  title: 'Dashboard : User Dashboard'
+  title: 'Dashboard : Dashboard'
 };
 
 export default function Page() {

@@ -71,24 +71,11 @@ export default function ProductDevelopmentPage() {
             <Button
               variant='outline'
               size='sm'
-              className='flex items-center space-x-2'
+              className='flex items-center justify-center p-2'
             >
               <ArrowLeft className='h-4 w-4' />
-              <span>Back</span>
             </Button>
           </Link>
-        </div>
-
-        {/* Top Action Button */}
-        <div className='text-center'>
-          <Button
-            size='lg'
-            className='mb-8 bg-blue-600 px-8 py-4 text-lg hover:bg-blue-700'
-            onClick={handleProductDevelopmentClick}
-          >
-            <Lightbulb className='mr-3 h-6 w-6' />
-            Product Development
-          </Button>
         </div>
 
         {/* Main PD Button */}
@@ -105,6 +92,18 @@ export default function ProductDevelopmentPage() {
             Transform your innovative ideas into market-ready products through
             our comprehensive development process
           </p>
+
+          {/* Action Button */}
+          <div className='mt-8'>
+            <Button
+              size='lg'
+              className='bg-blue-600 px-8 py-4 text-lg hover:bg-blue-700'
+              onClick={handleProductDevelopmentClick}
+            >
+              <Lightbulb className='mr-3 h-6 w-6' />
+              Product Development
+            </Button>
+          </div>
         </div>
 
         {/* Description Card */}

@@ -136,9 +136,13 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
       <div className='flex flex-col gap-6'>
         {/* Header */}
         <div className='flex items-center gap-4'>
-          <Button variant='outline' size='sm' onClick={() => router.back()}>
-            <IconArrowLeft className='mr-2 h-4 w-4' />
-            Back
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => router.back()}
+            className='flex items-center justify-center p-2'
+          >
+            <IconArrowLeft className='h-4 w-4' />
           </Button>
           <div>
             <h1 className='text-3xl font-bold'>Support Request Details</h1>
