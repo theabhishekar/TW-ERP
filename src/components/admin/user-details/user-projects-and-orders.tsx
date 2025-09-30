@@ -80,6 +80,11 @@ export function UserProjectsAndOrders({
     setShowSupportDialog(true);
   };
 
+  const handleViewParts = (order: FabProOrder) => {
+    // Use the existing form view route which can display order details including parts
+    window.location.href = `/dashboard/form-view/fab-pro/${order.id}`;
+  };
+
   // handleCloseModal removed - no longer needed
 
   const handleCloseStatusModal = () => {
@@ -155,7 +160,8 @@ export function UserProjectsAndOrders({
     (order) => handleViewForm(order, 'FAB_PRO'),
     (order) => handleStatusUpdate(order, 'FAB_PRO'),
     (order) => handleSupportRequest(order, 'order'),
-    'ADMIN' // Admin role to show all columns
+    'ADMIN', // Admin role to show all columns
+    (order) => handleViewParts(order) // Add the onViewParts handler
   );
 
   const isProjectsView = currentView === 'projects';
