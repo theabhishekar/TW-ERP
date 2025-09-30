@@ -167,13 +167,36 @@ export async function POST(request: NextRequest) {
         if (fileData) {
           for (const [key, file] of Object.entries(fileData)) {
             if (file && typeof file === 'object' && 'data' in file) {
-              const { name, size, type, data } = file as any;
-              const buffer = Buffer.from(data, 'base64');
-              validationFiles[key as keyof typeof validationFiles] = new File(
-                [buffer],
-                name,
-                { type }
-              );
+              try {
+                const { name, size, type, data } = file as any;
+                const buffer = Buffer.from(data, 'base64');
+
+                validationFiles[key as keyof typeof validationFiles] = {
+                  name,
+                  size: size || buffer.length,
+                  type: type || 'application/octet-stream',
+                  arrayBuffer: async () =>
+                    buffer.buffer.slice(
+                      buffer.byteOffset,
+                      buffer.byteOffset + buffer.byteLength
+                    ),
+                  stream: () =>
+                    new ReadableStream({
+                      start(controller) {
+                        controller.enqueue(buffer);
+                        controller.close();
+                      }
+                    }),
+                  text: async () => buffer.toString(),
+                  slice: (start?: number, end?: number) =>
+                    buffer.slice(start, end)
+                } as unknown as File;
+              } catch (error) {
+                console.error(
+                  `Failed to reconstruct file for key ${key}:`,
+                  error
+                );
+              }
             }
           }
         }
@@ -192,13 +215,36 @@ export async function POST(request: NextRequest) {
         if (fileData) {
           for (const [key, file] of Object.entries(fileData)) {
             if (file && typeof file === 'object' && 'data' in file) {
-              const { name, size, type, data } = file as any;
-              const buffer = Buffer.from(data, 'base64');
-              productionFiles[key as keyof typeof productionFiles] = new File(
-                [buffer],
-                name,
-                { type }
-              );
+              try {
+                const { name, size, type, data } = file as any;
+                const buffer = Buffer.from(data, 'base64');
+
+                productionFiles[key as keyof typeof productionFiles] = {
+                  name,
+                  size: size || buffer.length,
+                  type: type || 'application/octet-stream',
+                  arrayBuffer: async () =>
+                    buffer.buffer.slice(
+                      buffer.byteOffset,
+                      buffer.byteOffset + buffer.byteLength
+                    ),
+                  stream: () =>
+                    new ReadableStream({
+                      start(controller) {
+                        controller.enqueue(buffer);
+                        controller.close();
+                      }
+                    }),
+                  text: async () => buffer.toString(),
+                  slice: (start?: number, end?: number) =>
+                    buffer.slice(start, end)
+                } as unknown as File;
+              } catch (error) {
+                console.error(
+                  `Failed to reconstruct file for key ${key}:`,
+                  error
+                );
+              }
             }
           }
         }
