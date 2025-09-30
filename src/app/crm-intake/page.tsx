@@ -185,7 +185,7 @@ export default function CRMIntakePage() {
                   <Input
                     id='fullName'
                     {...register('fullName')}
-                    placeholder='John Doe'
+                    placeholder=''
                   />
                   {errors.fullName && (
                     <p className='text-destructive text-sm'>
@@ -200,7 +200,7 @@ export default function CRMIntakePage() {
                     id='email'
                     type='email'
                     {...register('email')}
-                    placeholder='john@example.com'
+                    placeholder=''
                   />
                   {errors.email && (
                     <p className='text-destructive text-sm'>
@@ -215,7 +215,7 @@ export default function CRMIntakePage() {
                     id='phone'
                     type='tel'
                     {...register('phone')}
-                    placeholder='+91 98765 43210'
+                    placeholder=''
                   />
                   {errors.phone && (
                     <p className='text-destructive text-sm'>
@@ -231,7 +231,7 @@ export default function CRMIntakePage() {
                   <Input
                     id='organizationName'
                     {...register('organizationName')}
-                    placeholder='Your organization'
+                    placeholder=''
                   />
                 </div>
               </div>
@@ -243,7 +243,7 @@ export default function CRMIntakePage() {
                   <Textarea
                     id='shippingAddress'
                     {...register('shippingAddress')}
-                    placeholder='Enter your shipping address including street, city, state, and postal code'
+                    placeholder=''
                     rows={3}
                     className='resize-none'
                   />
@@ -259,7 +259,7 @@ export default function CRMIntakePage() {
                   <Textarea
                     id='billingAddress'
                     {...register('billingAddress')}
-                    placeholder='Enter your billing address including street, city, state, and postal code'
+                    placeholder=''
                     rows={3}
                     className='resize-none'
                   />
@@ -331,36 +331,29 @@ export default function CRMIntakePage() {
               </div>
 
               {/* Disclaimer */}
-              <Alert>
-                <AlertCircle className='h-4 w-4' />
-                <AlertDescription className='text-sm'>
-                  The information collected through this form is intended solely
-                  for the purpose of understanding your project requirements and
-                  assessing feasibility. Submission of this form does not
-                  guarantee project acceptance or immediate engagement. All
-                  details shared will be kept confidential and used only by our
-                  internal team for evaluation and follow-up. By submitting this
-                  form, you acknowledge and agree to this process.
-                </AlertDescription>
-              </Alert>
-
-              <div className='flex items-center space-x-2'>
-                <Checkbox
-                  id='disclaimer'
-                  checked={watch('disclaimerAgreed')}
-                  onCheckedChange={(checked) =>
-                    setValue('disclaimerAgreed', checked as boolean)
-                  }
-                />
-                <Label htmlFor='disclaimer'>
-                  I agree to the above disclaimer *
-                </Label>
-              </div>
-              {errors.disclaimerAgreed && (
-                <p className='text-destructive text-sm'>
-                  {errors.disclaimerAgreed.message}
+              <div className='mt-6 text-center'>
+                <p className='text-white-600 text-sm'>
+                  By clicking continue, you agree to our{' '}
+                  <a
+                    href='https://tworks.telangana.gov.in/terms-conditions'
+                    className='hover:text-primary underline underline-offset-4'
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    Terms & Conditions
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href='https://tworks.telangana.gov.in/privacy-policy'
+                    className='hover:text-primary underline underline-offset-4'
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    Privacy Policy
+                  </a>
+                  .
                 </p>
-              )}
+              </div>
 
               {/* Submit Button */}
               <Button type='submit' className='w-full' disabled={isSubmitting}>

@@ -381,7 +381,7 @@ export default function SignUpViewPage() {
               target='_blank'
               rel='noopener noreferrer'
             >
-              Terms of Service
+              Terms & Conditions
             </a>{' '}
             and{' '}
             <a

@@ -349,7 +349,7 @@ export default function SignInViewPage() {
               target='_blank'
               rel='noopener noreferrer'
             >
-              Terms of Service
+              Terms & Conditions
             </a>{' '}
             and{' '}
             <a
