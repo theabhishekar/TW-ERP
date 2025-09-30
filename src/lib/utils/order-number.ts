@@ -27,11 +27,11 @@ export function getCurrentFiscalYear(): string {
 export function generateProjectNumber(sequence: number): string {
   const fiscalYear = getCurrentFiscalYear();
   const paddedSequence = String(sequence).padStart(4, '0');
-  return `TW/${fiscalYear}/PROJ/#${paddedSequence}`;
+  return `TW/${fiscalYear}/PD/#${paddedSequence}`;
 }
 
 export function generateOrderNumber(sequence: number): string {
   const fiscalYear = getCurrentFiscalYear();
   const paddedSequence = String(sequence).padStart(4, '0');
-  return `TW/${fiscalYear}/#${paddedSequence}`;
+  return `TW/${fiscalYear}/FP/#${paddedSequence}`;
 }
