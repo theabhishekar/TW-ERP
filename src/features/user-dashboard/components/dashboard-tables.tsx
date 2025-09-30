@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileText, Package, BarChart3, Kanban } from 'lucide-react';
+import { FileText, Package, BarChart3, Kanban, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
@@ -13,7 +13,6 @@ import { createFabProColumns } from './fab-pro-columns';
 // FormViewModal import removed - now using dedicated page
 import EnhancedStatusUpdateModal from '@/components/modal/enhanced-status-update-modal';
 import { SupportDialog } from './support-dialog';
-import { StatusHistoryModal } from '@/components/modal/status-history-modal';
 import {
   DashboardDataType,
   PDProject,
@@ -265,23 +264,12 @@ export default function DashboardTables() {
           {/* Status History button for clients with projects or orders */}
           {user?.role === 'CLIENT' &&
             (pdProjects.length > 0 || fabProOrders.length > 0) && (
-              <StatusHistoryModal
-                projects={pdProjects.map((p) => ({
-                  id: p.id,
-                  title: p.projectName,
-                  status: p.status,
-                  createdAt: new Date(p.createdAt),
-                  type: 'project' as const
-                }))}
-                orders={fabProOrders.map((o) => ({
-                  id: o.id,
-                  title: o.orderName,
-                  status: o.status,
-                  createdAt: new Date(o.createdAt),
-                  type: 'order' as const
-                }))}
-                userId={user?.id || ''}
-              />
+              <Link href='/dashboard/status-history'>
+                <Button variant='outline'>
+                  <Clock className='mr-2 h-4 w-4' />
+                  Status History
+                </Button>
+              </Link>
             )}
         </div>
 
