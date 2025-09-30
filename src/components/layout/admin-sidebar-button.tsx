@@ -17,7 +17,8 @@ import {
   FileText,
   AlertCircle,
   Briefcase,
-  UserCheck
+  UserCheck,
+  Database
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -118,6 +119,12 @@ export function AdminSidebarButton() {
       title: 'Support Requests',
       href: '/admin/support-requests',
       icon: AlertCircle,
+      roles: ['ADMIN', 'MANAGER', 'INTERNAL_USER']
+    },
+    {
+      title: 'Client Records',
+      href: '/admin/client-records',
+      icon: Database,
       roles: ['ADMIN', 'MANAGER', 'INTERNAL_USER']
     }
   ];

@@ -1,0 +1,138 @@
+'use client';
+
+import { useState } from 'react';
+import PageContainer from '@/components/layout/page-container';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { FileText, Package } from 'lucide-react';
+import { DataTable } from '@/features/user-dashboard/components/data-table';
+import { createPDColumns } from '@/features/user-dashboard/components/pd-columns';
+import { createFabProColumns } from '@/features/user-dashboard/components/fab-pro-columns';
+import { PDProject, FabProOrder } from '@/types/dashboard';
+
+type ViewType = 'pd' | 'fab-pro';
+
+interface ClientRecordsPageProps {
+  initialPdProjects: PDProject[];
+  initialFabProOrders: FabProOrder[];
+}
+
+export default function ClientRecordsPage({
+  initialPdProjects,
+  initialFabProOrders
+}: ClientRecordsPageProps) {
+  const [currentView, setCurrentView] = useState<ViewType>('pd');
+  const pdProjects = initialPdProjects;
+  const fabProOrders = initialFabProOrders;
+
+  const handleViewForm = (
+    data: PDProject | FabProOrder,
+    type: 'PD' | 'FAB_PRO'
+  ) => {
+    const routeType = type === 'PD' ? 'pd' : 'fab-pro';
+    window.location.href = `/admin/form-view/${routeType}/${data.id}`;
+  };
+
+  const handleStatusUpdate = (data: PDProject | FabProOrder) => {
+    // Status update functionality
+  };
+
+  const handleSupportRequest = (data: PDProject | FabProOrder) => {
+    // Support request functionality
+  };
+
+  const handleViewParts = (order: FabProOrder) => {
+    window.location.href = `/admin/client-records/orders/${order.id}/parts`;
+  };
+
+  const pdColumns = createPDColumns(
+    (project) => handleViewForm(project, 'PD'),
+    handleStatusUpdate,
+    handleSupportRequest,
+    'ADMIN'
+  );
+
+  const fabProColumns = createFabProColumns(
+    (order) => handleViewForm(order, 'FAB_PRO'),
+    handleStatusUpdate,
+    handleSupportRequest,
+    'ADMIN',
+    handleViewParts
+  );
+
+  const isPDView = currentView === 'pd';
+
+  return (
+    <PageContainer scrollable>
+      <div className='w-full space-y-6'>
+        <div>
+          <h1 className='text-3xl font-bold'>Client Records</h1>
+          <p className='text-muted-foreground'>
+            View all client PD projects and Fab & Pro orders
+          </p>
+        </div>
+
+        <div className='flex items-center gap-2'>
+          <Button
+            variant={isPDView ? 'default' : 'outline'}
+            onClick={() => setCurrentView('pd')}
+            className='flex items-center gap-2'
+          >
+            <FileText className='h-4 w-4' />
+            Product Development (PD)
+            <Badge variant='secondary' className='ml-2'>
+              {pdProjects.length}
+            </Badge>
+          </Button>
+          <Button
+            variant={!isPDView ? 'default' : 'outline'}
+            onClick={() => setCurrentView('fab-pro')}
+            className='flex items-center gap-2'
+          >
+            <Package className='h-4 w-4' />
+            Fab & Pro
+            <Badge variant='secondary' className='ml-2'>
+              {fabProOrders.length}
+            </Badge>
+          </Button>
+        </div>
+
+        <Card className='w-full'>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              {isPDView ? (
+                <>
+                  <FileText className='h-5 w-5' />
+                  Product Development Records
+                </>
+              ) : (
+                <>
+                  <Package className='h-5 w-5' />
+                  Fab & Pro Records
+                </>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isPDView ? (
+              <DataTable
+                columns={pdColumns}
+                data={pdProjects}
+                searchKey='projectName'
+                searchPlaceholder='Search projects...'
+              />
+            ) : (
+              <DataTable
+                columns={fabProColumns}
+                data={fabProOrders}
+                searchKey='orderName'
+                searchPlaceholder='Search orders...'
+              />
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </PageContainer>
+  );
+}
