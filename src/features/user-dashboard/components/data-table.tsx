@@ -78,23 +78,14 @@ export function DataTable<TData, TValue>({
         searchKey={searchKey}
         searchPlaceholder={searchPlaceholder}
       />
-      <div className='relative overflow-x-auto rounded-md border bg-white shadow-sm'>
-        <div className='block sm:hidden'>
-          {/* Mobile scroll indicator */}
-          <div className='border-b border-blue-200 bg-blue-50 px-4 py-2 text-center text-xs font-medium text-blue-600'>
-            ← Swipe to scroll horizontally →
-          </div>
-        </div>
-        <Table className='w-full min-w-[600px] sm:min-w-[800px]'>
+      <div className='w-full rounded-md border'>
+        <Table className='w-full'>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead
-                      key={header.id}
-                      className='px-2 py-3 text-xs whitespace-nowrap sm:px-4 sm:text-sm'
-                    >
+                    <TableHead key={header.id}>
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -115,10 +106,7 @@ export function DataTable<TData, TValue>({
                   data-state={row.getIsSelected() && 'selected'}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className='px-2 py-3 text-xs whitespace-nowrap sm:px-4 sm:text-sm'
-                    >
+                    <TableCell key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()

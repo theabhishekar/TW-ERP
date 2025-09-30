@@ -2,6 +2,8 @@
 
 @import 'tw-animate-css';
 
+@custom-variant dark (&:is(.dark *));
+
 @import './theme.css';
 
 :root {
@@ -73,7 +75,7 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
-:root {
+@theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -111,14 +113,13 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-* {
-  border-color: var(--color-border);
-  outline-color: color-mix(in srgb, var(--color-ring) 50%, transparent);
-}
-
-body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }
 
 /* View Transition Wave Effect */
@@ -154,56 +155,4 @@ body {
 ::view-transition-new(root) {
   /* Apply the reveal animation */
   animation: reveal 0.4s ease-in-out forwards;
-}
-
-/* Mobile scrollbar styles for data tables */
-@media (max-width: 640px) {
-  .overflow-x-scroll,
-  .overflow-x-auto {
-    scrollbar-width: thin;
-    scrollbar-color: #94a3b8 #f1f5f9;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
-    cursor: grab;
-  }
-
-  .overflow-x-scroll:active,
-  .overflow-x-auto:active {
-    cursor: grabbing;
-  }
-
-  .overflow-x-scroll::-webkit-scrollbar,
-  .overflow-x-auto::-webkit-scrollbar {
-    height: 14px;
-  }
-
-  .overflow-x-scroll::-webkit-scrollbar-track,
-  .overflow-x-auto::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 7px;
-    margin: 2px;
-  }
-
-  .overflow-x-scroll::-webkit-scrollbar-thumb,
-  .overflow-x-auto::-webkit-scrollbar-thumb {
-    background: #94a3b8;
-    border-radius: 7px;
-    border: 2px solid #f1f5f9;
-  }
-
-  .overflow-x-scroll::-webkit-scrollbar-thumb:hover,
-  .overflow-x-auto::-webkit-scrollbar-thumb:hover {
-    background: #64748b;
-  }
-
-  .overflow-x-scroll::-webkit-scrollbar-thumb:active,
-  .overflow-x-auto::-webkit-scrollbar-thumb:active {
-    background: #475569;
-  }
-
-  /* Ensure table container is fully scrollable */
-  table {
-    touch-action: pan-x pan-y;
-  }
 }
