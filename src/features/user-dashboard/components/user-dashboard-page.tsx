@@ -101,6 +101,27 @@ export default function UserDashboardPage() {
                 </Button>
               </Link>
             )}
+            {/* Status History button for clients with projects or orders */}
+            {user?.role === 'CLIENT' &&
+              (pdProjects.length > 0 || fabProOrders.length > 0) && (
+                <StatusHistoryModal
+                  projects={pdProjects.map((p) => ({
+                    id: p.id,
+                    title: p.projectName,
+                    status: p.status,
+                    createdAt: new Date(p.createdAt),
+                    type: 'project' as const
+                  }))}
+                  orders={fabProOrders.map((o) => ({
+                    id: o.id,
+                    title: o.orderName,
+                    status: o.status,
+                    createdAt: new Date(o.createdAt),
+                    type: 'order' as const
+                  }))}
+                  userId={user.id}
+                />
+              )}
           </div>
         </div>
 
