@@ -255,6 +255,18 @@ export default function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip='Client Records'
+                  isActive={pathname.startsWith('/admin/client-records')}
+                >
+                  <Link href='/admin/client-records'>
+                    <Icons.user />
+                    <span>Client Records</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         )}
@@ -298,6 +310,18 @@ export default function AppSidebar() {
                     <Link href='/admin/support-request'>
                       <IconBell />
                       <span>Support Request</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip='Client Records'
+                    isActive={pathname.startsWith('/admin/client-records')}
+                  >
+                    <Link href='/admin/client-records'>
+                      <Icons.user />
+                      <span>Client Records</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
