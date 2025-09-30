@@ -13,7 +13,7 @@ import {
   PopoverTrigger
 } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatDateForTable } from '@/lib/format';
 
 type DateSelection = Date[] | DateRange;
 
@@ -119,9 +119,14 @@ export function DataTableDateFilter<TData>({
   const formatDateRange = React.useCallback((range: DateRange) => {
     if (!range.from && !range.to) return '';
     if (range.from && range.to) {
-      return `${formatDate(range.from)} - ${formatDate(range.to)}`;
+      return `${formatDate(range.from, { month: 'numeric', day: 'numeric', year: 'numeric', timeZone: 'UTC' })} - ${formatDate(range.to, { month: 'numeric', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`;
     }
-    return formatDate(range.from ?? range.to);
+    return formatDate(range.from ?? range.to, {
+      month: 'numeric',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC'
+    });
   }, []);
 
   const label = React.useMemo(() => {
@@ -153,7 +158,12 @@ export function DataTableDateFilter<TData>({
 
     const hasSelectedDate = selectedDates.length > 0;
     const dateText = hasSelectedDate
-      ? formatDate(selectedDates[0])
+      ? formatDate(selectedDates[0], {
+          month: 'numeric',
+          day: 'numeric',
+          year: 'numeric',
+          timeZone: 'UTC'
+        })
       : 'Select date';
 
     return (

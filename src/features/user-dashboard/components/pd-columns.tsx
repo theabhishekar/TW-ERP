@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Eye, Settings, MessageCircle } from 'lucide-react';
 import { PDProject, ProjectStatus } from '@/types/dashboard';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatDateForTable } from '@/lib/format';
 import { useRouter } from 'next/navigation';
 
 const getStatusColor = (status: ProjectStatus) => {
@@ -62,7 +62,7 @@ export const createPDColumns = (
       ),
       cell: ({ row }) => {
         const date = row.getValue('startDate') as string;
-        return <div>{formatDate(date)}</div>;
+        return <div>{formatDateForTable(date)}</div>;
       }
     },
     {

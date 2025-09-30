@@ -4,7 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CheckCircle } from 'lucide-react';
+import {
+  Download,
+  ExternalLink,
+  Calendar,
+  Truck,
+  CheckCircle
+} from 'lucide-react';
+import { formatDateForTable } from '@/lib/format';
 
 interface POCFormData {
   projectTitle: string;
@@ -100,11 +107,7 @@ export default function POCFormView({ formData }: POCFormViewProps) {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Not specified';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    return formatDateForTable(dateString);
   };
 
   return (

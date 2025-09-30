@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, Download } from 'lucide-react';
+import { formatDateForTable } from '@/lib/format';
 
 interface ValidationFormData {
   projectTitle: string;
@@ -99,11 +100,7 @@ export default function ValidationFormView({
 
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Not specified';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    return formatDateForTable(dateString);
   };
 
   const handleDownload = (file: {

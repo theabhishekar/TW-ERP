@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, FileText, Download, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { formatDateForTable } from '@/lib/format';
 
 interface FabProOrderData {
   // Basic Order Information
@@ -141,11 +142,7 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Not specified';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    return formatDateForTable(dateString);
   };
 
   const getStatusColor = (status: string) => {
