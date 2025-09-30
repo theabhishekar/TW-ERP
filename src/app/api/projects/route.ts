@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireActiveUser } from '@/lib/auth';
+import {
+  generateProjectNumber,
+  getCurrentFiscalYear
+} from '@/lib/utils/order-number';
 
 export async function POST(req: Request) {
   try {
@@ -9,7 +13,24 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const projectNumber = `TW/PD/${new Date().getFullYear().toString().slice(-2)}/${Date.now().toString().slice(-4)}`;
+    // Get or create fiscal year and increment project sequence
+    const fiscalYear = getCurrentFiscalYear();
+    const fiscalYearRecord = await db.fiscalYear.upsert({
+      where: { year: fiscalYear },
+      update: {
+        currentProjSeq: { increment: 1 }
+      },
+      create: {
+        year: fiscalYear,
+        startDate: new Date(`20${fiscalYear.split('-')[0]}-04-01`),
+        endDate: new Date(`20${fiscalYear.split('-')[1]}-03-31`),
+        currentProjSeq: 1
+      }
+    });
+
+    const projectNumber = generateProjectNumber(
+      fiscalYearRecord.currentProjSeq
+    );
 
     // Create project and initial status transition in a transaction
     const [project] = await db.$transaction([

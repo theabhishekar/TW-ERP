@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireActiveUser } from '@/lib/auth';
+import {
+  generateOrderNumber,
+  generateProjectNumber,
+  getCurrentFiscalYear
+} from '@/lib/utils/order-number';
 
 export async function POST(req: Request) {
   try {
@@ -10,16 +15,46 @@ export async function POST(req: Request) {
     const body = await req.json();
     console.log('Orders API received:', body);
 
-    // Generate order number - TODO: Replace with your fiscal year logic
-    const orderNumber = `TW/FP/${new Date().getFullYear().toString().slice(-2)}/${Date.now().toString().slice(-4)}`;
+    // Get or create fiscal year and increment order sequence
+    const fiscalYear = getCurrentFiscalYear();
+    const fiscalYearRecord = await db.fiscalYear.upsert({
+      where: { year: fiscalYear },
+      update: {
+        currentOrderSeq: { increment: 1 }
+      },
+      create: {
+        year: fiscalYear,
+        startDate: new Date(`20${fiscalYear.split('-')[0]}-04-01`),
+        endDate: new Date(`20${fiscalYear.split('-')[1]}-03-31`),
+        currentOrderSeq: 1
+      }
+    });
+
+    const orderNumber = generateOrderNumber(fiscalYearRecord.currentOrderSeq);
 
     // Create or find a default project for standalone orders
     let projectId = body.projectId;
     if (!projectId) {
       // Create a default project for this order with initial status transition
+      // Get project sequence for default project
+      const projectFiscalYearRecord = await db.fiscalYear.upsert({
+        where: { year: fiscalYear },
+        update: {
+          currentProjSeq: { increment: 1 }
+        },
+        create: {
+          year: fiscalYear,
+          startDate: new Date(`20${fiscalYear.split('-')[0]}-04-01`),
+          endDate: new Date(`20${fiscalYear.split('-')[1]}-03-31`),
+          currentProjSeq: 1
+        }
+      });
+
       const defaultProject = await db.project.create({
         data: {
-          projectNumber: `TW/PD/25/${Date.now().toString().slice(-4)}`,
+          projectNumber: generateProjectNumber(
+            projectFiscalYearRecord.currentProjSeq
+          ),
           title: body.orderName || 'Fab & Pro Order',
           description: `Project for ${body.orderName || 'order'}`,
           userId: user.id, // Use authenticated user's ID
