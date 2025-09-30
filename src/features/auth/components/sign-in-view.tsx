@@ -193,7 +193,7 @@ export default function SignInViewPage() {
           <Card className='w-full border-0 shadow-xl'>
             <CardHeader className='text-center'>
               <CardTitle className='text-white-900 text-2xl font-bold'>
-                {step === 'login' ? 'Welcome back' : 'Verify your email'}
+                {step === 'login' ? 'Welcome' : 'Verify your email'}
               </CardTitle>
               <CardDescription>
                 {step === 'login'
@@ -343,19 +343,23 @@ export default function SignInViewPage() {
 
           <p className='text-muted-foreground px-8 text-center text-sm'>
             By clicking continue, you agree to our{' '}
-            <Link
-              href='/terms'
+            <a
+              href='https://tworks.telangana.gov.in/terms-conditions'
               className='hover:text-primary underline underline-offset-4'
+              target='_blank'
+              rel='noopener noreferrer'
             >
               Terms of Service
-            </Link>{' '}
+            </a>{' '}
             and{' '}
-            <Link
-              href='/privacy'
+            <a
+              href='https://tworks.telangana.gov.in/privacy-policy'
               className='hover:text-primary underline underline-offset-4'
+              target='_blank'
+              rel='noopener noreferrer'
             >
               Privacy Policy
-            </Link>
+            </a>
             .
           </p>
         </div>

@@ -375,19 +375,23 @@ export default function SignUpViewPage() {
           </Card>
           <p className='text-muted-foreground px-8 text-center text-sm'>
             By clicking continue, you agree to our{' '}
-            <Link
-              href='/terms'
+            <a
+              href='https://tworks.telangana.gov.in/terms-conditions'
               className='hover:text-primary underline underline-offset-4'
+              target='_blank'
+              rel='noopener noreferrer'
             >
               Terms of Service
-            </Link>{' '}
+            </a>{' '}
             and{' '}
-            <Link
-              href='/privacy'
+            <a
+              href='https://tworks.telangana.gov.in/privacy-policy'
               className='hover:text-primary underline underline-offset-4'
+              target='_blank'
+              rel='noopener noreferrer'
             >
               Privacy Policy
-            </Link>
+            </a>
             .
           </p>
         </div>
