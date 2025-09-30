@@ -881,44 +881,11 @@ export default function AssemblyFormWithPopup({
 
         <Card>
           <CardHeader>
-            <div className='flex items-center justify-between'>
-              <div>
-                <CardTitle>Assembly Components - Basic Info</CardTitle>
-                <p className='text-muted-foreground mt-1 text-sm'>
-                  Add and manage your assembly components
-                </p>
-              </div>
-              <div className='flex items-center gap-2'>
-                <Button
-                  variant='default'
-                  size='sm'
-                  onClick={() => {
-                    // Find the first item that needs part details completion
-                    const firstIncompleteItem = formData.items.find(
-                      (item) =>
-                        !item.type ||
-                        !item.processVendor ||
-                        !item.qty ||
-                        !item.unitsForQty
-                    );
-
-                    if (firstIncompleteItem) {
-                      const index = formData.items.findIndex(
-                        (item) => item.id === firstIncompleteItem.id
-                      );
-                      openPartDetails(firstIncompleteItem, index);
-                    } else if (formData.items.length > 0) {
-                      // If all items are complete, open the first one anyway
-                      openPartDetails(formData.items[0], 0);
-                    }
-                  }}
-                  className='flex items-center gap-2'
-                  disabled={formData.items.length === 0}
-                >
-                  Next
-                  <ChevronRight className='h-4 w-4' />
-                </Button>
-              </div>
+            <div>
+              <CardTitle>Assembly Components - Basic Info</CardTitle>
+              <p className='text-muted-foreground mt-1 text-sm'>
+                Add and manage your assembly components
+              </p>
             </div>
           </CardHeader>
 
