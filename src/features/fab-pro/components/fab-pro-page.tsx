@@ -94,13 +94,15 @@ export default function FabProPage() {
 
         {/* Main FAB & PRO Button */}
         <div className='text-center'>
-          <div className='mb-6 inline-flex h-32 w-32 items-center justify-center rounded-full bg-green-100'>
-            <div className='text-2xl font-bold text-green-600'>FAB & PRO</div>
+          <div className='mb-6 inline-flex h-32 w-32 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
+            <div className='text-2xl font-bold text-green-600 dark:text-green-400'>
+              FAB & PRO
+            </div>
           </div>
-          <h1 className='mb-4 text-4xl font-bold text-gray-900'>
+          <h1 className='mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100'>
             Fabrication & Production
           </h1>
-          <p className='mx-auto max-w-2xl text-xl text-gray-600'>
+          <p className='mx-auto max-w-2xl text-xl text-gray-600 dark:text-gray-300'>
             Transform your validated designs into high-quality manufactured
             products with our comprehensive fabrication and production services
           </p>
@@ -115,7 +117,7 @@ export default function FabProPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className='space-y-4'>
-            <p className='leading-relaxed text-gray-700'>
+            <p className='leading-relaxed text-gray-700 dark:text-gray-300'>
               Fabrication & Production (Fab & Pro) is where your developed
               products come to life. We take your finalized designs and
               specifications to manufacture high-quality products at scale. Our
@@ -129,7 +131,7 @@ export default function FabProPage() {
                   <Wrench className='h-5 w-5 text-blue-500' />
                   Our Fabrication Services:
                 </h3>
-                <ul className='space-y-2 text-gray-700'>
+                <ul className='space-y-2 text-gray-700 dark:text-gray-300'>
                   <li className='flex items-start gap-2'>
                     <ArrowRight className='mt-1 h-4 w-4 flex-shrink-0 text-green-500' />
                     <span>
@@ -166,7 +168,7 @@ export default function FabProPage() {
                   <Shield className='h-5 w-5 text-purple-500' />
                   Why Choose Our Fab & Pro Services?
                 </h3>
-                <ul className='space-y-2 text-gray-700'>
+                <ul className='space-y-2 text-gray-700 dark:text-gray-300'>
                   <li className='flex items-start gap-2'>
                     <ArrowRight className='mt-1 h-4 w-4 flex-shrink-0 text-purple-500' />
                     <span>Rigorous quality control at every stage</span>
@@ -192,43 +194,55 @@ export default function FabProPage() {
             </div>
 
             {/* Process Flow */}
-            <div className='mt-8 rounded-lg bg-gray-50 p-6'>
+            <div className='mt-8 rounded-lg bg-gray-50 p-6 dark:bg-gray-800'>
               <h3 className='mb-4 flex items-center gap-2 text-lg font-semibold'>
                 <Clock className='h-5 w-5 text-orange-500' />
                 Our Production Process:
               </h3>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
                 <div className='text-center'>
-                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100'>
-                    <span className='font-bold text-green-600'>1</span>
+                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
+                    <span className='font-bold text-green-600 dark:text-green-400'>
+                      1
+                    </span>
                   </div>
                   <h4 className='font-medium'>Order Review</h4>
-                  <p className='text-sm text-gray-600'>
+                  <p className='text-sm text-gray-600 dark:text-gray-400'>
                     Specifications validation
                   </p>
                 </div>
                 <div className='text-center'>
-                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100'>
-                    <span className='font-bold text-green-600'>2</span>
+                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
+                    <span className='font-bold text-green-600 dark:text-green-400'>
+                      2
+                    </span>
                   </div>
                   <h4 className='font-medium'>Production</h4>
-                  <p className='text-sm text-gray-600'>
+                  <p className='text-sm text-gray-600 dark:text-gray-400'>
                     Manufacturing & assembly
                   </p>
                 </div>
                 <div className='text-center'>
-                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100'>
-                    <span className='font-bold text-green-600'>3</span>
+                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
+                    <span className='font-bold text-green-600 dark:text-green-400'>
+                      3
+                    </span>
                   </div>
                   <h4 className='font-medium'>Quality Check</h4>
-                  <p className='text-sm text-gray-600'>Testing & validation</p>
+                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                    Testing & validation
+                  </p>
                 </div>
                 <div className='text-center'>
-                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100'>
-                    <span className='font-bold text-green-600'>4</span>
+                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
+                    <span className='font-bold text-green-600 dark:text-green-400'>
+                      4
+                    </span>
                   </div>
                   <h4 className='font-medium'>Delivery</h4>
-                  <p className='text-sm text-gray-600'>Packaging & shipping</p>
+                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                    Packaging & shipping
+                  </p>
                 </div>
               </div>
             </div>
