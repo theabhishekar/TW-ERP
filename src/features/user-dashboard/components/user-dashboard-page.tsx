@@ -82,24 +82,20 @@ export default function UserDashboardPage() {
     <PageContainer scrollable>
       <div className='w-full space-y-6'>
         {/* Header */}
-        <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='flex items-center justify-between'>
           <div>
-            <h1 className='text-2xl font-bold sm:text-3xl'>
+            <h1 className='text-3xl font-bold'>
               Welcome{user?.firstName ? `, ${user.firstName}` : ''}
             </h1>
-            <p className='text-muted-foreground text-sm sm:text-base'>
+            <p className='text-muted-foreground'>
               Track your PD projects and Fab & Pro orders in one place
             </p>
           </div>
-          <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2'>
+          <div className='flex items-center gap-2'>
             {/* Client Projects button for INTERNAL users */}
             {user?.role === 'INTERNAL_USER' && (
               <Link href='/internal/client-projects'>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  className='w-full sm:w-auto'
-                >
+                <Button variant='outline'>
                   <FileText className='mr-2 h-4 w-4' />
                   Client Projects
                 </Button>
@@ -121,22 +117,19 @@ export default function UserDashboardPage() {
         {/* CRM Status Alert */}
         {user && !user.crmIntake && (
           <Card className='border-yellow-200 bg-yellow-50'>
-            <CardHeader className='pb-3'>
-              <CardTitle className='flex items-center text-sm text-yellow-800 sm:text-base'>
-                <Clock className='mr-2 h-4 w-4 sm:h-5 sm:w-5' />
+            <CardHeader>
+              <CardTitle className='flex items-center text-yellow-800'>
+                <Clock className='mr-2 h-5 w-5' />
                 Complete Your Profile
               </CardTitle>
-              <CardDescription className='text-xs text-yellow-700 sm:text-sm'>
+              <CardDescription className='text-yellow-700'>
                 Complete your profile to unlock all features and start creating
                 projects and orders.
               </CardDescription>
             </CardHeader>
-            <CardContent className='pt-0'>
+            <CardContent>
               <Link href='/crm-intake'>
-                <Button
-                  className='w-full bg-yellow-600 hover:bg-yellow-700 sm:w-auto'
-                  size='sm'
-                >
+                <Button className='bg-yellow-600 hover:bg-yellow-700'>
                   Complete Profile
                 </Button>
               </Link>
@@ -145,16 +138,14 @@ export default function UserDashboardPage() {
         )}
 
         {/* Stats Cards */}
-        <div className='grid gap-4 sm:gap-6 md:grid-cols-2'>
+        <div className='grid gap-6 md:grid-cols-2'>
           <Card>
             <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
               <CardTitle className='text-sm font-medium'>Completed</CardTitle>
               <BarChart3 className='text-muted-foreground h-4 w-4' />
             </CardHeader>
             <CardContent>
-              <div className='text-xl font-bold sm:text-2xl'>
-                {completedProjects}
-              </div>
+              <div className='text-2xl font-bold'>{completedProjects}</div>
               <p className='text-muted-foreground text-xs'>Projects finished</p>
             </CardContent>
           </Card>
@@ -165,9 +156,7 @@ export default function UserDashboardPage() {
               <Clock className='text-muted-foreground h-4 w-4' />
             </CardHeader>
             <CardContent>
-              <div className='text-xl font-bold sm:text-2xl'>
-                {totalPending}
-              </div>
+              <div className='text-2xl font-bold'>{totalPending}</div>
               <p className='text-muted-foreground text-xs'>
                 {pendingProjects} projects, {pendingOrders} orders
               </p>

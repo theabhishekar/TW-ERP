@@ -27,12 +27,12 @@ export function DataTablePagination<TData>({
   return (
     <div
       className={cn(
-        'flex w-full flex-col items-start justify-between gap-4 overflow-auto p-1 sm:flex-row sm:items-center sm:gap-8',
+        'flex w-full flex-col-reverse items-center justify-between gap-4 overflow-auto p-1 sm:flex-row sm:gap-8',
         className
       )}
       {...props}
     >
-      <div className='text-muted-foreground order-2 flex-1 text-left text-sm whitespace-nowrap sm:order-1'>
+      <div className='text-muted-foreground flex-1 text-sm whitespace-nowrap'>
         {table.getFilteredSelectedRowModel().rows.length > 0 ? (
           <>
             {table.getFilteredSelectedRowModel().rows.length} of{' '}
@@ -42,8 +42,8 @@ export function DataTablePagination<TData>({
           <>{table.getFilteredRowModel().rows.length} row(s) total.</>
         )}
       </div>
-      <div className='order-1 flex flex-col items-start gap-4 sm:order-2 sm:flex-row sm:items-center sm:gap-6 lg:gap-8'>
-        <div className='flex items-center justify-start text-sm font-medium'>
+      <div className='flex items-center justify-center gap-4 sm:gap-6 lg:gap-8'>
+        <div className='flex items-center justify-center text-sm font-medium'>
           Page {table.getState().pagination.pageIndex + 1} of{' '}
           {table.getPageCount()}
         </div>
