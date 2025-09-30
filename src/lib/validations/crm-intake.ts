@@ -34,12 +34,7 @@ export const crmIntakeSchema = z.object({
     'REFERRAL',
     'OTHER'
   ]),
-  otherSource: z.string().optional(),
-
-  // Disclaimer Agreement
-  disclaimerAgreed: z.boolean().refine((val) => val === true, {
-    message: 'You must agree to the disclaimer to proceed'
-  })
+  otherSource: z.string().optional()
 });
 
 export type CRMIntakeFormData = z.infer<typeof crmIntakeSchema>;
