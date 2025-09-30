@@ -149,7 +149,7 @@ export function StatusHistoryModal({
         <DialogTrigger asChild>
           <Button variant='outline' className='flex items-center gap-2'>
             <History className='h-4 w-4' />
-            View Status History
+            View History
           </Button>
         </DialogTrigger>
         <DialogContent className='flex max-h-[80vh] max-w-2xl flex-col overflow-hidden'>
