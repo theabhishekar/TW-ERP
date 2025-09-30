@@ -58,22 +58,80 @@ export async function PUT(
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
 
-    // Update project status and create status transition record
-    const [updatedProject] = await db.$transaction([
-      db.project.update({
+    // Create status transitions for all intermediate stages
+    const PROJECT_STAGES = [
+      'RFQ_SUBMITTED',
+      'QUOTE_SUBMITTED',
+      'PAYMENT_PENDING',
+      'FABRICATION',
+      'COMPLETE',
+      'CLOSED'
+    ] as const;
+
+    const currentStatusIndex = PROJECT_STAGES.indexOf(currentProject.status);
+    const newStatusIndex = PROJECT_STAGES.indexOf(status);
+
+    // Update project status and create all necessary status transition records
+    await db.$transaction(async (tx) => {
+      // Update the project status
+      await tx.project.update({
         where: { id },
         data: { status }
-      }),
-      db.statusTransition.create({
-        data: {
-          projectId: id,
-          fromStatus: currentProject.status,
-          toStatus: status,
-          changedById: user.id,
-          notes: notes || null
+      });
+
+      // If moving forward, create transitions for all intermediate stages
+      if (newStatusIndex > currentStatusIndex) {
+        const transitionsToCreate = [];
+
+        for (let i = currentStatusIndex + 1; i <= newStatusIndex; i++) {
+          const stageStatus = PROJECT_STAGES[i] as any;
+
+          // Check if transition already exists
+          const existingTransition = await tx.statusTransition.findFirst({
+            where: {
+              projectId: id,
+              toStatus: stageStatus
+            }
+          });
+
+          if (!existingTransition) {
+            transitionsToCreate.push({
+              projectId: id,
+              fromStatus:
+                i === currentStatusIndex + 1
+                  ? currentProject.status
+                  : (PROJECT_STAGES[i - 1] as any),
+              toStatus: stageStatus,
+              changedById: user.id,
+              notes: i === newStatusIndex ? notes || null : 'Status progression'
+            });
+          }
         }
-      })
-    ]);
+
+        // Create all transitions
+        if (transitionsToCreate.length > 0) {
+          await tx.statusTransition.createMany({
+            data: transitionsToCreate
+          });
+        }
+      } else {
+        // If moving backward or to same status, just create one transition
+        await tx.statusTransition.create({
+          data: {
+            projectId: id,
+            fromStatus: currentProject.status,
+            toStatus: status,
+            changedById: user.id,
+            notes: notes || null
+          }
+        });
+      }
+    });
+
+    // Get the updated project to return
+    const updatedProject = await db.project.findUnique({
+      where: { id }
+    });
 
     return NextResponse.json(updatedProject);
   } catch (err: any) {

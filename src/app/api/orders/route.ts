@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     // Create or find a default project for standalone orders
     let projectId = body.projectId;
     if (!projectId) {
-      // Create a default project for this order
+      // Create a default project for this order with initial status transition
       const defaultProject = await db.project.create({
         data: {
           projectNumber: `TW/PD/25/${Date.now().toString().slice(-4)}`,
@@ -27,6 +27,18 @@ export async function POST(req: Request) {
           status: 'RFQ_SUBMITTED'
         }
       });
+
+      // Create initial status transition record
+      await db.statusTransition.create({
+        data: {
+          projectId: defaultProject.id,
+          fromStatus: null,
+          toStatus: 'RFQ_SUBMITTED',
+          changedById: user.id,
+          notes: 'Project created for order'
+        }
+      });
+
       projectId = defaultProject.id;
     }
 

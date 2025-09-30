@@ -120,6 +120,17 @@ export async function POST(request: NextRequest) {
       }
     });
 
+    // Create initial status transition record
+    await db.statusTransition.create({
+      data: {
+        projectId: project.id,
+        fromStatus: null,
+        toStatus: 'RFQ_SUBMITTED',
+        changedById: internalUser.id,
+        notes: 'Project created internally'
+      }
+    });
+
     return NextResponse.json({
       success: true,
       project

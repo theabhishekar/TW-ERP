@@ -38,6 +38,17 @@ export async function POST(req: Request) {
       }
     });
 
+    // Create initial status transition record
+    await db.statusTransition.create({
+      data: {
+        projectId: defaultProject.id,
+        fromStatus: null,
+        toStatus: 'RFQ_SUBMITTED',
+        changedById: user.id,
+        notes: 'Multi-part project created'
+      }
+    });
+
     // Calculate aggregated data for the order
     const totalQuantity = parts.reduce(
       (sum, part) => sum + parseInt(part.quantity || '0'),
