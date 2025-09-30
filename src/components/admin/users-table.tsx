@@ -296,11 +296,12 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                 </TableCell>
                 <TableCell>{user._count.projects}</TableCell>
                 <TableCell>{user._count.orders}</TableCell>
-                <TableCell>
+                <TableCell suppressHydrationWarning>
                   {new Date(user.createdAt).toLocaleDateString('en-US', {
                     year: 'numeric',
                     month: '2-digit',
-                    day: '2-digit'
+                    day: '2-digit',
+                    timeZone: 'UTC'
                   })}
                 </TableCell>
                 <TableCell className='text-right'>
