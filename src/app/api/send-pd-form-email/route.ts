@@ -8,6 +8,10 @@ import {
   sendProductionReadyFormEmail
 } from '@/lib/email-service/pd-form-email';
 
+// Configure API route to handle larger payloads (50MB limit)
+export const runtime = 'nodejs';
+export const maxDuration = 60; // 60 seconds timeout
+
 export async function POST(request: NextRequest) {
   try {
     console.log('PD Form Email API: Starting request processing');
