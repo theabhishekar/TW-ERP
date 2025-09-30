@@ -25,7 +25,7 @@ export async function POST(request: Request) {
         where: { id: existingIntake.id },
         data: {
           ...validatedData,
-          agreedAt: validatedData.disclaimerAgreed ? new Date() : null
+          agreedAt: new Date()
         }
       });
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
         userId: user.id,
         ...validatedData,
         projectDescription: validatedData.projectDescription || '',
-        agreedAt: validatedData.disclaimerAgreed ? new Date() : null
+        agreedAt: new Date()
       }
     });
 
