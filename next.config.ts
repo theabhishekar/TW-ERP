@@ -19,6 +19,13 @@ const baseConfig: NextConfig = {
   experimental: {
     serverComponentsExternalPackages: []
   },
+  // Configure API routes for larger payloads
+  api: {
+    bodyParser: {
+      sizeLimit: '50mb'
+    },
+    responseLimit: '50mb'
+  },
   // Webpack configuration to handle hydration issues
   webpack: (config, { dev, isServer }) => {
     // Help resolve hydration issues in development
