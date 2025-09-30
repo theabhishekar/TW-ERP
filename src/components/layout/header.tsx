@@ -33,7 +33,7 @@ export default function Header() {
           href='/dashboard/user-dashboard'
           className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
         >
-          <span className='hidden sm:inline'>User Dashboard</span>
+          <span className='hidden sm:inline'>Dashboard</span>
           <span className='sm:hidden'>Dashboard</span>
         </Link>
         <Link

@@ -213,9 +213,12 @@ export default function StatusHistoryPage() {
         {/* Header */}
         <div className='flex items-center gap-4'>
           <Link href='/dashboard/user-dashboard'>
-            <Button variant='ghost' size='sm'>
-              <ArrowLeft className='mr-2 h-4 w-4' />
-              Back to Dashboard
+            <Button
+              variant='ghost'
+              size='sm'
+              className='flex items-center justify-center p-2'
+            >
+              <ArrowLeft className='h-4 w-4' />
             </Button>
           </Link>
           <div>

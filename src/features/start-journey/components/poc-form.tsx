@@ -232,24 +232,18 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
             <li className='flex items-start space-x-2'>
               <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
               <span>
-                Our team will review your application within 5-7 business days
-              </span>
-            </li>
-            <li className='flex items-start space-x-2'>
-              <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
-              <span>
                 You will receive an email notification with the review status
               </span>
             </li>
             <li className='flex items-start space-x-2'>
               <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
-              <span>Track your application status in your User Dashboard</span>
+              <span>Track your application status in your Dashboard</span>
             </li>
           </ul>
         </div>
 
         <Button onClick={handleAcknowledgmentClose} className='w-full'>
-          Go to User Dashboard
+          Go to Dashboard
         </Button>
       </div>
     </div>
@@ -637,10 +631,9 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
               variant='outline'
               size='sm'
               onClick={onBack}
-              className='flex items-center space-x-2'
+              className='flex items-center justify-center p-2'
             >
               <ArrowLeft className='h-4 w-4' />
-              <span>Back</span>
             </Button>
             <div>
               <h1 className='text-3xl font-bold'>
@@ -722,7 +715,8 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 {/* Organization/Team Name */}
                 <div className='space-y-2'>
                   <Label htmlFor='organizationName'>
-                    Organization / Team Name (including No) (if any) *
+                    Please provide your Organization or Team Name (and number,
+                    if any) *
                   </Label>
                   <Input
                     id='organizationName'

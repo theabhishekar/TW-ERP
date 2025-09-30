@@ -288,10 +288,9 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
             variant='outline'
             size='sm'
             onClick={handleBack}
-            className='flex items-center gap-2'
+            className='flex items-center justify-center p-2'
           >
             <ArrowLeft className='h-4 w-4' />
-            Back
           </Button>
           <div>
             <h1 className='text-2xl font-bold'>Form View</h1>

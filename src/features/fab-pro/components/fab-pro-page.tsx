@@ -72,24 +72,11 @@ export default function FabProPage() {
             <Button
               variant='outline'
               size='sm'
-              className='flex items-center space-x-2'
+              className='flex items-center justify-center p-2'
             >
               <ArrowLeft className='h-4 w-4' />
-              <span>Back</span>
             </Button>
           </Link>
-        </div>
-
-        {/* Top Action Button */}
-        <div className='text-center'>
-          <Button
-            size='lg'
-            className='mb-8 bg-green-600 px-8 py-4 text-lg hover:bg-green-700'
-            onClick={handleFabProClick}
-          >
-            <Wrench className='mr-3 h-6 w-6' />
-            Fabrication & Production
-          </Button>
         </div>
 
         {/* Main FAB & PRO Button */}
@@ -106,6 +93,18 @@ export default function FabProPage() {
             Transform your validated designs into high-quality manufactured
             products with our comprehensive fabrication and production services
           </p>
+
+          {/* Action Button */}
+          <div className='mt-8'>
+            <Button
+              size='lg'
+              className='bg-green-600 px-8 py-4 text-lg hover:bg-green-700'
+              onClick={handleFabProClick}
+            >
+              <Wrench className='mr-3 h-6 w-6' />
+              Fabrication & Production
+            </Button>
+          </div>
         </div>
 
         {/* Description Card */}
