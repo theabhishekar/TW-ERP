@@ -9,7 +9,6 @@ datasource db {
 
 model User {
   id                      String             @id @default(cuid())
-  clientId                String?            @unique
   email                   String             @unique
   role                    UserRole           @default(CLIENT)
   createdAt               DateTime           @default(now())
@@ -28,8 +27,6 @@ model User {
   statusChanges           StatusTransition[] @relation("StatusChangedBy")
   supportRequestsAssigned SupportRequest[]   @relation("AssignedTo")
   supportRequestsCreated  SupportRequest[]   @relation("RequestedBy")
-  profileUpdateRequests   ProfileUpdateRequest[]
-  reviewedProfileUpdates  ProfileUpdateRequest[] @relation("ReviewedBy")
 }
 
 model OTPToken {
@@ -65,7 +62,6 @@ model CRMIntake {
   email              String
   phone              String
   organizationName   String?
-  gst                String?
   userType           UserType
   otherUserType      String?
   projectDescription String
@@ -75,9 +71,8 @@ model CRMIntake {
   agreedAt           DateTime?
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
-  billingAddress     String
-  shippingAddress    String
-  canUpdate          Boolean         @default(false)
+  billingAddress     String?
+  shippingAddress    String?
   user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   projects           Project[]
 }
@@ -147,7 +142,6 @@ model FiscalYear {
   endDate         DateTime
   currentProjSeq  Int      @default(0)
   currentOrderSeq Int      @default(0)
-  currentClientSeq Int     @default(0)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -163,7 +157,6 @@ model SupportRequest {
   assignedToId  String?
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
-  comments      String?
   assignedTo    User?                  @relation("AssignedTo", fields: [assignedToId], references: [id])
   requestedBy   User                   @relation("RequestedBy", fields: [requestedById], references: [id])
 
@@ -171,21 +164,6 @@ model SupportRequest {
   @@index([assignedToId])
   @@index([status])
   @@index([priority])
-}
-
-model ProfileUpdateRequest {
-  id            String                    @id @default(cuid())
-  userId        String
-  status        ProfileUpdateStatus       @default(PENDING)
-  requestedAt   DateTime                  @default(now())
-  reviewedAt    DateTime?
-  reviewedById  String?
-  rejectionReason String?
-  user          User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  reviewedBy    User?                     @relation("ReviewedBy", fields: [reviewedById], references: [id])
-
-  @@index([userId])
-  @@index([status])
 }
 
 enum UserRole {
@@ -251,10 +229,4 @@ enum OTPType {
   EMAIL_VERIFICATION
   PASSWORD_RESET
   LOGIN
-}
-
-enum ProfileUpdateStatus {
-  PENDING
-  APPROVED
-  REJECTED
 }
