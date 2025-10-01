@@ -17,6 +17,7 @@ async function getUsers() {
   const users = await db.user.findMany({
     select: {
       id: true,
+      clientId: true,
       email: true,
       firstName: true,
       lastName: true,

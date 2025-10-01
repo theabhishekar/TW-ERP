@@ -17,6 +17,7 @@ export const crmIntakeSchema = z.object({
   email: z.string().email('Invalid email address'),
   phone: z.string().min(10, 'Phone number must be at least 10 digits'),
   organizationName: z.string().optional(),
+  gst: z.string().optional(),
 
   // Address Information
   shippingAddress: z.string().min(1, 'Shipping address is required'),

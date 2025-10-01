@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -26,30 +27,51 @@ interface UserData {
   crmIntake?: {
     organizationName?: string;
     userType: string;
+    canUpdate?: boolean;
   };
 }
 
+interface ProfileUpdateRequest {
+  id: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  requestedAt: string;
+  rejectionReason?: string;
+}
+
 export default function ProfileViewPage() {
+  const router = useRouter();
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCRMModal, setShowCRMModal] = useState(false);
+  const [updateRequest, setUpdateRequest] =
+    useState<ProfileUpdateRequest | null>(null);
+  const [requestLoading, setRequestLoading] = useState(false);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchData = async () => {
       try {
-        const response = await fetch('/api/auth/me');
-        if (response.ok) {
-          const userData = await response.json();
+        const [userResponse, requestResponse] = await Promise.all([
+          fetch('/api/auth/me'),
+          fetch('/api/profile-update-request')
+        ]);
+
+        if (userResponse.ok) {
+          const userData = await userResponse.json();
           setUser(userData.user);
         }
+
+        if (requestResponse.ok) {
+          const requestData = await requestResponse.json();
+          setUpdateRequest(requestData.data);
+        }
       } catch (error) {
-        console.error('Failed to fetch user:', error);
+        console.error('Failed to fetch data:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchUser();
+    fetchData();
   }, []);
 
   if (loading) {
@@ -78,6 +100,84 @@ export default function ProfileViewPage() {
       </div>
     );
   }
+
+  const handleUpdateRequest = async () => {
+    setRequestLoading(true);
+    try {
+      const response = await fetch('/api/profile-update-request', {
+        method: 'POST'
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUpdateRequest(data.data);
+        alert('Profile update request submitted successfully!');
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to submit request');
+      }
+    } catch (error) {
+      console.error('Error submitting request:', error);
+      alert('Failed to submit request');
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
+  const getUpdateButtonContent = () => {
+    if (user?.crmIntake?.canUpdate) {
+      return (
+        <Button
+          onClick={() => router.push('/crm-intake')}
+          className='bg-green-600 hover:bg-green-700'
+        >
+          Update Profile
+        </Button>
+      );
+    }
+
+    if (updateRequest) {
+      if (updateRequest.status === 'PENDING') {
+        return (
+          <div>
+            <Button variant='outline' disabled>
+              Request Pending
+            </Button>
+            <p className='text-muted-foreground mt-2 text-sm'>
+              Your profile update request is being reviewed.
+            </p>
+          </div>
+        );
+      }
+
+      if (updateRequest.status === 'REJECTED') {
+        return (
+          <div>
+            <Button
+              onClick={handleUpdateRequest}
+              disabled={requestLoading}
+              variant='outline'
+            >
+              {requestLoading ? 'Submitting...' : 'Request Profile Update'}
+            </Button>
+            <p className='text-destructive mt-2 text-sm'>
+              Previous request rejected: {updateRequest.rejectionReason}
+            </p>
+          </div>
+        );
+      }
+    }
+
+    return (
+      <Button
+        onClick={handleUpdateRequest}
+        disabled={requestLoading}
+        variant='outline'
+      >
+        {requestLoading ? 'Submitting...' : 'Request Profile Update'}
+      </Button>
+    );
+  };
 
   return (
     <div className='flex w-full flex-col space-y-6 p-4'>
@@ -237,14 +337,10 @@ export default function ProfileViewPage() {
         <CardHeader>
           <CardTitle>Update Profile</CardTitle>
           <CardDescription>
-            Contact support to update your profile information.
+            Request permission to update your profile information.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button variant='outline' disabled>
-            Request Profile Update
-          </Button>
-        </CardContent>
+        <CardContent>{getUpdateButtonContent()}</CardContent>
       </Card>
 
       {/* CRM View Modal */}
