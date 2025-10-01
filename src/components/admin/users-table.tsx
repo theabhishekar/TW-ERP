@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import {
   canManageUser,
   canSuspendUser,
+  canDeleteUser,
   getToggleAction,
   getDisplayStatus,
   getStatusBadgeVariant,
@@ -35,7 +36,8 @@ import {
   Search,
   TrendingUp,
   UserX,
-  UserCheck
+  UserCheck,
+  Trash2
 } from 'lucide-react';
 
 interface User {
@@ -191,6 +193,80 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
     } catch (error) {
       console.error(`Error ${action}ing user:`, error);
       alert(`Error ${action}ing user`);
+    } finally {
+      setLoading(null);
+    }
+  };
+
+  const handleDeleteUser = async (userId: string, user: User) => {
+    if (!currentUser) return;
+
+    // Create UserWithStatus objects for permission checking
+    const currentUserWithStatus: UserWithStatus = {
+      id: currentUser.id,
+      role: currentUser.role,
+      status: 'ACTIVE', // Admin users are assumed active
+      email: currentUser.email,
+      firstName: currentUser.firstName,
+      lastName: currentUser.lastName
+    };
+
+    const targetUserWithStatus: UserWithStatus = {
+      id: user.id,
+      role: user.role as any,
+      status: user.status,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName
+    };
+
+    // Check permissions
+    if (!canDeleteUser(currentUserWithStatus, targetUserWithStatus)) {
+      alert('You do not have permission to delete this user.');
+      return;
+    }
+
+    const userName =
+      user.firstName && user.lastName
+        ? `${user.firstName} ${user.lastName}`
+        : user.email;
+
+    if (
+      !confirm(
+        `Are you sure you want to permanently delete ${userName}? This action cannot be undone and will remove all associated data including projects, orders, and other records.`
+      )
+    )
+      return;
+
+    setLoading(userId);
+    try {
+      const response = await fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      let responseData;
+      try {
+        const rawResponse = await response.text();
+        responseData = JSON.parse(rawResponse);
+      } catch (parseError) {
+        console.error('JSON parsing error:', parseError);
+        alert('Server returned invalid response');
+        return;
+      }
+
+      if (response.ok) {
+        alert('User deleted successfully');
+        window.location.reload();
+      } else {
+        console.error('Error response:', responseData);
+        alert(responseData.error || 'Failed to delete user');
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      alert('Error deleting user');
     } finally {
       setLoading(null);
     }
@@ -357,6 +433,20 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                               : user.status === 'SUSPENDED'
                                 ? 'Activate User'
                                 : 'Suspend User'}
+                          </DropdownMenuItem>
+                        )}
+                      {/* Delete button - only for ADMIN users */}
+                      {currentUser?.role === 'ADMIN' &&
+                        currentUser.id !== user.id && (
+                          <DropdownMenuItem
+                            onClick={() => handleDeleteUser(user.id, user)}
+                            className='text-red-600'
+                            disabled={loading === user.id}
+                          >
+                            <Trash2 className='mr-2 h-4 w-4' />
+                            {loading === user.id
+                              ? 'Deleting...'
+                              : 'Delete User'}
                           </DropdownMenuItem>
                         )}
                     </DropdownMenuContent>
