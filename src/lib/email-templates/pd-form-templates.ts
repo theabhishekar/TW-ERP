@@ -33,6 +33,11 @@ interface POCFormData extends BaseFormData {
   otherTesting?: string;
   testingUsage: string;
   performanceBenchmarks: string;
+  driveLinks?: {
+    pocReference?: string;
+    featuresList?: string;
+    additional?: string;
+  };
 }
 
 interface ValidationFormData extends BaseFormData {
@@ -49,6 +54,10 @@ interface ValidationFormData extends BaseFormData {
   yearlyProductionVolume: string;
   requirePackaging: string;
   ongoingSupport: string;
+  driveLinks?: {
+    mvpReference?: string;
+    additional?: string;
+  };
 }
 
 interface ProductionReadyFormData extends BaseFormData {
@@ -61,6 +70,10 @@ interface ProductionReadyFormData extends BaseFormData {
   needsQualityControl: string;
   certificationStandards: string;
   requiresEnvironmentalTesting: string;
+  driveLinks?: {
+    bom?: string;
+    additional?: string;
+  };
 }
 
 interface FileInfo {
@@ -323,14 +336,7 @@ export const createIdeationFormEmail = (formData: IdeationFormData) => {
 };
 
 // POC FORM EMAIL TEMPLATE
-export const createPOCFormEmail = (
-  formData: POCFormData,
-  attachedFiles?: {
-    pocReference?: FileInfo;
-    featuresList?: FileInfo;
-    additional?: FileInfo;
-  }
-) => {
+export const createPOCFormEmail = (formData: POCFormData) => {
   const sections = [
     // Project Information
     createSection('Project Information', [
@@ -365,15 +371,15 @@ export const createPOCFormEmail = (
       },
       {
         label: 'POC Reference Document',
-        value: attachedFiles?.pocReference
-          ? `<div class="file-info">📎 ${attachedFiles.pocReference.name} (${(attachedFiles.pocReference.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        value: formData.driveLinks?.pocReference
+          ? `<div class="drive-link">� <a href="${formData.driveLinks.pocReference}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.pocReference}</a></div>`
+          : 'No drive link provided'
       },
       {
         label: 'Features List Document',
-        value: attachedFiles?.featuresList
-          ? `<div class="file-info">📎 ${attachedFiles.featuresList.name} (${(attachedFiles.featuresList.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        value: formData.driveLinks?.featuresList
+          ? `<div class="drive-link">� <a href="${formData.driveLinks.featuresList}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.featuresList}</a></div>`
+          : 'No drive link provided'
       },
       { label: 'Intended Users', value: formData.intendedUsers }
     ]),
@@ -398,9 +404,9 @@ export const createPOCFormEmail = (
       { label: 'Background Work', value: formData.backgroundWork },
       {
         label: 'Additional Files',
-        value: attachedFiles?.additional
-          ? `<div class="file-info">📎 ${attachedFiles.additional.name} (${(attachedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No additional files'
+        value: formData.driveLinks?.additional
+          ? `<div class="drive-link">� <a href="${formData.driveLinks.additional}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.additional}</a></div>`
+          : 'No additional drive link provided'
       },
       {
         label: 'Funding Source',
@@ -427,10 +433,7 @@ export const createPOCFormEmail = (
 };
 
 // VALIDATION FORM EMAIL TEMPLATE
-export const createValidationFormEmail = (
-  formData: ValidationFormData,
-  attachedFiles?: { mvpReference?: FileInfo; additional?: FileInfo }
-) => {
+export const createValidationFormEmail = (formData: ValidationFormData) => {
   const sections = [
     // 1. Project Information
     createSection('1. Project Information', [
@@ -473,9 +476,9 @@ export const createValidationFormEmail = (
       },
       {
         label: 'MVP Reference Files',
-        value: attachedFiles?.mvpReference
-          ? `<div class="file-info">📎 ${attachedFiles.mvpReference.name} (${(attachedFiles.mvpReference.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        value: formData.driveLinks?.mvpReference
+          ? `<div class="drive-link">� <a href="${formData.driveLinks.mvpReference}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.mvpReference}</a></div>`
+          : 'No drive link provided'
       }
     ]),
 
@@ -532,9 +535,9 @@ export const createValidationFormEmail = (
       { label: 'Background Work *', value: formData.backgroundWork },
       {
         label: 'Additional Files',
-        value: attachedFiles?.additional
-          ? `<div class="file-info">📎 ${attachedFiles.additional.name} (${(attachedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No additional files'
+        value: formData.driveLinks?.additional
+          ? `<div class="drive-link">� <a href="${formData.driveLinks.additional}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.additional}</a></div>`
+          : 'No additional drive link provided'
       },
       {
         label: 'Funding Source *',
@@ -562,8 +565,7 @@ export const createValidationFormEmail = (
 
 // PRODUCTION READY FORM EMAIL TEMPLATE
 export const createProductionReadyFormEmail = (
-  formData: ProductionReadyFormData,
-  attachedFiles?: { bom?: FileInfo; additional?: FileInfo }
+  formData: ProductionReadyFormData
 ) => {
   const sections = [
     // 1. Project Information
@@ -605,10 +607,10 @@ export const createProductionReadyFormEmail = (
         value: getProductionTypeDisplay(formData.productionType)
       },
       {
-        label: 'BOM Document',
-        value: attachedFiles?.bom
-          ? `<div class="file-info">📎 ${attachedFiles.bom.name} (${(attachedFiles.bom.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        label: 'BOM Drive Link',
+        value: formData.driveLinks?.bom
+          ? `<a href="${formData.driveLinks.bom}" target="_blank" style="color: #0066cc; text-decoration: none;">🔗 ${formData.driveLinks.bom}</a>`
+          : 'No drive link provided'
       },
       {
         label: 'Manufacturing Process Limitations *',
@@ -650,10 +652,10 @@ export const createProductionReadyFormEmail = (
       { label: 'Parallel Products *', value: formData.parallelProducts },
       { label: 'Background Work *', value: formData.backgroundWork },
       {
-        label: 'Additional Files',
-        value: attachedFiles?.additional
-          ? `<div class="file-info">📎 ${attachedFiles.additional.name} (${(attachedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No additional files'
+        label: 'Additional Files Drive Link',
+        value: formData.driveLinks?.additional
+          ? `<a href="${formData.driveLinks.additional}" target="_blank" style="color: #0066cc; text-decoration: none;">🔗 ${formData.driveLinks.additional}</a>`
+          : 'No additional files shared'
       },
       {
         label: 'Funding Source *',

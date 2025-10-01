@@ -53,13 +53,15 @@ export const testEmailTemplates = () => {
       routeName: 'pc',
       testingNeeds: ['Durability', 'Safety'],
       testingUsage: 'For product validation',
-      performanceBenchmarks: 'Test benchmarks'
+      performanceBenchmarks: 'Test benchmarks',
+      driveLinks: {
+        pocReference: 'https://drive.google.com/file/d/test-poc-ref',
+        featuresList: 'https://drive.google.com/file/d/test-features-list',
+        additional: 'https://drive.google.com/file/d/test-additional'
+      }
     };
 
-    const pocEmail = createPOCFormEmail(pocData, {
-      pocReference: testFileInfo,
-      featuresList: testFileInfo
-    });
+    const pocEmail = createPOCFormEmail(pocData);
     console.log('✅ POC form email template generated successfully');
 
     console.log('🎉 All email templates are working correctly!');

@@ -15,8 +15,16 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, Edit3, X } from 'lucide-react';
-import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
+import {
+  ArrowLeft,
+  CheckCircle,
+  Edit3,
+  X,
+  Copy,
+  ExternalLink,
+  Upload
+} from 'lucide-react';
+import { SingleDriveLink } from '@/components/single-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface POCFormData {
@@ -42,10 +50,10 @@ interface POCFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
-  selectedFiles?: {
-    pocReference: File | null;
-    featuresList: File | null;
-    additional: File | null;
+  driveLinks?: {
+    pocReference?: string;
+    featuresList?: string;
+    additional?: string;
   };
 }
 
@@ -83,16 +91,6 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     agreeToDisclaimer: false
   });
 
-  const [selectedFiles, setSelectedFiles] = useState<{
-    pocReference: File | null;
-    featuresList: File | null;
-    additional: File | null;
-  }>({
-    pocReference: null,
-    featuresList: null,
-    additional: null
-  });
-
   const [driveLinks, setDriveLinks] = useState<{
     pocReference: string;
     featuresList: string;
@@ -121,22 +119,6 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
         ? [...prev.testingNeeds, option]
         : prev.testingNeeds.filter((item) => item !== option)
     }));
-  };
-
-  const handleFileChange = (
-    fileType: 'pocReference' | 'featuresList' | 'additional',
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (file && file.size <= 100 * 1024 * 1024) {
-      // 10MB limit
-      setSelectedFiles((prev) => ({
-        ...prev,
-        [fileType]: file
-      }));
-    } else {
-      // File size handled by FileUploadWithDriveLink component
-    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -181,15 +163,14 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
         '@/lib/utils/pd-form-email-utils'
       );
 
-      // Prepare files object - convert to the expected format
-      const files: { [key: string]: File | null } = {
-        pocReference: selectedFiles.pocReference,
-        featuresList: selectedFiles.featuresList,
-        additional: selectedFiles.additional
+      // Prepare form data with drive links
+      const formDataWithDriveLinks = {
+        ...formData,
+        driveLinks
       };
 
       // Send email
-      await sendPDFormEmailViaAPI('poc', formData, files);
+      await sendPDFormEmailViaAPI('poc', formDataWithDriveLinks);
 
       console.log('POC form email sent successfully');
       setShowAcknowledgment(true);
@@ -207,7 +188,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit({ ...formData, selectedFiles });
+    onSubmit({ ...formData, driveLinks });
     router.push('/dashboard/user-dashboard');
   };
 
@@ -454,9 +435,18 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   POC Reference Document
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.pocReference
-                    ? `${selectedFiles.pocReference.name} (${(selectedFiles.pocReference.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.pocReference ? (
+                    <a
+                      href={driveLinks.pocReference}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-blue-600 underline hover:text-blue-800'
+                    >
+                      {driveLinks.pocReference}
+                    </a>
+                  ) : (
+                    'No drive link provided'
+                  )}
                 </p>
               </div>
               <div>
@@ -464,9 +454,18 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   Features List Document
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.featuresList
-                    ? `${selectedFiles.featuresList.name} (${(selectedFiles.featuresList.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.featuresList ? (
+                    <a
+                      href={driveLinks.featuresList}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-blue-600 underline hover:text-blue-800'
+                    >
+                      {driveLinks.featuresList}
+                    </a>
+                  ) : (
+                    'No drive link provided'
+                  )}
                 </p>
               </div>
               <div>
@@ -563,9 +562,18 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   Additional Files
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.additional
-                    ? `${selectedFiles.additional.name} (${(selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.additional ? (
+                    <a
+                      href={driveLinks.additional}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-blue-600 underline hover:text-blue-800'
+                    >
+                      {driveLinks.additional}
+                    </a>
+                  ) : (
+                    'No drive link provided'
+                  )}
                 </p>
               </div>
               <div>
@@ -960,88 +968,38 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   )}
                 </div>
 
-                {/* POC Reference Files */}
+                {/* POC Reference Drive Link */}
                 <div className='space-y-2'>
-                  <Label htmlFor='pocReference'>
-                    Please attach THE REFERENCE FILES validating your Proof of
-                    concept
-                  </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='pocReference'
-                      type='file'
-                      onChange={(e) => handleFileChange('pocReference', e)}
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                      className='hidden'
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document.getElementById('pocReference')?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload POC Reference Files</span>
-                    </Button>
-                    {selectedFiles.pocReference && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.pocReference.name} (
-                        {(
-                          selectedFiles.pocReference.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                    )}
-                  </div>
-                  <p className='text-muted-foreground text-xs'>
-                    Upload 1 supported file. Max 100 MB.
-                  </p>
+                  <SingleDriveLink
+                    id='pocReference'
+                    label='Please provide THE REFERENCE DRIVE LINK validating your Proof of concept'
+                    value={driveLinks.pocReference}
+                    onChange={(value) =>
+                      setDriveLinks((prev) => ({
+                        ...prev,
+                        pocReference: value
+                      }))
+                    }
+                    placeholder='Enter Google Drive link for POC reference files'
+                    description='Provide a Google Drive link to your reference files.'
+                  />
                 </div>
 
-                {/* Features List */}
+                {/* Features List Drive Link */}
                 <div className='space-y-2'>
-                  <Label htmlFor='featuresList'>
-                    Please list out the features with supporting technologies to
-                    proceed to next stage.
-                  </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='featuresList'
-                      type='file'
-                      onChange={(e) => handleFileChange('featuresList', e)}
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                      className='hidden'
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document.getElementById('featuresList')?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload Features List</span>
-                    </Button>
-                    {selectedFiles.featuresList && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.featuresList.name} (
-                        {(
-                          selectedFiles.featuresList.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                    )}
-                  </div>
-                  <p className='text-muted-foreground text-xs'>
-                    Upload 1 supported file. Max 100 MB.
-                  </p>
+                  <SingleDriveLink
+                    id='featuresList'
+                    label='Please provide drive link with features list and supporting technologies to proceed to next stage'
+                    value={driveLinks.featuresList}
+                    onChange={(value) =>
+                      setDriveLinks((prev) => ({
+                        ...prev,
+                        featuresList: value
+                      }))
+                    }
+                    placeholder='Enter Google Drive link for features list'
+                    description='Provide a Google Drive link to your features list document.'
+                  />
                 </div>
 
                 {/* Intended Users */}
@@ -1212,40 +1170,18 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   />
                 </div>
 
-                {/* Additional Files */}
+                {/* Additional Files Drive Link */}
                 <div className='space-y-2'>
-                  <Label htmlFor='additionalFiles'>
-                    Do you wish to share any additional files?
-                  </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='additionalFiles'
-                      type='file'
-                      onChange={(e) => handleFileChange('additional', e)}
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                      className='hidden'
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document.getElementById('additionalFiles')?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload Additional Files</span>
-                    </Button>
-                    {selectedFiles.additional && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.additional.name} (
-                        {(selectedFiles.additional.size / 1024 / 1024).toFixed(
-                          2
-                        )}{' '}
-                        MB)
-                      </span>
-                    )}
-                  </div>
+                  <SingleDriveLink
+                    id='additionalFiles'
+                    label='Do you wish to share any additional files via drive link?'
+                    value={driveLinks.additional}
+                    onChange={(value) =>
+                      setDriveLinks((prev) => ({ ...prev, additional: value }))
+                    }
+                    placeholder='Enter Google Drive link for additional files (optional)'
+                    description='Provide a Google Drive link to any additional files (optional).'
+                  />
                 </div>
 
                 {/* Funding Source */}
