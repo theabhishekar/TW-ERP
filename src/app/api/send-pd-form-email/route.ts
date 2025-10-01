@@ -106,7 +106,6 @@ export async function POST(request: NextRequest) {
         console.log('PD Form Email API: Sending ideation form email');
         emailResult = await sendIdeationFormEmail(
           formData,
-          selectedFile,
           user,
           user.crmIntake
         );
@@ -271,7 +270,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: `${formType} form email sent successfully`,
-      emailSentTo: emailResult.email
+      emailSentTo: emailResult?.email || 'Unknown'
     });
   } catch (error) {
     console.error('PD Form Email API: Error occurred:', error);

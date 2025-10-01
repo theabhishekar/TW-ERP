@@ -26,6 +26,7 @@ const testIdeationData = {
   backgroundWork: 'Initial research and planning',
   fundingSource: 'self-funded',
   otherFunding: '',
+  driveLink: 'https://drive.google.com/file/d/test-file-id/view?usp=sharing',
   agreeToDisclaimer: true
 };
 
@@ -41,10 +42,7 @@ export const testEmailTemplates = () => {
 
   try {
     // Test Ideation Form Email
-    const ideationEmail = createIdeationFormEmail(
-      testIdeationData,
-      testFileInfo
-    );
+    const ideationEmail = createIdeationFormEmail(testIdeationData);
     console.log('✅ Ideation form email template generated successfully');
 
     // Test POC Form Email

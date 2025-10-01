@@ -141,6 +141,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
       backgroundWork: projectData.backgroundWork || '',
       fundingSource: projectData.fundingSource || '',
       otherFunding: projectData.otherFunding || '',
+      driveLink: project.driveLink || projectData.driveLink || '',
       agreeToDisclaimer: projectData.agreeToDisclaimer || false
     };
 
@@ -166,8 +167,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
               ...baseFormData,
               valueProposition: projectData.valueProposition || '',
               threeFunctions: projectData.threeFunctions || '',
-              coreFeatures: projectData.coreFeatures || '',
-              selectedFile: hasStoredFileData ? projectData.selectedFile : null
+              coreFeatures: projectData.coreFeatures || ''
             }}
           />
         );

@@ -33,7 +33,6 @@ const getClientEmail = (user: any, crmIntake: any): string => {
 // Send Ideation Form Email
 export const sendIdeationFormEmail = async (
   formData: any,
-  selectedFile: File | null,
   user: any,
   crmIntake: any
 ) => {
@@ -44,29 +43,12 @@ export const sendIdeationFormEmail = async (
       throw new Error('Client email not found in user profile or CRM intake');
     }
 
-    // Prepare file info and attachments
-    let fileInfo: FileInfo | undefined;
+    // No file attachments needed - only drive link in email content
     const attachments: EmailAttachment[] = [];
 
-    if (selectedFile) {
-      fileInfo = {
-        name: selectedFile.name,
-        size: selectedFile.size,
-        type: selectedFile.type
-      };
-
-      // Add file as attachment
-      const fileBuffer = await fileToBuffer(selectedFile);
-      attachments.push({
-        filename: selectedFile.name,
-        content: fileBuffer,
-        contentType: selectedFile.type
-      });
-    }
-
     // Generate email content
-    const htmlContent = createIdeationFormEmail(formData, fileInfo);
-    const textContent = `Ideation Form Submission Review for ${formData.projectTitle}\n\nPlease find attached the detailed form submission review.`;
+    const htmlContent = createIdeationFormEmail(formData);
+    const textContent = `Ideation Form Submission Review for ${formData.projectTitle}\n\nPlease find the detailed form submission review in the email content below.`;
 
     // Send email
     await sendEmailWithAttachments(

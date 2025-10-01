@@ -21,6 +21,7 @@ export interface PDProject {
   projectDuration?: string;
   organizationName?: string;
   teamMembers?: string;
+  driveLink?: string;
   // Original form data for detailed view
   formData?: any;
 }
