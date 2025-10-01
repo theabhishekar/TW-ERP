@@ -36,19 +36,9 @@ interface ValidationFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
-  selectedFiles?: {
-    mvpReference: {
-      name: string;
-      size: number;
-      type?: string;
-      data?: string;
-    } | null;
-    additional: {
-      name: string;
-      size: number;
-      type?: string;
-      data?: string;
-    } | null;
+  driveLinks?: {
+    mvpReference?: string;
+    additional?: string;
   };
 
   // Internal submission information
@@ -310,65 +300,68 @@ export default function ValidationFormView({
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Files Uploaded:
+                  Drive Links:
                 </Label>
                 <div className='mt-1 space-y-2 text-sm'>
-                  {formData.selectedFiles?.mvpReference ? (
+                  {formData.driveLinks?.mvpReference ? (
                     <div className='flex items-center justify-between rounded border p-2'>
-                      <span>
-                        MVP Reference:{' '}
-                        {formData.selectedFiles.mvpReference.name} (
-                        {(
-                          formData.selectedFiles.mvpReference.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                      {formData.selectedFiles.mvpReference.data && (
-                        <Button
-                          size='sm'
-                          variant='outline'
-                          onClick={() =>
-                            handleDownload(
-                              formData.selectedFiles!.mvpReference!
-                            )
-                          }
-                          className='ml-2'
+                      <div className='flex items-center gap-2'>
+                        <span>MVP Reference:</span>
+                        <a
+                          href={formData.driveLinks.mvpReference}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='text-blue-600 underline hover:text-blue-800'
                         >
-                          <Download className='h-4 w-4' />
-                        </Button>
-                      )}
+                          {formData.driveLinks.mvpReference}
+                        </a>
+                      </div>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() =>
+                          window.open(
+                            formData.driveLinks!.mvpReference!,
+                            '_blank'
+                          )
+                        }
+                        className='ml-2'
+                      >
+                        Open
+                      </Button>
                     </div>
                   ) : null}
-                  {formData.selectedFiles?.additional ? (
+                  {formData.driveLinks?.additional ? (
                     <div className='flex items-center justify-between rounded border p-2'>
-                      <span>
-                        Additional: {formData.selectedFiles.additional.name} (
-                        {(
-                          formData.selectedFiles.additional.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                      {formData.selectedFiles.additional.data && (
-                        <Button
-                          size='sm'
-                          variant='outline'
-                          onClick={() =>
-                            handleDownload(formData.selectedFiles!.additional!)
-                          }
-                          className='ml-2'
+                      <div className='flex items-center gap-2'>
+                        <span>Additional:</span>
+                        <a
+                          href={formData.driveLinks.additional}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='text-blue-600 underline hover:text-blue-800'
                         >
-                          <Download className='h-4 w-4' />
-                        </Button>
-                      )}
+                          {formData.driveLinks.additional}
+                        </a>
+                      </div>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() =>
+                          window.open(
+                            formData.driveLinks!.additional!,
+                            '_blank'
+                          )
+                        }
+                        className='ml-2'
+                      >
+                        Open
+                      </Button>
                     </div>
                   ) : null}
-                  {!formData.selectedFiles?.mvpReference &&
-                    !formData.selectedFiles?.additional && (
-                      <p>No files uploaded</p>
+                  {!formData.driveLinks?.mvpReference &&
+                    !formData.driveLinks?.additional && (
+                      <p>No drive links provided</p>
                     )}
                 </div>
               </div>

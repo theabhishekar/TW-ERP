@@ -156,12 +156,7 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        emailResult = await sendPOCFormEmail(
-          formData,
-          pocFiles,
-          user,
-          user.crmIntake
-        );
+        emailResult = await sendPOCFormEmail(formData, user, user.crmIntake);
         break;
 
       case 'validation':
@@ -206,55 +201,14 @@ export async function POST(request: NextRequest) {
 
         emailResult = await sendValidationFormEmail(
           formData,
-          validationFiles,
           user,
           user.crmIntake
         );
         break;
 
       case 'production-ready':
-        // Convert production ready files
-        const productionFiles: { bom?: File; additional?: File } = {};
-        if (fileData) {
-          for (const [key, file] of Object.entries(fileData)) {
-            if (file && typeof file === 'object' && 'data' in file) {
-              try {
-                const { name, size, type, data } = file as any;
-                const buffer = Buffer.from(data, 'base64');
-
-                productionFiles[key as keyof typeof productionFiles] = {
-                  name,
-                  size: size || buffer.length,
-                  type: type || 'application/octet-stream',
-                  arrayBuffer: async () =>
-                    buffer.buffer.slice(
-                      buffer.byteOffset,
-                      buffer.byteOffset + buffer.byteLength
-                    ),
-                  stream: () =>
-                    new ReadableStream({
-                      start(controller) {
-                        controller.enqueue(buffer);
-                        controller.close();
-                      }
-                    }),
-                  text: async () => buffer.toString(),
-                  slice: (start?: number, end?: number) =>
-                    buffer.slice(start, end)
-                } as unknown as File;
-              } catch (error) {
-                console.error(
-                  `Failed to reconstruct file for key ${key}:`,
-                  error
-                );
-              }
-            }
-          }
-        }
-
         emailResult = await sendProductionReadyFormEmail(
           formData,
-          productionFiles,
           user,
           user.crmIntake
         );

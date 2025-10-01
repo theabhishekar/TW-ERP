@@ -32,14 +32,9 @@ interface ProductionReadyFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
-  selectedFiles?: {
-    bom: { name: string; size: number; type?: string; data?: string } | null;
-    additional: {
-      name: string;
-      size: number;
-      type?: string;
-      data?: string;
-    } | null;
+  driveLinks?: {
+    bom?: string;
+    additional?: string;
   };
 
   // Internal submission information
@@ -293,107 +288,41 @@ export default function ProductionReadyFormView({
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  BOM Document
+                  BOM Drive Link
                 </Label>
-                {(() => {
-                  // Check multiple possible locations for bom file
-                  const bomFile =
-                    formData.selectedFiles?.bom ||
-                    (formData as any).bom ||
-                    (formData as any).selectedFiles?.bom;
-                  console.log('BOM file check:', {
-                    selectedFilesBom: formData.selectedFiles?.bom,
-                    directBom: (formData as any).bom,
-                    allFormData: formData
-                  });
-
-                  if (bomFile) {
-                    if (bomFile.data) {
-                      return (
-                        <div className='mt-1 flex items-center gap-2'>
-                          <span className='text-sm'>
-                            {bomFile.name} (
-                            {(bomFile.size / 1024 / 1024).toFixed(2)} MB)
-                          </span>
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            onClick={() => {
-                              const link = document.createElement('a');
-                              link.href = `data:${bomFile.type};base64,${bomFile.data}`;
-                              link.download = bomFile.name;
-                              link.click();
-                            }}
-                          >
-                            Download
-                          </Button>
-                        </div>
-                      );
-                    } else {
-                      return (
-                        <p className='mt-1 text-sm'>
-                          {bomFile.name} (
-                          {(bomFile.size / 1024 / 1024).toFixed(2)} MB) - No
-                          data available
-                        </p>
-                      );
-                    }
-                  } else {
-                    return <p className='mt-1 text-sm'>No file uploaded</p>;
-                  }
-                })()}
+                {formData.driveLinks?.bom ? (
+                  <div className='mt-1'>
+                    <a
+                      href={formData.driveLinks.bom}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm break-all text-blue-600 underline hover:text-blue-800'
+                    >
+                      {formData.driveLinks.bom}
+                    </a>
+                  </div>
+                ) : (
+                  <p className='mt-1 text-sm'>No drive link provided</p>
+                )}
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Additional Files
+                  Additional Files Drive Link
                 </Label>
-                {(() => {
-                  // Check multiple possible locations for additional file
-                  const additionalFile =
-                    formData.selectedFiles?.additional ||
-                    (formData as any).additional ||
-                    (formData as any).selectedFiles?.additional;
-                  console.log('Additional file check:', {
-                    selectedFilesAdditional: formData.selectedFiles?.additional,
-                    directAdditional: (formData as any).additional,
-                    allFormData: formData
-                  });
-
-                  if (additionalFile) {
-                    if (additionalFile.data) {
-                      return (
-                        <div className='mt-1 flex items-center gap-2'>
-                          <span className='text-sm'>
-                            {additionalFile.name} (
-                            {(additionalFile.size / 1024 / 1024).toFixed(2)} MB)
-                          </span>
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            onClick={() => {
-                              const link = document.createElement('a');
-                              link.href = `data:${additionalFile.type};base64,${additionalFile.data}`;
-                              link.download = additionalFile.name;
-                              link.click();
-                            }}
-                          >
-                            Download
-                          </Button>
-                        </div>
-                      );
-                    } else {
-                      return (
-                        <p className='mt-1 text-sm'>
-                          {additionalFile.name} (
-                          {(additionalFile.size / 1024 / 1024).toFixed(2)} MB) -
-                          No data available
-                        </p>
-                      );
-                    }
-                  } else {
-                    return <p className='mt-1 text-sm'>No file uploaded</p>;
-                  }
-                })()}
+                {formData.driveLinks?.additional ? (
+                  <div className='mt-1'>
+                    <a
+                      href={formData.driveLinks.additional}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm break-all text-blue-600 underline hover:text-blue-800'
+                    >
+                      {formData.driveLinks.additional}
+                    </a>
+                  </div>
+                ) : (
+                  <p className='mt-1 text-sm'>No additional files shared</p>
+                )}
               </div>
             </div>
           </CardContent>

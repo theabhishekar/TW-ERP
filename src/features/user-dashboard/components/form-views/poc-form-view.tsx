@@ -36,25 +36,10 @@ interface POCFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
-  selectedFiles?: {
-    pocReference: {
-      name: string;
-      size: number;
-      type?: string;
-      data?: string;
-    } | null;
-    featuresList: {
-      name: string;
-      size: number;
-      type?: string;
-      data?: string;
-    } | null;
-    additional: {
-      name: string;
-      size: number;
-      type?: string;
-      data?: string;
-    } | null;
+  driveLinks?: {
+    pocReference?: string;
+    featuresList?: string;
+    additional?: string;
   };
 
   // Internal submission information
@@ -277,90 +262,64 @@ export default function POCFormView({ formData }: POCFormViewProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   POC Reference Document
                 </Label>
-                {formData.selectedFiles?.pocReference ? (
-                  formData.selectedFiles.pocReference.data ? (
-                    <div className='mt-1 flex items-center gap-2'>
-                      <span className='text-sm'>
-                        {formData.selectedFiles.pocReference.name} (
-                        {(
-                          formData.selectedFiles.pocReference.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        onClick={() => {
-                          const link = document.createElement('a');
-                          link.href = `data:${formData.selectedFiles!.pocReference!.type};base64,${formData.selectedFiles!.pocReference!.data}`;
-                          link.download =
-                            formData.selectedFiles!.pocReference!.name;
-                          link.click();
-                        }}
-                      >
-                        Download
-                      </Button>
-                    </div>
-                  ) : (
-                    <p className='mt-1 text-sm'>
-                      {formData.selectedFiles.pocReference.name} (
-                      {(
-                        formData.selectedFiles.pocReference.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  )
+                {formData.driveLinks?.pocReference ? (
+                  <div className='mt-1 flex items-center gap-2'>
+                    <a
+                      href={formData.driveLinks.pocReference}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-blue-600 underline hover:text-blue-800'
+                    >
+                      {formData.driveLinks.pocReference}
+                    </a>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      onClick={() =>
+                        window.open(
+                          formData.driveLinks!.pocReference!,
+                          '_blank'
+                        )
+                      }
+                    >
+                      <ExternalLink className='mr-1 h-3 w-3' />
+                      Open
+                    </Button>
+                  </div>
                 ) : (
-                  <p className='mt-1 text-sm'>No file uploaded</p>
+                  <p className='mt-1 text-sm'>No drive link provided</p>
                 )}
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Features List Document
                 </Label>
-                {formData.selectedFiles?.featuresList ? (
-                  formData.selectedFiles.featuresList.data ? (
-                    <div className='mt-1 flex items-center gap-2'>
-                      <span className='text-sm'>
-                        {formData.selectedFiles.featuresList.name} (
-                        {(
-                          formData.selectedFiles.featuresList.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        onClick={() => {
-                          const link = document.createElement('a');
-                          link.href = `data:${formData.selectedFiles!.featuresList!.type};base64,${formData.selectedFiles!.featuresList!.data}`;
-                          link.download =
-                            formData.selectedFiles!.featuresList!.name;
-                          link.click();
-                        }}
-                      >
-                        Download
-                      </Button>
-                    </div>
-                  ) : (
-                    <p className='mt-1 text-sm'>
-                      {formData.selectedFiles.featuresList.name} (
-                      {(
-                        formData.selectedFiles.featuresList.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  )
+                {formData.driveLinks?.featuresList ? (
+                  <div className='mt-1 flex items-center gap-2'>
+                    <a
+                      href={formData.driveLinks.featuresList}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-blue-600 underline hover:text-blue-800'
+                    >
+                      {formData.driveLinks.featuresList}
+                    </a>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      onClick={() =>
+                        window.open(
+                          formData.driveLinks!.featuresList!,
+                          '_blank'
+                        )
+                      }
+                    >
+                      <ExternalLink className='mr-1 h-3 w-3' />
+                      Open
+                    </Button>
+                  </div>
                 ) : (
-                  <p className='mt-1 text-sm'>No file uploaded</p>
+                  <p className='mt-1 text-sm'>No drive link provided</p>
                 )}
               </div>
               <div>
@@ -456,45 +415,31 @@ export default function POCFormView({ formData }: POCFormViewProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files
                 </Label>
-                {formData.selectedFiles?.additional ? (
-                  formData.selectedFiles.additional.data ? (
-                    <div className='mt-1 flex items-center gap-2'>
-                      <span className='text-sm'>
-                        {formData.selectedFiles.additional.name} (
-                        {(
-                          formData.selectedFiles.additional.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        onClick={() => {
-                          const link = document.createElement('a');
-                          link.href = `data:${formData.selectedFiles!.additional!.type};base64,${formData.selectedFiles!.additional!.data}`;
-                          link.download =
-                            formData.selectedFiles!.additional!.name;
-                          link.click();
-                        }}
-                      >
-                        Download
-                      </Button>
-                    </div>
-                  ) : (
-                    <p className='mt-1 text-sm'>
-                      {formData.selectedFiles.additional.name} (
-                      {(
-                        formData.selectedFiles.additional.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  )
+                {formData.driveLinks?.additional ? (
+                  <div className='mt-1 flex items-center gap-2'>
+                    <a
+                      href={formData.driveLinks.additional}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-blue-600 underline hover:text-blue-800'
+                    >
+                      {formData.driveLinks.additional}
+                    </a>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      onClick={() =>
+                        window.open(formData.driveLinks!.additional!, '_blank')
+                      }
+                    >
+                      <ExternalLink className='mr-1 h-3 w-3' />
+                      Open
+                    </Button>
+                  </div>
                 ) : (
-                  <p className='mt-1 text-sm'>No file uploaded</p>
+                  <p className='mt-1 text-sm'>
+                    No additional drive link provided
+                  </p>
                 )}
               </div>
               <div>

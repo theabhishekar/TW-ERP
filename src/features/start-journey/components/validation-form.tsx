@@ -15,8 +15,14 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
-import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
+import {
+  ArrowLeft,
+  CheckCircle,
+  Edit3,
+  Copy,
+  ExternalLink
+} from 'lucide-react';
+import { SingleDriveLink } from '@/components/single-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface ValidationFormData {
@@ -48,9 +54,9 @@ interface ValidationFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
-  selectedFiles?: {
-    mvpReference: File | null;
-    additional: File | null;
+  driveLinks?: {
+    mvpReference?: string;
+    additional?: string;
   };
 }
 
@@ -95,14 +101,6 @@ export default function ValidationForm({
     fundingSource: '',
     otherFunding: '',
     agreeToDisclaimer: false
-  });
-
-  const [selectedFiles, setSelectedFiles] = useState<{
-    mvpReference: File | null;
-    additional: File | null;
-  }>({
-    mvpReference: null,
-    additional: null
   });
 
   const [driveLinks, setDriveLinks] = useState<{
@@ -156,22 +154,6 @@ export default function ValidationForm({
     }));
   };
 
-  const handleFileChange = (
-    fileType: 'mvpReference' | 'additional',
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (file && file.size <= 100 * 1024 * 1024) {
-      // 10MB limit
-      setSelectedFiles((prev) => ({
-        ...prev,
-        [fileType]: file
-      }));
-    } else {
-      // File size handled by FileUploadWithDriveLink component
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isFormValid()) {
@@ -185,19 +167,19 @@ export default function ValidationForm({
 
     setIsSubmitting(true);
     try {
-      // Send email with form data and attachments
+      // Send email with form data and drive links
       const { sendPDFormEmailViaAPI } = await import(
         '@/lib/utils/pd-form-email-utils'
       );
 
-      // Prepare files object - convert to the expected format
-      const files: { [key: string]: File | null } = {
-        mvpReference: selectedFiles.mvpReference,
-        additional: selectedFiles.additional
+      // Prepare form data with drive links
+      const formDataWithDriveLinks = {
+        ...formData,
+        driveLinks
       };
 
       // Send email
-      await sendPDFormEmailViaAPI('validation', formData, files);
+      await sendPDFormEmailViaAPI('validation', formDataWithDriveLinks);
 
       console.log('Validation form email sent successfully');
       setShowAcknowledgment(true);
@@ -215,8 +197,7 @@ export default function ValidationForm({
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    // Include selectedFiles in the submission
-    onSubmit({ ...formData, selectedFiles });
+    onSubmit({ ...formData, driveLinks });
     router.push('/dashboard/user-dashboard');
   };
 
@@ -459,9 +440,18 @@ export default function ValidationForm({
                   MVP Reference Files
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.mvpReference
-                    ? `${selectedFiles.mvpReference.name} (${(selectedFiles.mvpReference.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.mvpReference ? (
+                    <a
+                      href={driveLinks.mvpReference}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-blue-600 underline hover:text-blue-800'
+                    >
+                      {driveLinks.mvpReference}
+                    </a>
+                  ) : (
+                    'No drive link provided'
+                  )}
                 </p>
               </div>
             </div>
@@ -643,9 +633,18 @@ export default function ValidationForm({
                   Additional Files
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.additional
-                    ? `${selectedFiles.additional.name} (${(selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.additional ? (
+                    <a
+                      href={driveLinks.additional}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-blue-600 underline hover:text-blue-800'
+                    >
+                      {driveLinks.additional}
+                    </a>
+                  ) : (
+                    'No additional drive link provided'
+                  )}
                 </p>
               </div>
               <div>
@@ -1028,46 +1027,21 @@ export default function ValidationForm({
                   )}
                 </div>
 
-                {/* Reference Files */}
+                {/* Reference Files Drive Link */}
                 <div className='space-y-2'>
-                  <Label htmlFor='mvpReference'>
-                    Pease attach THE REFERNECE FILES validating your Minimum
-                    Viable Product
-                  </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='mvpReference'
-                      type='file'
-                      onChange={(e) => handleFileChange('mvpReference', e)}
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                      className='hidden'
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document.getElementById('mvpReference')?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload MVP Reference Files</span>
-                    </Button>
-                    {selectedFiles.mvpReference && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.mvpReference.name} (
-                        {(
-                          selectedFiles.mvpReference.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)}{' '}
-                        MB)
-                      </span>
-                    )}
-                  </div>
-                  <p className='text-muted-foreground text-xs'>
-                    Upload 1 supported file. Max 100 MB.
-                  </p>
+                  <SingleDriveLink
+                    id='mvpReference'
+                    label='Please provide THE REFERENCE DRIVE LINK validating your Minimum Viable Product'
+                    value={driveLinks.mvpReference}
+                    onChange={(value) =>
+                      setDriveLinks((prev) => ({
+                        ...prev,
+                        mvpReference: value
+                      }))
+                    }
+                    placeholder='Enter Google Drive link for MVP reference files'
+                    description='Provide a Google Drive link to your MVP reference files.'
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -1366,44 +1340,18 @@ export default function ValidationForm({
                   />
                 </div>
 
-                {/* Additional Files */}
+                {/* Additional Files Drive Link */}
                 <div className='space-y-2'>
-                  <Label htmlFor='additional'>
-                    Do you wish share any addition files
-                  </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='additional'
-                      type='file'
-                      onChange={(e) => handleFileChange('additional', e)}
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                      className='hidden'
-                      multiple
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document.getElementById('additional')?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload Additional Files</span>
-                    </Button>
-                    {selectedFiles.additional && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.additional.name} (
-                        {(selectedFiles.additional.size / 1024 / 1024).toFixed(
-                          2
-                        )}{' '}
-                        MB)
-                      </span>
-                    )}
-                  </div>
-                  <p className='text-muted-foreground text-xs'>
-                    Upload supported files. Max 100 MB each.
-                  </p>
+                  <SingleDriveLink
+                    id='additional'
+                    label='Do you wish to share any additional files via drive link?'
+                    value={driveLinks.additional}
+                    onChange={(value) =>
+                      setDriveLinks((prev) => ({ ...prev, additional: value }))
+                    }
+                    placeholder='Enter Google Drive link for additional files (optional)'
+                    description='Provide a Google Drive link to any additional files (optional).'
+                  />
                 </div>
 
                 {/* Funding Source */}

@@ -184,7 +184,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
               otherTesting: projectData.otherTesting || '',
               testingUsage: projectData.testingUsage || '',
               performanceBenchmarks: projectData.performanceBenchmarks || '',
-              selectedFiles: projectData.selectedFiles || {}
+              driveLinks: projectData.driveLinks || {}
             }}
           />
         );
@@ -205,7 +205,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
               certificationStandards: projectData.certificationStandards || '',
               requiresEnvironmentalTesting:
                 projectData.requiresEnvironmentalTesting || '',
-              selectedFiles: projectData.selectedFiles || {}
+              driveLinks: projectData.driveLinks || {}
             }}
           />
         );
@@ -228,7 +228,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
               yearlyProductionVolume: projectData.yearlyProductionVolume || '',
               requirePackaging: projectData.requirePackaging || '',
               ongoingSupport: projectData.ongoingSupport || '',
-              selectedFiles: projectData.selectedFiles || {}
+              driveLinks: projectData.driveLinks || {}
             }}
           />
         );

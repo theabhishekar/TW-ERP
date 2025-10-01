@@ -1,4 +1,4 @@
-import { sendEmailWithAttachments } from '../email';
+import { sendEmailWithAttachments, sendEmail } from '../email';
 import {
   createIdeationFormEmail,
   createPOCFormEmail,
@@ -70,11 +70,6 @@ export const sendIdeationFormEmail = async (
 // Send POC Form Email
 export const sendPOCFormEmail = async (
   formData: any,
-  selectedFiles: {
-    pocReference?: File;
-    featuresList?: File;
-    additional?: File;
-  },
   user: any,
   crmIntake: any
 ) => {
@@ -85,35 +80,12 @@ export const sendPOCFormEmail = async (
       throw new Error('Client email not found in user profile or CRM intake');
     }
 
-    // Prepare file info and attachments
-    const fileInfo: {
-      pocReference?: FileInfo;
-      featuresList?: FileInfo;
-      additional?: FileInfo;
-    } = {};
+    // No file attachments needed - only drive links in email content
     const attachments: EmailAttachment[] = [];
 
-    // Process each file
-    for (const [key, file] of Object.entries(selectedFiles)) {
-      if (file) {
-        fileInfo[key as keyof typeof fileInfo] = {
-          name: file.name,
-          size: file.size,
-          type: file.type
-        };
-
-        const fileBuffer = await fileToBuffer(file);
-        attachments.push({
-          filename: file.name,
-          content: fileBuffer,
-          contentType: file.type
-        });
-      }
-    }
-
     // Generate email content
-    const htmlContent = createPOCFormEmail(formData, fileInfo);
-    const textContent = `POC Form Submission Review for ${formData.projectTitle}\n\nPlease find attached the detailed form submission review.`;
+    const htmlContent = createPOCFormEmail(formData);
+    const textContent = `POC Form Submission Review for ${formData.projectTitle}\n\nPlease find the detailed form submission review in the email content below.`;
 
     // Send email
     await sendEmailWithAttachments(
@@ -135,7 +107,6 @@ export const sendPOCFormEmail = async (
 // Send Validation Form Email
 export const sendValidationFormEmail = async (
   formData: any,
-  selectedFiles: { mvpReference?: File; additional?: File },
   user: any,
   crmIntake: any
 ) => {
@@ -146,31 +117,9 @@ export const sendValidationFormEmail = async (
       throw new Error('Client email not found in user profile or CRM intake');
     }
 
-    // Prepare file info and attachments
-    const fileInfo: { mvpReference?: FileInfo; additional?: FileInfo } = {};
-    const attachments: EmailAttachment[] = [];
-
-    // Process each file
-    for (const [key, file] of Object.entries(selectedFiles)) {
-      if (file) {
-        fileInfo[key as keyof typeof fileInfo] = {
-          name: file.name,
-          size: file.size,
-          type: file.type
-        };
-
-        const fileBuffer = await fileToBuffer(file);
-        attachments.push({
-          filename: file.name,
-          content: fileBuffer,
-          contentType: file.type
-        });
-      }
-    }
-
     // Generate email content
-    const htmlContent = createValidationFormEmail(formData, fileInfo);
-    const textContent = `Validation Form Submission Review for ${formData.projectTitle}\n\nPlease find attached the detailed form submission review.`;
+    const htmlContent = createValidationFormEmail(formData);
+    const textContent = `Validation Form Submission Review for ${formData.projectTitle}\n\nPlease find the detailed form submission review.`;
 
     // Send email
     await sendEmailWithAttachments(
@@ -178,7 +127,7 @@ export const sendValidationFormEmail = async (
       `Validation Form Submission - ${formData.projectTitle}`,
       textContent,
       htmlContent,
-      attachments
+      [] // No attachments since we're using drive links
     );
 
     console.log(`Validation form email sent to ${clientEmail}`);
@@ -192,7 +141,6 @@ export const sendValidationFormEmail = async (
 // Send Production Ready Form Email
 export const sendProductionReadyFormEmail = async (
   formData: any,
-  selectedFiles: { bom?: File; additional?: File },
   user: any,
   crmIntake: any
 ) => {
@@ -203,39 +151,16 @@ export const sendProductionReadyFormEmail = async (
       throw new Error('Client email not found in user profile or CRM intake');
     }
 
-    // Prepare file info and attachments
-    const fileInfo: { bom?: FileInfo; additional?: FileInfo } = {};
-    const attachments: EmailAttachment[] = [];
+    // Generate email content with drive links
+    const htmlContent = createProductionReadyFormEmail(formData);
+    const textContent = `Production Ready Form Submission Review for ${formData.projectTitle}\n\nPlease find the detailed form submission review in the email.`;
 
-    // Process each file
-    for (const [key, file] of Object.entries(selectedFiles)) {
-      if (file) {
-        fileInfo[key as keyof typeof fileInfo] = {
-          name: file.name,
-          size: file.size,
-          type: file.type
-        };
-
-        const fileBuffer = await fileToBuffer(file);
-        attachments.push({
-          filename: file.name,
-          content: fileBuffer,
-          contentType: file.type
-        });
-      }
-    }
-
-    // Generate email content
-    const htmlContent = createProductionReadyFormEmail(formData, fileInfo);
-    const textContent = `Production Ready Form Submission Review for ${formData.projectTitle}\n\nPlease find attached the detailed form submission review.`;
-
-    // Send email
-    await sendEmailWithAttachments(
+    // Send email without attachments (using drive links instead)
+    await sendEmail(
       clientEmail,
       `Production Ready Form Submission - ${formData.projectTitle}`,
       textContent,
-      htmlContent,
-      attachments
+      htmlContent
     );
 
     console.log(`Production Ready form email sent to ${clientEmail}`);

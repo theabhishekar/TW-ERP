@@ -15,8 +15,14 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, Edit3 } from 'lucide-react';
-import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
+import {
+  ArrowLeft,
+  CheckCircle,
+  Edit3,
+  Copy,
+  ExternalLink
+} from 'lucide-react';
+import { SingleDriveLink } from '@/components/single-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface ProductionReadyFormData {
@@ -44,9 +50,9 @@ interface ProductionReadyFormData {
   fundingSource: string;
   otherFunding: string;
   agreeToDisclaimer: boolean;
-  selectedFiles?: {
-    bom: File | null;
-    additional: File | null;
+  driveLinks?: {
+    bom?: string;
+    additional?: string;
   };
 }
 
@@ -87,14 +93,6 @@ export default function ProductionReadyForm({
     fundingSource: '',
     otherFunding: '',
     agreeToDisclaimer: false
-  });
-
-  const [selectedFiles, setSelectedFiles] = useState<{
-    bom: File | null;
-    additional: File | null;
-  }>({
-    bom: null,
-    additional: null
   });
 
   const [driveLinks, setDriveLinks] = useState<{
@@ -158,20 +156,11 @@ export default function ProductionReadyForm({
     }));
   };
 
-  const handleFileChange = (
-    fileType: 'bom' | 'additional',
-    event: React.ChangeEvent<HTMLInputElement>
+  const handleDriveLinkChange = (
+    field: 'bom' | 'additional',
+    value: string
   ) => {
-    const file = event.target.files?.[0];
-    if (file && file.size <= 100 * 1024 * 1024) {
-      // 10MB limit
-      setSelectedFiles((prev) => ({
-        ...prev,
-        [fileType]: file
-      }));
-    } else {
-      // File size handled by FileUploadWithDriveLink component
-    }
+    setDriveLinks((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -187,19 +176,16 @@ export default function ProductionReadyForm({
 
     setIsSubmitting(true);
     try {
-      // Send email with form data and attachments
+      // Send email with form data and drive links
       const { sendPDFormEmailViaAPI } = await import(
         '@/lib/utils/pd-form-email-utils'
       );
 
-      // Prepare files object - convert to the expected format
-      const files: { [key: string]: File | null } = {
-        bom: selectedFiles.bom,
-        additional: selectedFiles.additional
-      };
+      // Include drive links in form data
+      const formDataWithLinks = { ...formData, driveLinks };
 
       // Send email
-      await sendPDFormEmailViaAPI('production-ready', formData, files);
+      await sendPDFormEmailViaAPI('production-ready', formDataWithLinks);
 
       console.log('Production Ready form email sent successfully');
       setShowAcknowledgment(true);
@@ -217,8 +203,8 @@ export default function ProductionReadyForm({
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    // Include selectedFiles in the submission
-    onSubmit({ ...formData, selectedFiles });
+    // Include driveLinks in the submission
+    onSubmit({ ...formData, driveLinks });
     router.push('/dashboard/user-dashboard');
   };
 
@@ -505,12 +491,21 @@ export default function ProductionReadyForm({
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Upload BOM
+                  BOM Drive Link
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.bom
-                    ? `${selectedFiles.bom.name} (${(selectedFiles.bom.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.bom ? (
+                    <a
+                      href={driveLinks.bom}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-blue-600 underline hover:text-blue-800'
+                    >
+                      {driveLinks.bom}
+                    </a>
+                  ) : (
+                    'No drive link provided'
+                  )}
                 </p>
               </div>
             </div>
@@ -616,12 +611,21 @@ export default function ProductionReadyForm({
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Do you wish share any addition files
+                  Additional Files Drive Link
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.additional
-                    ? `${selectedFiles.additional.name} (${(selectedFiles.additional.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.additional ? (
+                    <a
+                      href={driveLinks.additional}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-blue-600 underline hover:text-blue-800'
+                    >
+                      {driveLinks.additional}
+                    </a>
+                  ) : (
+                    'No additional files shared'
+                  )}
                 </p>
               </div>
               <div>
@@ -1075,33 +1079,16 @@ export default function ProductionReadyForm({
 
                 {/* BOM Upload */}
                 <div className='space-y-2'>
-                  <Label htmlFor='bom'>Upload BOM</Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='bom'
-                      type='file'
-                      onChange={(e) => handleFileChange('bom', e)}
-                      accept='.pdf,.doc,.docx,.xlsx,.xls,.csv'
-                      className='hidden'
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() => document.getElementById('bom')?.click()}
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload BOM</span>
-                    </Button>
-                    {selectedFiles.bom && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.bom.name} (
-                        {(selectedFiles.bom.size / 1024 / 1024).toFixed(2)} MB)
-                      </span>
-                    )}
-                  </div>
+                  <Label htmlFor='bom'>BOM Drive Link</Label>
+                  <SingleDriveLink
+                    id='bom-drive-link'
+                    label='BOM Drive Link'
+                    value={driveLinks.bom}
+                    onChange={(value) => handleDriveLinkChange('bom', value)}
+                    placeholder='Enter Google Drive link for BOM'
+                  />
                   <p className='text-muted-foreground text-xs'>
-                    Upload Bill of Materials. Max 100 MB.
+                    Provide Google Drive link for Bill of Materials.
                   </p>
                 </div>
               </CardContent>
@@ -1264,40 +1251,19 @@ export default function ProductionReadyForm({
                 {/* Additional Files */}
                 <div className='space-y-2'>
                   <Label htmlFor='additional'>
-                    Do you wish share any addition files
+                    Do you wish share any additional files
                   </Label>
-                  <div className='flex items-center space-x-2'>
-                    <Input
-                      id='additional'
-                      type='file'
-                      onChange={(e) => handleFileChange('additional', e)}
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                      className='hidden'
-                      multiple
-                    />
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={() =>
-                        document.getElementById('additional')?.click()
-                      }
-                      className='flex items-center space-x-2'
-                    >
-                      <Upload className='h-4 w-4' />
-                      <span>Upload Additional Files</span>
-                    </Button>
-                    {selectedFiles.additional && (
-                      <span className='text-muted-foreground text-sm'>
-                        {selectedFiles.additional.name} (
-                        {(selectedFiles.additional.size / 1024 / 1024).toFixed(
-                          2
-                        )}{' '}
-                        MB)
-                      </span>
-                    )}
-                  </div>
+                  <SingleDriveLink
+                    id='additional-drive-link'
+                    label='Additional Files Drive Link'
+                    value={driveLinks.additional}
+                    onChange={(value) =>
+                      handleDriveLinkChange('additional', value)
+                    }
+                    placeholder='Enter Google Drive link for additional files'
+                  />
                   <p className='text-muted-foreground text-xs'>
-                    Upload supported files. Max 100 MB each.
+                    Provide Google Drive link for any additional files.
                   </p>
                 </div>
 
