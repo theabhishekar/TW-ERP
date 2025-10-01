@@ -691,10 +691,29 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     placeholder='Enter part name'
                     required
                   />
-                  <p className='text-muted-foreground text-xs'>
-                    This is a required question
-                  </p>
                 </div>
+
+                {/* Engineering Design File Upload */}
+                <FileUploadWithDriveLink
+                  id='engineeringDesignUpload'
+                  label='Add Engineering Design File *'
+                  accept='.pdf,.dwg,.dxf,.step,.stp,.iges,.igs,.jpg,.jpeg,.png'
+                  file={selectedFiles.engineeringDesign}
+                  driveLink={driveLinks.engineeringDesign}
+                  onFileChange={(file) =>
+                    setSelectedFiles((prev) => ({
+                      ...prev,
+                      engineeringDesign: file
+                    }))
+                  }
+                  onDriveLinkChange={(link) =>
+                    setDriveLinks((prev) => ({
+                      ...prev,
+                      engineeringDesign: link
+                    }))
+                  }
+                  description='Required - Upload engineering design files. Max 500 MB.'
+                />
 
                 {/* Quantity Required */}
                 <div className='space-y-2'>
@@ -709,9 +728,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     placeholder='Enter quantity in units'
                     required
                   />
-                  <p className='text-muted-foreground text-xs'>
-                    This is a required question
-                  </p>
                 </div>
 
                 {/* Material Type */}
@@ -740,32 +756,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       <SelectItem value='other'>Other</SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className='text-muted-foreground text-xs'>
-                    This is a required question
-                  </p>
                 </div>
-
-                {/* Engineering Design File Upload */}
-                <FileUploadWithDriveLink
-                  id='engineeringDesignUpload'
-                  label='Add Engineering Design File *'
-                  accept='.pdf,.dwg,.dxf,.step,.stp,.iges,.igs,.jpg,.jpeg,.png'
-                  file={selectedFiles.engineeringDesign}
-                  driveLink={driveLinks.engineeringDesign}
-                  onFileChange={(file) =>
-                    setSelectedFiles((prev) => ({
-                      ...prev,
-                      engineeringDesign: file
-                    }))
-                  }
-                  onDriveLinkChange={(link) =>
-                    setDriveLinks((prev) => ({
-                      ...prev,
-                      engineeringDesign: link
-                    }))
-                  }
-                  description='Required - Upload engineering design files. Max 500 MB.'
-                />
 
                 {/* QC Verification */}
                 <div className='space-y-3'>
@@ -785,9 +776,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       <Label htmlFor='qc-no'>No</Label>
                     </div>
                   </RadioGroup>
-                  <p className='text-muted-foreground text-xs'>
-                    This is a required question
-                  </p>
                 </div>
 
                 {/* Required QC Fields (shown when QC is Yes) */}
@@ -806,10 +794,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         rows={4}
                         required
                       />
-                      <p className='text-muted-foreground text-xs'>
-                        This is a required question when QC verification is
-                        "Yes"
-                      </p>
                     </div>
 
                     {/* 2D File Upload */}
