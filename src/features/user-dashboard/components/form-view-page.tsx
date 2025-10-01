@@ -130,6 +130,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
         projectData.organizationName ||
         project.customerName ||
         '',
+      teamMembers: project.teamMembers || projectData.teamMembers || '',
       experience: projectData.experience || '',
       isPartOfLargerProject: projectData.isPartOfLargerProject || '',
       projectDuration:

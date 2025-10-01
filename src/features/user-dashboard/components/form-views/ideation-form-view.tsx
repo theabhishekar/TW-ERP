@@ -12,6 +12,7 @@ interface IdeationFormData {
   briefOverview: string;
   applicationUseCase: string;
   organizationName: string;
+  teamMembers?: string;
   experience: string;
   isPartOfLargerProject: string;
   projectDuration: string;
@@ -170,6 +171,14 @@ export default function IdeationFormView({ formData }: IdeationFormViewProps) {
                   {formData.organizationName || 'Not provided'}
                 </p>
               </div>
+              {formData.teamMembers && (
+                <div>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    Number of Team Members
+                  </Label>
+                  <p className='mt-1 text-sm'>{formData.teamMembers}</p>
+                </div>
+              )}
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Experience Level

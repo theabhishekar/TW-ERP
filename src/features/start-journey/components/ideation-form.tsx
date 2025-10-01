@@ -24,6 +24,7 @@ interface IdeationFormData {
   briefOverview: string;
   applicationUseCase: string;
   organizationName: string;
+  teamMembers?: string;
   experience: string;
   isPartOfLargerProject: string;
   projectDuration: string;
@@ -54,6 +55,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
     briefOverview: '',
     applicationUseCase: '',
     organizationName: '',
+    teamMembers: '',
     experience: '',
     isPartOfLargerProject: '',
     projectDuration: '',
@@ -329,6 +331,14 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
+                  Number of Team Members
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.teamMembers || 'Not provided'}
+                </p>
+              </div>
+              <div>
+                <Label className='text-muted-foreground text-sm font-medium'>
                   Experience Level
                 </Label>
                 <p className='mt-1 text-sm'>
@@ -591,8 +601,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 {/* Organization/Team Name */}
                 <div className='space-y-2'>
                   <Label htmlFor='organizationName'>
-                    Please provide your Organization or Team Name (and number,
-                    if any) *
+                    Organization / Team Name *
                   </Label>
                   <Input
                     id='organizationName'
@@ -602,6 +611,21 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                     }
                     placeholder='Enter organization or team name'
                     required
+                  />
+                </div>
+
+                {/* Number of Team Members */}
+                <div className='space-y-2'>
+                  <Label htmlFor='teamMembers'>Number of Team Members</Label>
+                  <Input
+                    id='teamMembers'
+                    value={formData.teamMembers || ''}
+                    onChange={(e) =>
+                      handleInputChange('teamMembers', e.target.value)
+                    }
+                    placeholder='Enter number of team members (optional)'
+                    type='number'
+                    min='1'
                   />
                 </div>
 

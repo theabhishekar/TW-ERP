@@ -12,6 +12,7 @@ interface ValidationFormData {
   briefOverview: string;
   applicationUseCase: string;
   organizationName: string;
+  teamMembers?: string;
   experience: string;
   isPartOfLargerProject: string;
   projectDuration: string;
@@ -226,12 +227,20 @@ export default function ValidationFormView({
             <div className='space-y-4'>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Organization / Team Name (including No) (if any)
+                  Organization / Team Name
                 </Label>
                 <p className='mt-1 text-sm'>
                   {formData.organizationName || 'Not provided'}
                 </p>
               </div>
+              {formData.teamMembers && (
+                <div>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    Number of Team Members
+                  </Label>
+                  <p className='mt-1 text-sm'>{formData.teamMembers}</p>
+                </div>
+              )}
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Experience related to this project *
