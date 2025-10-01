@@ -32,16 +32,7 @@ export async function POST(request: Request) {
     const hashedPassword = await bcrypt.hash(validatedData.password, 12);
 
     // Generate client ID
-    let clientId;
-    try {
-      clientId = await generateClientId();
-    } catch (clientIdError) {
-      console.error('Client ID generation failed:', clientIdError);
-      return NextResponse.json(
-        { error: 'Failed to generate client ID' },
-        { status: 500 }
-      );
-    }
+    const clientId = await generateClientId();
 
     // Create the new user
     const newUser = await db.user.create({
@@ -70,8 +61,6 @@ export async function POST(request: Request) {
     });
   } catch (error: any) {
     console.error('Create user error:', error);
-    console.error('Error stack:', error.stack);
-    console.error('Error message:', error.message);
 
     // Handle validation errors
     if (error instanceof z.ZodError) {
@@ -93,20 +82,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
-    // Handle Prisma errors
-    if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'User with this email already exists' },
-        { status: 400 }
-      );
-    }
-
     return NextResponse.json(
-      {
-        error: 'Failed to create user',
-        details:
-          process.env.NODE_ENV === 'development' ? error.message : undefined
-      },
+      { error: 'Failed to create user' },
       { status: 500 }
     );
   }
@@ -120,7 +97,6 @@ export async function GET() {
     const users = await db.user.findMany({
       select: {
         id: true,
-        clientId: true,
         firstName: true,
         lastName: true,
         email: true,
