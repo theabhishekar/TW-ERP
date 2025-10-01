@@ -14,53 +14,27 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 async function getUsers() {
-  // Try to include clientId, fallback if field doesn't exist
-  let users;
-  try {
-    users = await db.user.findMany({
-      select: {
-        id: true,
-        clientId: true,
-        email: true,
-        firstName: true,
-        lastName: true,
-        role: true,
-        isVerified: true,
-        status: true,
-        createdAt: true,
-        crmIntake: true,
-        _count: {
-          select: {
-            projects: true,
-            orders: true
-          }
+  const users = await db.user.findMany({
+    select: {
+      id: true,
+      clientId: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      role: true,
+      isVerified: true,
+      status: true,
+      createdAt: true,
+      crmIntake: true,
+      _count: {
+        select: {
+          projects: true,
+          orders: true
         }
-      },
-      orderBy: { createdAt: 'desc' }
-    });
-  } catch (error) {
-    // Fallback without clientId if field doesn't exist
-    users = await db.user.findMany({
-      select: {
-        id: true,
-        email: true,
-        firstName: true,
-        lastName: true,
-        role: true,
-        isVerified: true,
-        status: true,
-        createdAt: true,
-        crmIntake: true,
-        _count: {
-          select: {
-            projects: true,
-            orders: true
-          }
-        }
-      },
-      orderBy: { createdAt: 'desc' }
-    });
-  }
+      }
+    },
+    orderBy: { createdAt: 'desc' }
+  });
 
   return users;
 }

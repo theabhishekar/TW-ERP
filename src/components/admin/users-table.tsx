@@ -42,7 +42,7 @@ import {
 
 interface User {
   id: string;
-  clientId?: string | null;
+  clientId: string | null;
   email: string;
   firstName: string | null;
   lastName: string | null;
