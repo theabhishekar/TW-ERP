@@ -198,7 +198,7 @@ export default function FabProPage() {
                 <Clock className='h-5 w-5 text-orange-500' />
                 Our Production Process:
               </h3>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-5'>
                 <div className='text-center'>
                   <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
                     <span className='font-bold text-green-600 dark:text-green-400'>
@@ -216,6 +216,17 @@ export default function FabProPage() {
                       2
                     </span>
                   </div>
+                  <h4 className='font-medium'>Order Confirmation</h4>
+                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                    Order approval & scheduling
+                  </p>
+                </div>
+                <div className='text-center'>
+                  <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
+                    <span className='font-bold text-green-600 dark:text-green-400'>
+                      3
+                    </span>
+                  </div>
                   <h4 className='font-medium'>Production</h4>
                   <p className='text-sm text-gray-600 dark:text-gray-400'>
                     Manufacturing & assembly
@@ -224,7 +235,7 @@ export default function FabProPage() {
                 <div className='text-center'>
                   <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
                     <span className='font-bold text-green-600 dark:text-green-400'>
-                      3
+                      4
                     </span>
                   </div>
                   <h4 className='font-medium'>Quality Check</h4>
@@ -235,7 +246,7 @@ export default function FabProPage() {
                 <div className='text-center'>
                   <div className='mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
                     <span className='font-bold text-green-600 dark:text-green-400'>
-                      4
+                      5
                     </span>
                   </div>
                   <h4 className='font-medium'>Delivery</h4>
