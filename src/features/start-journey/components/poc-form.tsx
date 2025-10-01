@@ -24,6 +24,7 @@ interface POCFormData {
   briefOverview: string;
   applicationUseCase: string;
   organizationName: string;
+  teamMembers?: string;
   experience: string;
   isPartOfLargerProject: string;
   projectDuration: string;
@@ -62,6 +63,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     briefOverview: '',
     applicationUseCase: '',
     organizationName: '',
+    teamMembers: '',
     experience: '',
     isPartOfLargerProject: '',
     projectDuration: '',
@@ -376,6 +378,14 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 </Label>
                 <p className='mt-1 text-sm'>
                   {formData.organizationName || 'Not provided'}
+                </p>
+              </div>
+              <div>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Number of Team Members
+                </Label>
+                <p className='mt-1 text-sm'>
+                  {formData.teamMembers || 'Not provided'}
                 </p>
               </div>
               <div>
@@ -715,8 +725,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 {/* Organization/Team Name */}
                 <div className='space-y-2'>
                   <Label htmlFor='organizationName'>
-                    Please provide your Organization or Team Name (and number,
-                    if any) *
+                    Organization / Team Name *
                   </Label>
                   <Input
                     id='organizationName'
@@ -726,6 +735,21 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                     }
                     placeholder='Enter organization or team name'
                     required
+                  />
+                </div>
+
+                {/* Number of Team Members */}
+                <div className='space-y-2'>
+                  <Label htmlFor='teamMembers'>Number of Team Members</Label>
+                  <Input
+                    id='teamMembers'
+                    value={formData.teamMembers || ''}
+                    onChange={(e) =>
+                      handleInputChange('teamMembers', e.target.value)
+                    }
+                    placeholder='Enter number of team members (optional)'
+                    type='number'
+                    min='1'
                   />
                 </div>
 

@@ -20,6 +20,7 @@ export interface PDProject {
   applicationUseCase?: string;
   projectDuration?: string;
   organizationName?: string;
+  teamMembers?: string;
   // Original form data for detailed view
   formData?: any;
 }
