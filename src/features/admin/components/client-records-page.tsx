@@ -126,8 +126,16 @@ export default function ClientRecordsPage({
               <DataTable
                 columns={fabProColumns}
                 data={fabProOrders}
-                searchKey='orderName'
-                searchPlaceholder='Search orders...'
+                searchKeys={[
+                  'orderName',
+                  'orderId',
+                  'customerName',
+                  'materialType',
+                  'status',
+                  'startDate',
+                  'parts'
+                ]}
+                searchPlaceholder='Search orders by name, ID, customer, material, status, parts, dates...'
               />
             )}
           </CardContent>
