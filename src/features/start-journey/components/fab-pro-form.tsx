@@ -118,6 +118,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmittingMultipleParts, setIsSubmittingMultipleParts] =
     useState(false);
+  const [multipartDisclaimer, setMultipartDisclaimer] = useState(false);
 
   const handleInputChange = (field: keyof FabProFormData, value: string) => {
     setFormData((prev) => ({
@@ -955,38 +956,41 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   </>
                 )}
 
-                {/* Disclaimer Section */}
-                <div className='border-t pt-6'>
-                  <h3 className='mb-4 text-lg font-semibold'>Disclaimer</h3>
-                  <div className='bg-muted mb-4 rounded-lg p-4'>
-                    <p className='text-muted-foreground text-sm leading-relaxed'>
-                      The deliverables provided at this stage—research
-                      documentation, product requirement definitions, and
-                      architectural diagrams—are intended solely to help define
-                      and structure your project requirements. These outputs do
-                      not represent a finalized product but serve as a
-                      foundation to assess feasibility and enable progression to
-                      the next stage. By engaging with this process, you
-                      acknowledge that the current scope is limited to these
-                      preparatory deliverables for product development.
-                    </p>
+                {/* Disclaimer Section - Only show for first form */}
+                {!showTableView && (
+                  <div className='border-t pt-6'>
+                    <h3 className='mb-4 text-lg font-semibold'>Disclaimer</h3>
+                    <div className='bg-muted mb-4 rounded-lg p-4'>
+                      <p className='text-muted-foreground text-sm leading-relaxed'>
+                        The deliverables provided at this stage—research
+                        documentation, product requirement definitions, and
+                        architectural diagrams—are intended solely to help
+                        define and structure your project requirements. These
+                        outputs do not represent a finalized product but serve
+                        as a foundation to assess feasibility and enable
+                        progression to the next stage. By engaging with this
+                        process, you acknowledge that the current scope is
+                        limited to these preparatory deliverables for product
+                        development.
+                      </p>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <Checkbox
+                        id='disclaimer'
+                        checked={formData.agreeToDisclaimer}
+                        onCheckedChange={(checked) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            agreeToDisclaimer: !!checked
+                          }))
+                        }
+                      />
+                      <Label htmlFor='disclaimer' className='text-sm'>
+                        I agree to the disclaimer above *
+                      </Label>
+                    </div>
                   </div>
-                  <div className='flex items-center space-x-2'>
-                    <Checkbox
-                      id='disclaimer'
-                      checked={formData.agreeToDisclaimer}
-                      onCheckedChange={(checked) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          agreeToDisclaimer: !!checked
-                        }))
-                      }
-                    />
-                    <Label htmlFor='disclaimer' className='text-sm'>
-                      I agree to the disclaimer above *
-                    </Label>
-                  </div>
-                </div>
+                )}
 
                 {/* Submit Buttons inside card - hide when table view is shown */}
                 {!showTableView && (
@@ -1012,11 +1016,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 type='button'
                 variant='outline'
                 size='lg'
-                disabled={!formData.agreeToDisclaimer}
+                disabled={!showTableView && !formData.agreeToDisclaimer}
                 className={
-                  editingFormId
-                    ? 'h-auto px-4 py-2'
-                    : 'h-12 w-12 rounded-full p-0'
+                  editingFormId ? 'h-auto px-4 py-2' : 'h-auto px-4 py-2'
                 }
                 onClick={() => {
                   // Basic validation
@@ -1032,8 +1034,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     return;
                   }
 
-                  // Disclaimer validation
-                  if (!formData.agreeToDisclaimer) {
+                  // Disclaimer validation - only for first form (when not in table view)
+                  if (!showTableView && !formData.agreeToDisclaimer) {
                     alert(
                       'Please agree to the disclaimer above before proceeding.'
                     );
@@ -1063,7 +1065,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     };
                     setRecordedForms([...recordedForms, newRecord]);
 
-                    // Reset form
+                    // Reset form - keep agreeToDisclaimer as true for subsequent forms
                     setFormData({
                       partName: '',
                       quantity: '',
@@ -1074,7 +1076,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       subProcess: '',
                       postProcessing: '',
                       qcNotes: '',
-                      agreeToDisclaimer: false
+                      agreeToDisclaimer: true // Keep true for subsequent forms since disclaimer is already agreed
                     });
                     setSelectedFiles({
                       advanced: null,
@@ -1100,7 +1102,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     Done
                   </>
                 ) : (
-                  <Plus className='h-6 w-6' />
+                  'Add'
                 )}
               </Button>
 
@@ -1122,7 +1124,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       subProcess: '',
                       postProcessing: '',
                       qcNotes: '',
-                      agreeToDisclaimer: false
+                      agreeToDisclaimer: true // Keep true when in table view mode
                     });
                     setSelectedFiles({
                       advanced: null,
@@ -1156,6 +1158,14 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <Button
                       onClick={async () => {
                         if (isSubmittingMultipleParts) return;
+
+                        // Validate multipart disclaimer
+                        if (!multipartDisclaimer) {
+                          alert(
+                            'Please agree to the disclaimer before submitting the multipart order.'
+                          );
+                          return;
+                        }
 
                         setIsSubmittingMultipleParts(true);
                         try {
@@ -1241,6 +1251,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                           // Reset after submission
                           setRecordedForms([]);
                           setShowTableView(false);
+                          setMultipartDisclaimer(false);
                           // Navigate to dashboard
                           router.push('/dashboard/user-dashboard');
                         } catch (error) {
@@ -1251,7 +1262,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         }
                       }}
                       variant='default'
-                      disabled={isSubmittingMultipleParts}
+                      disabled={
+                        isSubmittingMultipleParts || !multipartDisclaimer
+                      }
                     >
                       {isSubmittingMultipleParts ? 'Submitting...' : 'Submit'}
                     </Button>
@@ -1366,6 +1379,37 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         ))}
                       </tbody>
                     </table>
+                  </div>
+
+                  {/* Multipart Order Disclaimer */}
+                  <div className='mt-6 border-t pt-6'>
+                    <h3 className='mb-4 text-lg font-semibold'>Disclaimer</h3>
+                    <div className='bg-muted mb-4 rounded-lg p-4'>
+                      <p className='text-muted-foreground text-sm leading-relaxed'>
+                        The deliverables provided at this stage—research
+                        documentation, product requirement definitions, and
+                        architectural diagrams—are intended solely to help
+                        define and structure your project requirements. These
+                        outputs do not represent a finalized product but serve
+                        as a foundation to assess feasibility and enable
+                        progression to the next stage. By engaging with this
+                        process, you acknowledge that the current scope is
+                        limited to these preparatory deliverables for product
+                        development.
+                      </p>
+                    </div>
+                    <div className='flex items-center space-x-2'>
+                      <Checkbox
+                        id='multipart-disclaimer'
+                        checked={multipartDisclaimer}
+                        onCheckedChange={(checked) =>
+                          setMultipartDisclaimer(!!checked)
+                        }
+                      />
+                      <Label htmlFor='multipart-disclaimer' className='text-sm'>
+                        I agree to the disclaimer above *
+                      </Label>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
