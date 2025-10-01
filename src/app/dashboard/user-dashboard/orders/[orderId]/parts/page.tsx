@@ -124,9 +124,12 @@ export default function OrderPartsDetailsPage() {
     return (
       <PageContainer>
         <div className='mb-6'>
-          <Button variant='outline' onClick={() => router.back()}>
-            <ArrowLeft className='mr-2 h-4 w-4' />
-            Back to Dashboard
+          <Button
+            variant='outline'
+            onClick={() => router.back()}
+            className='flex items-center justify-center p-2'
+          >
+            <ArrowLeft className='h-4 w-4' />
           </Button>
         </div>
         <AssemblyFormView orderData={assemblyOrderData} />
@@ -140,9 +143,12 @@ export default function OrderPartsDetailsPage() {
         {/* Header */}
         <div className='flex items-center justify-between'>
           <div className='flex items-center gap-4'>
-            <Button variant='outline' onClick={() => router.back()}>
-              <ArrowLeft className='mr-2 h-4 w-4' />
-              Back to Dashboard
+            <Button
+              variant='outline'
+              onClick={() => router.back()}
+              className='flex items-center justify-center p-2'
+            >
+              <ArrowLeft className='h-4 w-4' />
             </Button>
             <div>
               <Heading
