@@ -77,6 +77,22 @@ export default function CRMIntakePage() {
 
           if (fullName) setValue('fullName', fullName);
           if (user.email) setValue('email', user.email);
+
+          // Pre-populate existing CRM data if updating
+          if (user.crmIntake) {
+            const crm = user.crmIntake;
+            setValue('userType', crm.userType);
+            setValue('fullName', crm.fullName);
+            setValue('email', crm.email);
+            setValue('phone', crm.phone);
+            setValue('organizationName', crm.organizationName || '');
+            setValue('gst', crm.gst || '');
+            setValue('billingAddress', crm.billingAddress);
+            setValue('shippingAddress', crm.shippingAddress);
+            setValue('discoverySource', crm.discoverySource);
+            setValue('otherUserType', crm.otherUserType || '');
+            setValue('otherSource', crm.otherSource || '');
+          }
         }
       } catch (error) {
         console.error('Error fetching user data:', error);
@@ -101,7 +117,9 @@ export default function CRMIntakePage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to submit form');
+        const errorData = await response.json().catch(() => ({}));
+        console.error('API Error:', errorData);
+        throw new Error(errorData.error || 'Failed to submit form');
       }
 
       const result = await response.json();
@@ -110,6 +128,13 @@ export default function CRMIntakePage() {
       // Dispatch event to refresh user data in other components
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('crmIntakeCompleted'));
+      }
+
+      // Disable update permission after successful update
+      if (result.data && result.data.canUpdate) {
+        await fetch('/api/crm-intake/disable-update', {
+          method: 'POST'
+        });
       }
 
       // Redirect based on service type or return to previous page
@@ -123,7 +148,7 @@ export default function CRMIntakePage() {
         if (returnUrl) {
           router.push(returnUrl);
         } else {
-          router.push('/dashboard/user-dashboard');
+          router.push('/dashboard/profile');
         }
       }
     } catch (error) {
@@ -236,26 +261,27 @@ export default function CRMIntakePage() {
                 </div>
               </div>
 
+              {/* GST Information */}
+              <div className='space-y-2'>
+                <Label htmlFor='gst'>GST Number</Label>
+                <Textarea
+                  id='gst'
+                  {...register('gst')}
+                  placeholder='Enter your GST number if applicable'
+                  rows={2}
+                  className='resize-none'
+                />
+                {errors.gst && (
+                  <p className='text-destructive text-sm'>
+                    {errors.gst.message}
+                  </p>
+                )}
+              </div>
+
               {/* Address Information */}
               <div className='grid grid-cols-1 gap-4'>
                 <div className='space-y-2'>
-                  <Label htmlFor='shippingAddress'>Shipping Address</Label>
-                  <Textarea
-                    id='shippingAddress'
-                    {...register('shippingAddress')}
-                    placeholder=''
-                    rows={3}
-                    className='resize-none'
-                  />
-                  {errors.shippingAddress && (
-                    <p className='text-destructive text-sm'>
-                      {errors.shippingAddress.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className='space-y-2'>
-                  <Label htmlFor='billingAddress'>Billing Address</Label>
+                  <Label htmlFor='billingAddress'>Billing Address *</Label>
                   <Textarea
                     id='billingAddress'
                     {...register('billingAddress')}
@@ -266,6 +292,22 @@ export default function CRMIntakePage() {
                   {errors.billingAddress && (
                     <p className='text-destructive text-sm'>
                       {errors.billingAddress.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className='space-y-2'>
+                  <Label htmlFor='shippingAddress'>Shipping Address *</Label>
+                  <Textarea
+                    id='shippingAddress'
+                    {...register('shippingAddress')}
+                    placeholder=''
+                    rows={3}
+                    className='resize-none'
+                  />
+                  {errors.shippingAddress && (
+                    <p className='text-destructive text-sm'>
+                      {errors.shippingAddress.message}
                     </p>
                   )}
                 </div>

@@ -12,7 +12,7 @@ export async function PATCH(
     const body = await request.json();
     const { id } = await params;
 
-    const { status, assignedToId, priority } = body;
+    const { status, assignedToId, priority, comments } = body;
 
     // Check if the support request exists
     const existingRequest = await db.supportRequest.findUnique({
@@ -32,6 +32,7 @@ export async function PATCH(
     if (status) updateData.status = status;
     if (priority) updateData.priority = priority;
     if (assignedToId !== undefined) updateData.assignedToId = assignedToId;
+    if (comments !== undefined) updateData.comments = comments;
 
     const updatedRequest = await db.supportRequest.update({
       where: { id },

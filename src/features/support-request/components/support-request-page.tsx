@@ -99,6 +99,12 @@ export default function SupportRequestPage() {
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   // priority removed
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [resolveDialog, setResolveDialog] = useState<{
+    isOpen: boolean;
+    requestId: string;
+    comments: string;
+    targetStatus: string;
+  }>({ isOpen: false, requestId: '', comments: '', targetStatus: '' });
 
   // Form states for creating new request (priority removed)
   const [newRequest, setNewRequest] = useState<{
@@ -177,6 +183,17 @@ export default function SupportRequestPage() {
   };
 
   const handleStatusUpdate = async (requestId: string, newStatus: string) => {
+    // Show dialog for RESOLVED or CLOSED status
+    if (newStatus === 'RESOLVED' || newStatus === 'CLOSED') {
+      setResolveDialog({
+        isOpen: true,
+        requestId,
+        comments: '',
+        targetStatus: newStatus
+      });
+      return;
+    }
+
     try {
       const response = await fetch(`/api/admin/support-requests/${requestId}`, {
         method: 'PATCH',
@@ -195,6 +212,44 @@ export default function SupportRequestPage() {
     } catch (error) {
       console.error('Error updating status:', error);
       toast.error('Error updating status');
+    }
+  };
+
+  const handleResolveWithComments = async () => {
+    try {
+      const response = await fetch(
+        `/api/admin/support-requests/${resolveDialog.requestId}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            status: resolveDialog.targetStatus,
+            comments: resolveDialog.comments
+          })
+        }
+      );
+
+      if (response.ok) {
+        toast.success(
+          `Request ${resolveDialog.targetStatus.toLowerCase()} successfully`
+        );
+        setResolveDialog({
+          isOpen: false,
+          requestId: '',
+          comments: '',
+          targetStatus: ''
+        });
+        fetchSupportRequests();
+      } else {
+        toast.error(
+          `Failed to ${resolveDialog.targetStatus.toLowerCase()} request`
+        );
+      }
+    } catch (error) {
+      console.error('Error updating request:', error);
+      toast.error('Error updating request');
     }
   };
 
@@ -554,6 +609,15 @@ export default function SupportRequestPage() {
             </Button>
 
             <Button
+              onClick={() => router.push('/dashboard/crm-update-requests')}
+              variant='outline'
+              size='sm'
+              className='bg-blue-50 hover:bg-blue-100'
+            >
+              CRM Update Requests
+            </Button>
+
+            <Button
               size='sm'
               variant='outline'
               onClick={async () => {
@@ -790,6 +854,76 @@ export default function SupportRequestPage() {
             </TabsContent>
           ))}
         </Tabs>
+
+        {/* Resolve Dialog */}
+        <Dialog
+          open={resolveDialog.isOpen}
+          onOpenChange={(open) =>
+            setResolveDialog((prev) => ({ ...prev, isOpen: open }))
+          }
+        >
+          <DialogContent className='sm:max-w-md'>
+            <DialogHeader>
+              <DialogTitle>
+                {resolveDialog.targetStatus === 'CLOSED' ? 'Close' : 'Resolve'}{' '}
+                Support Request
+              </DialogTitle>
+              <DialogDescription>
+                Add comments about the{' '}
+                {resolveDialog.targetStatus === 'CLOSED'
+                  ? 'closure'
+                  : 'resolution'}{' '}
+                before marking as {resolveDialog.targetStatus.toLowerCase()}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className='space-y-4'>
+              <div>
+                <Label htmlFor='resolve-comments'>
+                  {resolveDialog.targetStatus === 'CLOSED'
+                    ? 'Closure'
+                    : 'Resolution'}{' '}
+                  Comments
+                </Label>
+                <Textarea
+                  id='resolve-comments'
+                  value={resolveDialog.comments}
+                  onChange={(e) =>
+                    setResolveDialog((prev) => ({
+                      ...prev,
+                      comments: e.target.value
+                    }))
+                  }
+                  placeholder={`Describe how the issue was ${resolveDialog.targetStatus === 'CLOSED' ? 'closed' : 'resolved'}...`}
+                  rows={4}
+                />
+              </div>
+
+              <div className='flex gap-2 pt-4'>
+                <Button onClick={handleResolveWithComments} className='flex-1'>
+                  Mark as{' '}
+                  {resolveDialog.targetStatus === 'CLOSED'
+                    ? 'Closed'
+                    : 'Resolved'}
+                </Button>
+                <Button
+                  variant='outline'
+                  onClick={() =>
+                    setResolveDialog({
+                      isOpen: false,
+                      requestId: '',
+                      comments: '',
+                      targetStatus: ''
+                    })
+                  }
+                  className='flex-1'
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
