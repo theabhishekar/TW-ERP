@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  canDeleteUser,
   canManageUser,
   canSuspendUser,
   getToggleAction,
@@ -33,7 +32,6 @@ import {
 import {
   MoreHorizontal,
   Pencil,
-  Trash,
   Search,
   TrendingUp,
   UserX,
@@ -90,27 +88,6 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
       );
     });
   }, [users, searchTerm]);
-
-  const handleDeleteUser = async (userId: string) => {
-    if (!confirm('Are you sure you want to delete this user?')) return;
-
-    setLoading(userId);
-    try {
-      const response = await fetch(`/api/admin/users/${userId}`, {
-        method: 'DELETE'
-      });
-
-      if (response.ok) {
-        window.location.reload();
-      } else {
-        alert('Failed to delete user');
-      }
-    } catch (error) {
-      alert('Error deleting user');
-    } finally {
-      setLoading(null);
-    }
-  };
 
   const handlePromoteUser = async (userId: string) => {
     if (
@@ -380,35 +357,6 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                               : user.status === 'SUSPENDED'
                                 ? 'Activate User'
                                 : 'Suspend User'}
-                          </DropdownMenuItem>
-                        )}
-                      {/* Delete button - only show if user has permission */}
-                      {currentUser &&
-                        canDeleteUser(
-                          {
-                            id: currentUser.id,
-                            role: currentUser.role,
-                            status: 'ACTIVE',
-                            email: currentUser.email,
-                            firstName: currentUser.firstName,
-                            lastName: currentUser.lastName
-                          },
-                          {
-                            id: user.id,
-                            role: user.role as any,
-                            status: user.status,
-                            email: user.email,
-                            firstName: user.firstName,
-                            lastName: user.lastName
-                          }
-                        ) && (
-                          <DropdownMenuItem
-                            onClick={() => handleDeleteUser(user.id)}
-                            className='text-red-600'
-                            disabled={loading === user.id}
-                          >
-                            <Trash className='mr-2 h-4 w-4' />
-                            {loading === user.id ? 'Deleting...' : 'Delete'}
                           </DropdownMenuItem>
                         )}
                     </DropdownMenuContent>
