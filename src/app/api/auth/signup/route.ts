@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { sendOTPEmail } from '@/lib/email';
 import { generateOTP } from '@/lib/auth';
-import { generateClientId } from '@/lib/utils/client-id';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 
@@ -33,9 +32,6 @@ export async function POST(request: Request) {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Generate client ID
-    const clientId = await generateClientId();
-
     // Create user
     const user = await db.user.create({
       data: {
@@ -43,8 +39,7 @@ export async function POST(request: Request) {
         firstName,
         lastName,
         password: hashedPassword,
-        role: 'CLIENT',
-        clientId
+        role: 'CLIENT'
       }
     });
 

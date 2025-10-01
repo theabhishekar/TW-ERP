@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdminRole } from '@/lib/auth';
-import { generateClientId } from '@/lib/utils/client-id';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { createUserSchema } from '@/lib/validations/user';
@@ -31,9 +30,6 @@ export async function POST(request: Request) {
     // Hash the password
     const hashedPassword = await bcrypt.hash(validatedData.password, 12);
 
-    // Generate client ID
-    const clientId = await generateClientId();
-
     // Create the new user
     const newUser = await db.user.create({
       data: {
@@ -42,7 +38,6 @@ export async function POST(request: Request) {
         email: validatedData.email,
         password: hashedPassword,
         role: validatedData.role,
-        clientId,
         isVerified: true // Admin-created users are automatically verified
       },
       select: {
@@ -97,15 +92,12 @@ export async function GET() {
     const users = await db.user.findMany({
       select: {
         id: true,
-        clientId: true,
         firstName: true,
         lastName: true,
         email: true,
         role: true,
         isVerified: true,
-        status: true,
         createdAt: true,
-        crmIntake: true,
         _count: {
           select: {
             projects: true,

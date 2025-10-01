@@ -28,7 +28,6 @@ export async function GET() {
         },
         user: {
           select: {
-            clientId: true,
             firstName: true,
             lastName: true,
             crmIntake: {
@@ -53,7 +52,6 @@ export async function GET() {
             order.project?.title ||
             'Multi-Component Assembly',
           customerName: `${order.user.firstName} ${order.user.lastName}`,
-          clientId: order.user.clientId,
           startDate: order.createdAt.toISOString().split('T')[0],
           dueDate: orderData?.dueDate || '',
           createdAt: order.createdAt.toISOString(),
@@ -88,7 +86,6 @@ export async function GET() {
           orderName:
             orderData.orderName || order.project?.title || 'Multi-Part Order',
           customerName: `${order.user.firstName} ${order.user.lastName}`,
-          clientId: order.user.clientId,
           startDate: order.createdAt.toISOString().split('T')[0],
           dueDate: orderData?.dueDate || '',
           createdAt: order.createdAt.toISOString(),
@@ -109,7 +106,6 @@ export async function GET() {
         orderId: order.orderNumber,
         orderName: orderData?.orderName || order.project?.title || 'Order',
         customerName: `${order.user.firstName} ${order.user.lastName}`,
-        clientId: order.user.clientId,
         startDate: order.createdAt.toISOString().split('T')[0],
         dueDate: orderData?.dueDate || '',
         createdAt: order.createdAt.toISOString(),

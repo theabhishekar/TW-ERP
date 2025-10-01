@@ -561,12 +561,6 @@ export default function AssemblyFormWithPopup({
           <ul className='text-muted-foreground space-y-2 text-sm'>
             <li className='flex items-start space-x-2'>
               <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
-              <span>
-                Our team will review your BOM within 2-3 business days
-              </span>
-            </li>
-            <li className='flex items-start space-x-2'>
-              <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
               <span>You'll receive a detailed quotation via email</span>
             </li>
             <li className='flex items-start space-x-2'>
@@ -870,10 +864,9 @@ export default function AssemblyFormWithPopup({
           <Button
             onClick={onBack}
             variant='outline'
-            className='flex items-center gap-2'
+            className='flex items-center justify-center p-2'
           >
             <ArrowLeft className='h-4 w-4' />
-            Back
           </Button>
           <h1 className='text-2xl font-bold'>Assembly BOM Table</h1>
           <div className='w-16' /> {/* Spacer for alignment */}

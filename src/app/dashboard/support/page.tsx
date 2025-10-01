@@ -33,7 +33,6 @@ type SupportTicket = {
   createdAt: string;
   updatedAt: string;
   category: string;
-  comments?: string | null;
   requestedBy?: {
     firstName: string;
     lastName: string;
@@ -212,6 +211,12 @@ export default function SupportPage() {
                             {ticket.status.replace('_', ' ')}
                           </span>
                         </Badge>
+                        <Badge
+                          variant='outline'
+                          className={getPriorityColor(ticket.priority)}
+                        >
+                          {ticket.priority}
+                        </Badge>
                       </div>
                     </div>
                   </CardHeader>
@@ -285,6 +290,12 @@ export default function SupportPage() {
                             {ticket.status.replace('_', ' ')}
                           </span>
                         </Badge>
+                        <Badge
+                          variant='outline'
+                          className={getPriorityColor(ticket.priority)}
+                        >
+                          {ticket.priority}
+                        </Badge>
                       </div>
                     </div>
                   </CardHeader>
@@ -304,22 +315,7 @@ export default function SupportPage() {
                           </span>
                         </div>
                       </div>
-                      {/* Show resolution comments for resolved/closed tickets */}
-                      {ticket.comments && (
-                        <div className='mt-3 rounded-md border border-green-200 bg-green-50 p-3'>
-                          <div className='flex items-start gap-2'>
-                            <CheckCircle className='mt-0.5 h-4 w-4 flex-shrink-0 text-green-600' />
-                            <div>
-                              <p className='text-sm font-medium text-green-800'>
-                                Resolution Comments:
-                              </p>
-                              <p className='mt-1 text-sm text-green-700'>
-                                {ticket.comments}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      )}
+                      {/* View Details removed - inline details page removed for client users */}
                     </div>
                   </CardContent>
                 </Card>
@@ -365,6 +361,12 @@ export default function SupportPage() {
                           <span className='ml-1'>
                             {ticket.status.replace('_', ' ')}
                           </span>
+                        </Badge>
+                        <Badge
+                          variant='outline'
+                          className={getPriorityColor(ticket.priority)}
+                        >
+                          {ticket.priority}
                         </Badge>
                       </div>
                     </div>
