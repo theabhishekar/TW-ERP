@@ -54,9 +54,9 @@ export const testEmailTemplates = () => {
       testingNeeds: ['Durability', 'Safety'],
       testingUsage: 'For product validation',
       performanceBenchmarks: 'Test benchmarks',
+      featuresList: 'Test features list and supporting technologies',
       driveLinks: {
         pocReference: 'https://drive.google.com/file/d/test-poc-ref',
-        featuresList: 'https://drive.google.com/file/d/test-features-list',
         additional: 'https://drive.google.com/file/d/test-additional'
       }
     };

@@ -4,8 +4,57 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ExternalLink, Copy } from 'lucide-react';
 import { formatDateForTable } from '@/lib/format';
+import { useState } from 'react';
+
+// Drive Link Display Component
+function DriveLinkDisplay({ link }: { link: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy link:', err);
+    }
+  };
+
+  const handleOpenLink = () => {
+    window.open(link, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <div className='flex items-center gap-2'>
+      <a
+        href={link}
+        target='_blank'
+        rel='noopener noreferrer'
+        className='flex max-w-[300px] items-center gap-1 truncate text-sm text-blue-600 hover:underline'
+        title={link}
+      >
+        <ExternalLink className='h-3 w-3 flex-shrink-0' />
+        View shared files
+      </a>
+      <Button
+        type='button'
+        variant='ghost'
+        size='sm'
+        onClick={handleCopy}
+        className='h-6 w-6 p-0'
+        title='Copy link'
+      >
+        {copied ? (
+          <CheckCircle className='h-3 w-3 text-green-500' />
+        ) : (
+          <Copy className='h-3 w-3' />
+        )}
+      </Button>
+    </div>
+  );
+}
 
 interface ProductionReadyFormData {
   projectTitle: string;
@@ -292,14 +341,7 @@ export default function ProductionReadyFormView({
                 </Label>
                 {formData.driveLinks?.bom ? (
                   <div className='mt-1'>
-                    <a
-                      href={formData.driveLinks.bom}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-sm break-all text-blue-600 underline hover:text-blue-800'
-                    >
-                      {formData.driveLinks.bom}
-                    </a>
+                    <DriveLinkDisplay link={formData.driveLinks.bom} />
                   </div>
                 ) : (
                   <p className='mt-1 text-sm'>No drive link provided</p>
@@ -311,14 +353,7 @@ export default function ProductionReadyFormView({
                 </Label>
                 {formData.driveLinks?.additional ? (
                   <div className='mt-1'>
-                    <a
-                      href={formData.driveLinks.additional}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-sm break-all text-blue-600 underline hover:text-blue-800'
-                    >
-                      {formData.driveLinks.additional}
-                    </a>
+                    <DriveLinkDisplay link={formData.driveLinks.additional} />
                   </div>
                 ) : (
                   <p className='mt-1 text-sm'>No additional files shared</p>

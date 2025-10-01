@@ -4,8 +4,57 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Download } from 'lucide-react';
+import { CheckCircle, Download, ExternalLink, Copy } from 'lucide-react';
 import { formatDateForTable } from '@/lib/format';
+import { useState } from 'react';
+
+// Drive Link Display Component
+function DriveLinkDisplay({ link }: { link: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy link:', err);
+    }
+  };
+
+  const handleOpenLink = () => {
+    window.open(link, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <div className='flex items-center gap-2'>
+      <a
+        href={link}
+        target='_blank'
+        rel='noopener noreferrer'
+        className='flex max-w-[300px] items-center gap-1 truncate text-sm text-blue-600 hover:underline'
+        title={link}
+      >
+        <ExternalLink className='h-3 w-3 flex-shrink-0' />
+        View shared files
+      </a>
+      <Button
+        type='button'
+        variant='ghost'
+        size='sm'
+        onClick={handleCopy}
+        className='h-6 w-6 p-0'
+        title='Copy link'
+      >
+        {copied ? (
+          <CheckCircle className='h-3 w-3 text-green-500' />
+        ) : (
+          <Copy className='h-3 w-3' />
+        )}
+      </Button>
+    </div>
+  );
+}
 
 interface ValidationFormData {
   projectTitle: string;
@@ -19,7 +68,7 @@ interface ValidationFormData {
   projectDomain: string;
   hasValidatedMVP: string;
   validatedMVPOther: string;
-  servicesRequired: string;
+  servicesRequired: string[];
   servicesRequiredOther: string;
   expectedDeliverables: string;
   hasConductedTrials: string;
@@ -300,70 +349,27 @@ export default function ValidationFormView({
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Drive Links:
+                  MVP Reference Document
                 </Label>
-                <div className='mt-1 space-y-2 text-sm'>
-                  {formData.driveLinks?.mvpReference ? (
-                    <div className='flex items-center justify-between rounded border p-2'>
-                      <div className='flex items-center gap-2'>
-                        <span>MVP Reference:</span>
-                        <a
-                          href={formData.driveLinks.mvpReference}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                          className='text-blue-600 underline hover:text-blue-800'
-                        >
-                          {formData.driveLinks.mvpReference}
-                        </a>
-                      </div>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        onClick={() =>
-                          window.open(
-                            formData.driveLinks!.mvpReference!,
-                            '_blank'
-                          )
-                        }
-                        className='ml-2'
-                      >
-                        Open
-                      </Button>
-                    </div>
-                  ) : null}
-                  {formData.driveLinks?.additional ? (
-                    <div className='flex items-center justify-between rounded border p-2'>
-                      <div className='flex items-center gap-2'>
-                        <span>Additional:</span>
-                        <a
-                          href={formData.driveLinks.additional}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                          className='text-blue-600 underline hover:text-blue-800'
-                        >
-                          {formData.driveLinks.additional}
-                        </a>
-                      </div>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        onClick={() =>
-                          window.open(
-                            formData.driveLinks!.additional!,
-                            '_blank'
-                          )
-                        }
-                        className='ml-2'
-                      >
-                        Open
-                      </Button>
-                    </div>
-                  ) : null}
-                  {!formData.driveLinks?.mvpReference &&
-                    !formData.driveLinks?.additional && (
-                      <p>No drive links provided</p>
-                    )}
-                </div>
+                {formData.driveLinks?.mvpReference ? (
+                  <div className='mt-1'>
+                    <DriveLinkDisplay link={formData.driveLinks.mvpReference} />
+                  </div>
+                ) : (
+                  <p className='mt-1 text-sm'>No drive link provided</p>
+                )}
+              </div>
+              <div>
+                <Label className='text-muted-foreground text-sm font-medium'>
+                  Additional Files
+                </Label>
+                {formData.driveLinks?.additional ? (
+                  <div className='mt-1'>
+                    <DriveLinkDisplay link={formData.driveLinks.additional} />
+                  </div>
+                ) : (
+                  <p className='mt-1 text-sm'>No additional files shared</p>
+                )}
               </div>
             </div>
           </CardContent>
@@ -384,10 +390,20 @@ export default function ValidationFormView({
                   Services Required: *
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {formData.servicesRequired || 'Not provided'}
-                  {formData.servicesRequired === 'other' &&
-                    formData.servicesRequiredOther &&
-                    ` - ${formData.servicesRequiredOther}`}
+                  {formData.servicesRequired &&
+                  formData.servicesRequired.length > 0
+                    ? formData.servicesRequired
+                        .map((service, index) => {
+                          if (
+                            service === 'Other' &&
+                            formData.servicesRequiredOther
+                          ) {
+                            return `Other: ${formData.servicesRequiredOther}`;
+                          }
+                          return service;
+                        })
+                        .join(', ')
+                    : 'Not provided'}
                 </p>
               </div>
               <div>

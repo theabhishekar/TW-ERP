@@ -37,7 +37,7 @@ interface ValidationFormData {
   projectDomain: string;
   hasValidatedMVP: string;
   validatedMVPOther: string;
-  servicesRequired: string;
+  servicesRequired: string[];
   servicesRequiredOther: string;
   expectedDeliverables: string;
   hasConductedTrials: string;
@@ -84,7 +84,7 @@ export default function ValidationForm({
     projectDomain: '',
     hasValidatedMVP: '',
     validatedMVPOther: '',
-    servicesRequired: '',
+    servicesRequired: [],
     servicesRequiredOther: '',
     expectedDeliverables: '',
     hasConductedTrials: '',
@@ -124,7 +124,7 @@ export default function ValidationForm({
       formData.projectDuration.trim() !== '' &&
       formData.projectDomain !== '' &&
       formData.hasValidatedMVP !== '' &&
-      formData.servicesRequired !== '' &&
+      formData.servicesRequired.length > 0 &&
       formData.expectedDeliverables.trim() !== '' &&
       formData.hasConductedTrials !== '' &&
       (formData.hasConductedTrials !== 'yes' ||
@@ -146,7 +146,7 @@ export default function ValidationForm({
 
   const handleInputChange = (
     field: keyof ValidationFormData,
-    value: string | boolean
+    value: string | boolean | string[]
   ) => {
     setFormData((prev: ValidationFormData) => ({
       ...prev,
@@ -473,11 +473,18 @@ export default function ValidationForm({
                   What are the services / support required:
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {formData.servicesRequired
-                    ? formData.servicesRequired === 'Other' &&
-                      formData.servicesRequiredOther
-                      ? `Other: ${formData.servicesRequiredOther}`
-                      : formData.servicesRequired
+                  {formData.servicesRequired.length > 0
+                    ? formData.servicesRequired
+                        .map((service, index) => {
+                          if (
+                            service === 'Other' &&
+                            formData.servicesRequiredOther
+                          ) {
+                            return `Other: ${formData.servicesRequiredOther}`;
+                          }
+                          return service;
+                        })
+                        .join(', ')
                     : 'Not provided'}
                 </p>
               </div>
@@ -1031,7 +1038,7 @@ export default function ValidationForm({
                 <div className='space-y-2'>
                   <SingleDriveLink
                     id='mvpReference'
-                    label='Please provide THE REFERENCE DRIVE LINK validating your Minimum Viable Product'
+                    label='Please provide the reference drive link validating your Minimum Viable Product'
                     value={driveLinks.mvpReference}
                     onChange={(value) =>
                       setDriveLinks((prev) => ({
@@ -1040,7 +1047,6 @@ export default function ValidationForm({
                       }))
                     }
                     placeholder='Enter Google Drive link for MVP reference files'
-                    description='Provide a Google Drive link to your MVP reference files.'
                   />
                 </div>
               </CardContent>
@@ -1054,30 +1060,50 @@ export default function ValidationForm({
                 {/* Services Required */}
                 <div className='space-y-3'>
                   <Label>What are the services / support required: *</Label>
-                  <RadioGroup
-                    value={formData.servicesRequired}
-                    onValueChange={(value) =>
-                      handleInputChange('servicesRequired', value)
-                    }
-                  >
+                  <div className='space-y-2'>
                     {servicesOptions.map((service) => (
                       <div
                         key={service}
                         className='flex items-center space-x-2'
                       >
-                        <RadioGroupItem
-                          value={service}
+                        <Checkbox
                           id={`services-${service}`}
+                          checked={formData.servicesRequired.includes(service)}
+                          onCheckedChange={(checked) => {
+                            const updatedServices = checked
+                              ? [...formData.servicesRequired, service]
+                              : formData.servicesRequired.filter(
+                                  (s) => s !== service
+                                );
+                            handleInputChange(
+                              'servicesRequired',
+                              updatedServices
+                            );
+                          }}
                         />
                         <Label htmlFor={`services-${service}`}>{service}</Label>
                       </div>
                     ))}
                     <div className='flex items-center space-x-2'>
-                      <RadioGroupItem value='Other' id='services-other' />
+                      <Checkbox
+                        id='services-other'
+                        checked={formData.servicesRequired.includes('Other')}
+                        onCheckedChange={(checked) => {
+                          const updatedServices = checked
+                            ? [...formData.servicesRequired, 'Other']
+                            : formData.servicesRequired.filter(
+                                (s) => s !== 'Other'
+                              );
+                          handleInputChange(
+                            'servicesRequired',
+                            updatedServices
+                          );
+                        }}
+                      />
                       <Label htmlFor='services-other'>Other</Label>
                     </div>
-                  </RadioGroup>
-                  {formData.servicesRequired === 'Other' && (
+                  </div>
+                  {formData.servicesRequired.includes('Other') && (
                     <Input
                       value={formData.servicesRequiredOther}
                       onChange={(e) =>

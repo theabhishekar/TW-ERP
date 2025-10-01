@@ -483,7 +483,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                     </div>
                   ) : (
                     <p className='text-muted-foreground text-sm'>
-                      No additional files shared
+                      No additional drive link shared
                     </p>
                   )}
                 </div>

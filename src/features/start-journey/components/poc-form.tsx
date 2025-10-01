@@ -44,6 +44,7 @@ interface POCFormData {
   otherTesting: string;
   testingUsage: string;
   performanceBenchmarks: string;
+  featuresList: string;
   technicalChallenges: string;
   parallelProducts: string;
   backgroundWork: string;
@@ -52,7 +53,6 @@ interface POCFormData {
   agreeToDisclaimer: boolean;
   driveLinks?: {
     pocReference?: string;
-    featuresList?: string;
     additional?: string;
   };
 }
@@ -83,6 +83,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
     otherTesting: '',
     testingUsage: '',
     performanceBenchmarks: '',
+    featuresList: '',
     technicalChallenges: '',
     parallelProducts: '',
     backgroundWork: '',
@@ -93,11 +94,9 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
   const [driveLinks, setDriveLinks] = useState<{
     pocReference: string;
-    featuresList: string;
     additional: string;
   }>({
     pocReference: '',
-    featuresList: '',
     additional: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -110,6 +109,19 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
       ...prev,
       [field]: value
     }));
+  };
+
+  const handlePrototypeChange = (value: string) => {
+    // Update the form data
+    handleInputChange('hasPrototype', value);
+
+    // Clear POC reference drive link if user doesn't have prototype
+    if (value !== 'yes' && value !== 'yes-iterations') {
+      setDriveLinks((prev) => ({
+        ...prev,
+        pocReference: ''
+      }));
+    }
   };
 
   const handleTestingNeedsChange = (option: string, checked: boolean) => {
@@ -139,6 +151,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
       formData.testingNeeds.length === 0 ||
       !formData.testingUsage ||
       !formData.performanceBenchmarks ||
+      !formData.featuresList ||
       !formData.technicalChallenges ||
       !formData.parallelProducts ||
       !formData.backgroundWork ||
@@ -146,6 +159,18 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
       !formData.agreeToDisclaimer
     ) {
       alert('Please fill in all required fields and agree to the disclaimer.');
+      return;
+    }
+
+    // Conditional validation for POC reference drive link
+    if (
+      (formData.hasPrototype === 'yes' ||
+        formData.hasPrototype === 'yes-iterations') &&
+      !driveLinks.pocReference.trim()
+    ) {
+      alert(
+        'Please provide a POC reference drive link since you have a prototype.'
+      );
       return;
     }
 
@@ -430,42 +455,35 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                     ` - ${formData.otherPrototype}`}
                 </p>
               </div>
+              {/* Only show POC Reference if user has prototype */}
+              {(formData.hasPrototype === 'yes' ||
+                formData.hasPrototype === 'yes-iterations') && (
+                <div>
+                  <Label className='text-muted-foreground text-sm font-medium'>
+                    POC Reference Document
+                  </Label>
+                  <p className='mt-1 text-sm'>
+                    {driveLinks.pocReference ? (
+                      <a
+                        href={driveLinks.pocReference}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='text-blue-600 underline hover:text-blue-800'
+                      >
+                        {driveLinks.pocReference}
+                      </a>
+                    ) : (
+                      'No drive link provided'
+                    )}
+                  </p>
+                </div>
+              )}
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  POC Reference Document
+                  Features List and Supporting Technologies
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {driveLinks.pocReference ? (
-                    <a
-                      href={driveLinks.pocReference}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-blue-600 underline hover:text-blue-800'
-                    >
-                      {driveLinks.pocReference}
-                    </a>
-                  ) : (
-                    'No drive link provided'
-                  )}
-                </p>
-              </div>
-              <div>
-                <Label className='text-muted-foreground text-sm font-medium'>
-                  Features List Document
-                </Label>
-                <p className='mt-1 text-sm'>
-                  {driveLinks.featuresList ? (
-                    <a
-                      href={driveLinks.featuresList}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-blue-600 underline hover:text-blue-800'
-                    >
-                      {driveLinks.featuresList}
-                    </a>
-                  ) : (
-                    'No drive link provided'
-                  )}
+                <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  {formData.featuresList || 'Not provided'}
                 </p>
               </div>
               <div>
@@ -930,9 +948,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   </Label>
                   <RadioGroup
                     value={formData.hasPrototype}
-                    onValueChange={(value) =>
-                      handleInputChange('hasPrototype', value)
-                    }
+                    onValueChange={handlePrototypeChange}
                   >
                     <div className='flex items-center space-x-2'>
                       <RadioGroupItem value='yes' id='prototype-yes' />
@@ -968,37 +984,40 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                   )}
                 </div>
 
-                {/* POC Reference Drive Link */}
-                <div className='space-y-2'>
-                  <SingleDriveLink
-                    id='pocReference'
-                    label='Please provide THE REFERENCE DRIVE LINK validating your Proof of concept'
-                    value={driveLinks.pocReference}
-                    onChange={(value) =>
-                      setDriveLinks((prev) => ({
-                        ...prev,
-                        pocReference: value
-                      }))
-                    }
-                    placeholder='Enter Google Drive link for POC reference files'
-                    description='Provide a Google Drive link to your reference files.'
-                  />
-                </div>
+                {/* POC Reference Drive Link - Only show if user has prototype */}
+                {(formData.hasPrototype === 'yes' ||
+                  formData.hasPrototype === 'yes-iterations') && (
+                  <div className='space-y-2'>
+                    <SingleDriveLink
+                      id='pocReference'
+                      label='Please provide THE REFERENCE DRIVE LINK validating your Proof of concept'
+                      value={driveLinks.pocReference}
+                      onChange={(value) =>
+                        setDriveLinks((prev) => ({
+                          ...prev,
+                          pocReference: value
+                        }))
+                      }
+                      placeholder='Enter Google Drive link for POC reference files'
+                    />
+                  </div>
+                )}
 
-                {/* Features List Drive Link */}
+                {/* Features List */}
                 <div className='space-y-2'>
-                  <SingleDriveLink
+                  <Label htmlFor='featuresList'>
+                    Please provide features list and supporting technologies to
+                    proceed to next stage *
+                  </Label>
+                  <Textarea
                     id='featuresList'
-                    label='Please provide drive link with features list and supporting technologies to proceed to next stage'
-                    value={driveLinks.featuresList}
-                    onChange={(value) =>
-                      setDriveLinks((prev) => ({
-                        ...prev,
-                        featuresList: value
-                      }))
+                    value={formData.featuresList}
+                    onChange={(e) =>
+                      handleInputChange('featuresList', e.target.value)
                     }
-                    placeholder='Enter Google Drive link for features list'
-                    description='Provide a Google Drive link to your features list document.'
+                    placeholder='Describe the features list and supporting technologies'
+                    rows={4}
+                    required
                   />
                 </div>
 
@@ -1179,8 +1198,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                     onChange={(value) =>
                       setDriveLinks((prev) => ({ ...prev, additional: value }))
                     }
-                    placeholder='Enter Google Drive link for additional files (optional)'
-                    description='Provide a Google Drive link to any additional files (optional).'
+                    placeholder='Enter Google Drive link for additional files'
                   />
                 </div>
 

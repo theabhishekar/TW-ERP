@@ -122,6 +122,7 @@ export default function ProductionReadyForm({
       formData.productionType !== '' &&
       formData.manufacturingLimitations.trim() !== '' &&
       formData.materialLimitations.trim() !== '' &&
+      driveLinks.bom.trim() !== '' &&
       formData.hasExistingSuppliers !== '' &&
       formData.needsQualityControl !== '' &&
       formData.certificationStandards.trim() !== '' &&
@@ -624,7 +625,7 @@ export default function ProductionReadyForm({
                       {driveLinks.additional}
                     </a>
                   ) : (
-                    'No additional files shared'
+                    'No additional drive links shared'
                   )}
                 </p>
               </div>
@@ -1079,17 +1080,14 @@ export default function ProductionReadyForm({
 
                 {/* BOM Upload */}
                 <div className='space-y-2'>
-                  <Label htmlFor='bom'>BOM Drive Link</Label>
+                  <Label htmlFor='bom'>BOM Drive Link *</Label>
                   <SingleDriveLink
                     id='bom-drive-link'
-                    label='BOM Drive Link'
+                    label=''
                     value={driveLinks.bom}
                     onChange={(value) => handleDriveLinkChange('bom', value)}
-                    placeholder='Enter Google Drive link for BOM'
+                    placeholder='Provide Google Drive link for Bill of Materials.'
                   />
-                  <p className='text-muted-foreground text-xs'>
-                    Provide Google Drive link for Bill of Materials.
-                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -1255,16 +1253,13 @@ export default function ProductionReadyForm({
                   </Label>
                   <SingleDriveLink
                     id='additional-drive-link'
-                    label='Additional Files Drive Link'
+                    label=''
                     value={driveLinks.additional}
                     onChange={(value) =>
                       handleDriveLinkChange('additional', value)
                     }
                     placeholder='Enter Google Drive link for additional files'
                   />
-                  <p className='text-muted-foreground text-xs'>
-                    Provide Google Drive link for any additional files.
-                  </p>
                 </div>
 
                 {/* Funding Source */}

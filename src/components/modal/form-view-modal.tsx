@@ -191,6 +191,7 @@ export default function FormViewModal({
               otherTesting: projectData.otherTesting || '',
               testingUsage: projectData.testingUsage || '',
               performanceBenchmarks: projectData.performanceBenchmarks || '',
+              featuresList: projectData.featuresList || '',
               driveLinks: projectData.driveLinks || {}
             }}
           />

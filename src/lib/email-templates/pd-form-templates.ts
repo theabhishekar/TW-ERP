@@ -33,9 +33,9 @@ interface POCFormData extends BaseFormData {
   otherTesting?: string;
   testingUsage: string;
   performanceBenchmarks: string;
+  featuresList: string;
   driveLinks?: {
     pocReference?: string;
-    featuresList?: string;
     additional?: string;
   };
 }
@@ -43,7 +43,7 @@ interface POCFormData extends BaseFormData {
 interface ValidationFormData extends BaseFormData {
   hasValidatedMVP: string;
   validatedMVPOther?: string;
-  servicesRequired: string;
+  servicesRequired: string[];
   servicesRequiredOther?: string;
   expectedDeliverables: string;
   hasConductedTrials: string;
@@ -369,17 +369,21 @@ export const createPOCFormEmail = (formData: POCFormData) => {
         label: 'Prototype Status',
         value: `${getPrototypeDisplay(formData.hasPrototype)}${formData.hasPrototype === 'other' && formData.otherPrototype ? ` - ${formData.otherPrototype}` : ''}`
       },
+      // Only include POC Reference if user has prototype
+      ...(formData.hasPrototype === 'yes' ||
+      formData.hasPrototype === 'yes-iterations'
+        ? [
+            {
+              label: 'POC Reference Document',
+              value: formData.driveLinks?.pocReference
+                ? `<div class="drive-link">🔗 <a href="${formData.driveLinks.pocReference}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.pocReference}</a></div>`
+                : 'No drive link provided'
+            }
+          ]
+        : []),
       {
-        label: 'POC Reference Document',
-        value: formData.driveLinks?.pocReference
-          ? `<div class="drive-link">� <a href="${formData.driveLinks.pocReference}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.pocReference}</a></div>`
-          : 'No drive link provided'
-      },
-      {
-        label: 'Features List Document',
-        value: formData.driveLinks?.featuresList
-          ? `<div class="drive-link">� <a href="${formData.driveLinks.featuresList}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.featuresList}</a></div>`
-          : 'No drive link provided'
+        label: 'Features List and Supporting Technologies',
+        value: formData.featuresList || 'Not provided'
       },
       { label: 'Intended Users', value: formData.intendedUsers }
     ]),
@@ -486,7 +490,17 @@ export const createValidationFormEmail = (formData: ValidationFormData) => {
     createSection('4. Services and Support', [
       {
         label: 'Services Required *',
-        value: `${formData.servicesRequired}${formData.servicesRequired === 'Other' && formData.servicesRequiredOther ? ` - ${formData.servicesRequiredOther}` : ''}`
+        value:
+          formData.servicesRequired && formData.servicesRequired.length > 0
+            ? formData.servicesRequired
+                .map((service) => {
+                  if (service === 'Other' && formData.servicesRequiredOther) {
+                    return `Other: ${formData.servicesRequiredOther}`;
+                  }
+                  return service;
+                })
+                .join(', ')
+            : 'Not provided'
       },
       { label: 'Expected Deliverables *', value: formData.expectedDeliverables }
     ]),
