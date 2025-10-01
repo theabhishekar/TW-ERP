@@ -23,15 +23,18 @@ import NewSectionDialog from './new-section-dialog';
 import { TaskCard } from './task-card';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 import { kanbanToDashboardStatus } from '@/lib/status-sync';
+import { toast } from 'sonner';
 
 interface KanbanBoardProps {
-  viewType: 'PD' | 'FAB_PRO';
+  viewType: 'PD' | 'FAB_PRO' | 'ALL';
   isReadOnly?: boolean;
+  isAdminMode?: boolean;
 }
 
 export function KanbanBoard({
   viewType,
-  isReadOnly = false
+  isReadOnly = false,
+  isAdminMode = false
 }: KanbanBoardProps) {
   // const [columns, setColumns] = useState<Column[]>(defaultCols);
   const columns = useTaskStore((state) => state.columns);
@@ -48,8 +51,9 @@ export function KanbanBoard({
 
   // Filter tasks based on viewType
   const tasks = allTasks.filter((task) => {
-    // Assuming tasks have a 'category' or 'type' field to distinguish PD vs FAB_PRO
-    // You may need to adjust this based on your actual task structure
+    // For admin 'ALL' view, show all tasks
+    if (viewType === 'ALL') return true;
+    // For specific views, filter by category
     return task.category === viewType || !task.category; // Show all if no category
   });
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
@@ -74,25 +78,49 @@ export function KanbanBoard({
     useTaskStore.persist.rehydrate();
   }, []);
 
-  // Helper function to sync kanban status changes back to dashboard
+  // Helper function to sync kanban status changes back to dashboard or admin API
   const syncStatusToDashboard = async (task: Task, newStatus: Status) => {
     if (!task.projectId) return;
 
     console.log(
-      'Syncing kanban status change to dashboard:',
+      'Syncing kanban status change:',
       task.projectId,
-      newStatus
+      newStatus,
+      isAdminMode ? 'admin mode' : 'dashboard mode'
     );
+
     const dashboardStatus = kanbanToDashboardStatus(newStatus);
 
     try {
-      if (task.category === 'PD') {
-        await updatePDProjectStatus(task.projectId, dashboardStatus);
-      } else if (task.category === 'FAB_PRO') {
-        await updateFabProOrderStatus(task.projectId, dashboardStatus);
+      if (isAdminMode) {
+        // Use admin API for status updates
+        const response = await fetch('/api/admin/kanban', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            projectId: task.projectId,
+            newStatus: dashboardStatus,
+            category: task.category,
+            recordType: task.recordType
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to update status via admin API');
+        }
+      } else {
+        // Use dashboard store for regular users
+        if (task.category === 'PD') {
+          await updatePDProjectStatus(task.projectId, dashboardStatus);
+        } else if (task.category === 'FAB_PRO') {
+          await updateFabProOrderStatus(task.projectId, dashboardStatus);
+        }
       }
     } catch (error) {
-      console.error('Error syncing status to dashboard:', error);
+      console.error('Error syncing status:', error);
+      throw error; // Re-throw to handle in calling code
     }
   };
 
@@ -318,8 +346,23 @@ export function KanbanBoard({
         const newStatus = overTask.status;
         activeTask.status = newStatus;
 
-        // Sync status change back to dashboard
-        syncStatusToDashboard(activeTask, newStatus);
+        // Sync status change with error handling
+        syncStatusToDashboard(activeTask, newStatus)
+          .then(() => {
+            if (isAdminMode) {
+              toast.success(
+                `Status updated to ${kanbanToDashboardStatus(newStatus)}`
+              );
+            }
+          })
+          .catch((error) => {
+            console.error('Error updating status:', error);
+            if (isAdminMode) {
+              toast.error('Failed to update status');
+            }
+            // Optionally revert the change
+            activeTask.status = pickedUpTaskColumn.current;
+          });
 
         setTasks(arrayMove(tasks, activeIndex, overIndex - 1));
       }
@@ -337,8 +380,21 @@ export function KanbanBoard({
         const newStatus = overId as ColumnId;
         activeTask.status = newStatus;
 
-        // Sync status change back to dashboard
-        syncStatusToDashboard(activeTask, newStatus);
+        // Sync status change with error handling
+        syncStatusToDashboard(activeTask, newStatus)
+          .then(() => {
+            if (isAdminMode) {
+              toast.success(
+                `Status updated to ${kanbanToDashboardStatus(newStatus)}`
+              );
+            }
+          })
+          .catch((error) => {
+            console.error('Error updating status:', error);
+            if (isAdminMode) {
+              toast.error('Failed to update status');
+            }
+          });
 
         setTasks(arrayMove(tasks, activeIndex, activeIndex));
       }

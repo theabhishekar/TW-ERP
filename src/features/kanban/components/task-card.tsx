@@ -83,12 +83,33 @@ export function TaskCard({
             <IconGripVertical />
           </Button>
         )}
-        <Badge variant={'outline'} className='ml-auto font-semibold'>
-          Task
+        <Badge variant={'outline'} className='ml-auto text-xs font-semibold'>
+          {task.category || 'Unknown'}
+          {task.recordType && ` (${task.recordType})`}
         </Badge>
       </CardHeader>
-      <CardContent className='px-3 pt-3 pb-6 text-left whitespace-pre-wrap'>
-        {task.title}
+      <CardContent className='px-3 pt-3 pb-6 text-left'>
+        <div className='space-y-2'>
+          <div className='text-sm font-medium'>{task.title}</div>
+          {task.description && (
+            <div className='text-muted-foreground text-xs'>
+              {task.description}
+            </div>
+          )}
+          {task.customerName && (
+            <div className='text-xs font-medium text-blue-600'>
+              {task.customerName}
+            </div>
+          )}
+          {task.organizationName && (
+            <div className='text-xs text-gray-500'>{task.organizationName}</div>
+          )}
+          {task.createdAt && (
+            <div className='text-xs text-gray-400'>
+              Created: {new Date(task.createdAt).toLocaleDateString()}
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
