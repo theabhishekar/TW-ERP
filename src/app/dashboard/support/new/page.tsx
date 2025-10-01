@@ -232,8 +232,10 @@ export default function NewSupportRequestPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value='general'>General Question</SelectItem>
-                  <SelectItem value='project'>Specific Project</SelectItem>
-                  <SelectItem value='order'>Specific Order</SelectItem>
+                  <SelectItem value='project'>Product Development</SelectItem>
+                  <SelectItem value='order'>
+                    Fabrication and Manufacturing
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>

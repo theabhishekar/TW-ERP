@@ -26,6 +26,7 @@ export async function GET() {
       include: {
         user: {
           select: {
+            clientId: true,
             firstName: true,
             lastName: true,
             crmIntake: {
@@ -45,6 +46,7 @@ export async function GET() {
         projectId: project.projectNumber,
         projectName: project.title,
         customerName: `${project.user.firstName} ${project.user.lastName}`,
+        clientId: project.user.clientId,
         startDate: project.createdAt.toISOString().split('T')[0],
         dueDate: formData?.dueDate || '',
         createdAt: project.createdAt.toISOString(),

@@ -42,6 +42,7 @@ import {
 
 interface User {
   id: string;
+  clientId: string | null;
   email: string;
   firstName: string | null;
   lastName: string | null;
@@ -81,12 +82,14 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         `${user.firstName || ''} ${user.lastName || ''}`.toLowerCase();
       const email = user.email.toLowerCase();
       const role = user.role.toLowerCase();
+      const clientId = (user.clientId || '').toLowerCase();
       const search = searchTerm.toLowerCase();
 
       return (
         fullName.includes(search) ||
         email.includes(search) ||
-        role.includes(search)
+        role.includes(search) ||
+        clientId.includes(search)
       );
     });
   }, [users, searchTerm]);
@@ -287,7 +290,7 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         <div className='relative w-64'>
           <Search className='text-muted-foreground absolute top-2.5 left-2 h-4 w-4' />
           <Input
-            placeholder='Search by name, email, or role...'
+            placeholder='Search by name, email, role, or client ID...'
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className='pl-8'
@@ -298,6 +301,7 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Client ID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
@@ -311,6 +315,9 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
           <TableBody>
             {filteredUsers.map((user: User, index: number) => (
               <TableRow key={`user-row-${user.id}-${index}`}>
+                <TableCell className='font-mono text-sm'>
+                  {user.clientId || '—'}
+                </TableCell>
                 <TableCell className='font-medium'>
                   <Link
                     href={`/admin/users/${user.id}`}
