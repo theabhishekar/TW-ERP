@@ -15,8 +15,15 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Upload, CheckCircle, Edit3, X } from 'lucide-react';
-import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
+import {
+  ArrowLeft,
+  CheckCircle,
+  Edit3,
+  X,
+  Copy,
+  ExternalLink
+} from 'lucide-react';
+import { SingleDriveLink } from '@/components/single-drive-link';
 import { useRouter } from 'next/navigation';
 
 interface IdeationFormData {
@@ -38,7 +45,7 @@ interface IdeationFormData {
   otherFunding: string;
   projectDomain: string;
   agreeToDisclaimer: boolean;
-  selectedFile?: File | null;
+  driveLink?: string;
 }
 
 interface IdeationFormProps {
@@ -71,7 +78,6 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
     agreeToDisclaimer: false
   });
 
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [driveLink, setDriveLink] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -122,18 +128,16 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
     let emailSent = false;
 
     try {
-      // Send email with form data and attachments
+      // Send email with form data and drive link
       const { sendPDFormEmailViaAPI } = await import(
         '@/lib/utils/pd-form-email-utils'
       );
 
-      // Prepare files object with proper typing
-      const files: { [key: string]: File | null } = selectedFile
-        ? { selectedFile }
-        : {};
+      // Include drive link in form data
+      const formDataWithLink = { ...formData, driveLink };
 
-      // Send email
-      await sendPDFormEmailViaAPI('ideation', formData, files);
+      // Send email (no files, just form data with drive link)
+      await sendPDFormEmailViaAPI('ideation', formDataWithLink, {});
       emailSent = true;
       console.log('Ideation form email sent successfully');
     } catch (error) {
@@ -175,7 +179,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
 
   const handleAcknowledgmentClose = () => {
     setShowAcknowledgment(false);
-    onSubmit({ ...formData, selectedFile });
+    onSubmit({ ...formData, driveLink });
     router.push('/dashboard/user-dashboard');
   };
 
@@ -452,13 +456,37 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
             <div className='grid grid-cols-1 gap-4'>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Uploaded File
+                  Additional Files (Drive Link)
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {selectedFile
-                    ? `${selectedFile.name} (${(selectedFile.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
-                </p>
+                <div className='mt-1'>
+                  {driveLink ? (
+                    <div className='flex items-center gap-2'>
+                      <a
+                        href={driveLink}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='flex items-center gap-1 text-sm text-blue-600 hover:underline'
+                      >
+                        <ExternalLink className='h-3 w-3' />
+                        View shared files
+                      </a>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        onClick={() => navigator.clipboard.writeText(driveLink)}
+                        className='h-6 w-6 p-0'
+                        title='Copy link'
+                      >
+                        <Copy className='h-3 w-3' />
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className='text-muted-foreground text-sm'>
+                      No additional files shared
+                    </p>
+                  )}
+                </div>
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
@@ -912,16 +940,14 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 <CardTitle>Additional Information</CardTitle>
               </CardHeader>
               <CardContent className='space-y-4'>
-                {/* File Upload */}
-                <FileUploadWithDriveLink
-                  id='fileUpload'
-                  label='Do you wish to share any additional files?'
-                  accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png'
-                  file={selectedFile}
-                  driveLink={driveLink}
-                  onFileChange={setSelectedFile}
-                  onDriveLinkChange={setDriveLink}
-                  description='Upload 1 supported file. Max 100 MB.'
+                {/* Drive Link */}
+                <SingleDriveLink
+                  id='driveLink'
+                  label='Do you wish to share any additional files? (Google Drive Link)'
+                  value={driveLink}
+                  onChange={setDriveLink}
+                  placeholder='https://drive.google.com/file/d/your-file-id/view?usp=sharing'
+                  description='Share a Google Drive link or any cloud storage link with your additional files.'
                 />
 
                 {/* Funding Source */}

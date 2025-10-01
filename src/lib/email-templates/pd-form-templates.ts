@@ -15,6 +15,7 @@ interface BaseFormData {
   backgroundWork: string;
   fundingSource: string;
   otherFunding?: string;
+  driveLink?: string;
   agreeToDisclaimer: boolean;
 }
 
@@ -250,10 +251,7 @@ const createSection = (
 `;
 
 // IDEATION FORM EMAIL TEMPLATE
-export const createIdeationFormEmail = (
-  formData: IdeationFormData,
-  attachedFile?: FileInfo
-) => {
+export const createIdeationFormEmail = (formData: IdeationFormData) => {
   const sections = [
     // Project Information
     createSection('Project Information', [
@@ -299,10 +297,10 @@ export const createIdeationFormEmail = (
     // Additional Information
     createSection('Additional Information', [
       {
-        label: 'Uploaded File',
-        value: attachedFile
-          ? `<div class="file-info">📎 ${attachedFile.name} (${(attachedFile.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        label: 'Additional Files (Drive Link)',
+        value: formData.driveLink
+          ? `<div class="drive-link">� <a href="${formData.driveLink}" target="_blank" rel="noopener noreferrer">View shared files</a></div>`
+          : 'No additional files shared'
       },
       {
         label: 'Funding Source',

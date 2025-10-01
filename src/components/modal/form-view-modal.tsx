@@ -174,8 +174,7 @@ export default function FormViewModal({
               ...baseFormData,
               valueProposition: projectData.valueProposition || '',
               threeFunctions: projectData.threeFunctions || '',
-              coreFeatures: projectData.coreFeatures || '',
-              selectedFile: hasStoredFileData ? projectData.selectedFile : null
+              coreFeatures: projectData.coreFeatures || ''
             }}
           />
         );
