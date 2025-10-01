@@ -751,9 +751,6 @@ export default function ValidationForm({
                     placeholder='Enter your project title'
                     required
                   />
-                  <p className='text-muted-foreground text-xs'>
-                    This is a required question
-                  </p>
                 </div>
 
                 {/* Brief Overview */}
