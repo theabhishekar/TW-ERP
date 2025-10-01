@@ -32,16 +32,7 @@ export async function POST(request: Request) {
     const hashedPassword = await bcrypt.hash(validatedData.password, 12);
 
     // Generate client ID
-    let clientId;
-    try {
-      clientId = await generateClientId();
-    } catch (clientIdError) {
-      console.error('Client ID generation failed:', clientIdError);
-      return NextResponse.json(
-        { error: 'Failed to generate client ID' },
-        { status: 500 }
-      );
-    }
+    const clientId = await generateClientId();
 
     // Create the new user
     const newUser = await db.user.create({
