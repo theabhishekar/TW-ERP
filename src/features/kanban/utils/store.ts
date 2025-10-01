@@ -4,7 +4,13 @@ import { persist } from 'zustand/middleware';
 import { UniqueIdentifier } from '@dnd-kit/core';
 import { Column } from '../components/board-column';
 
-export type Status = 'RFQ_SUBMITTED' | 'QUOTE_SUBMITTED' | 'PAYMENT_PENDING' | 'FABRICATION' | 'COMPLETE' | 'CLOSED';
+export type Status =
+  | 'RFQ_SUBMITTED'
+  | 'QUOTE_SUBMITTED'
+  | 'PAYMENT_PENDING'
+  | 'FABRICATION'
+  | 'COMPLETE'
+  | 'CLOSED';
 
 const defaultCols = [
   {
@@ -42,6 +48,12 @@ export type Task = {
   status: Status;
   category?: 'PD' | 'FAB_PRO';
   projectId?: string; // Add projectId to link with dashboard projects
+  recordType?: 'project' | 'order'; // Add recordType to distinguish between projects and orders
+  customerName?: string;
+  organizationName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  serviceType?: string;
 };
 
 export type State = {
@@ -78,7 +90,12 @@ const initialTasks: Task[] = [
 ];
 
 export type Actions = {
-  addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO', projectId?: string) => void;
+  addTask: (
+    title: string,
+    description?: string,
+    category?: 'PD' | 'FAB_PRO',
+    projectId?: string
+  ) => void;
   addCol: (title: string) => void;
   dragTask: (id: string | null) => void;
   removeTask: (title: string) => void;
@@ -87,7 +104,12 @@ export type Actions = {
   setCols: (cols: Column[]) => void;
   updateCol: (id: UniqueIdentifier, newName: string) => void;
   updateTaskStatus: (projectId: string, newStatus: Status) => void;
-  addProjectTask: (projectId: string, title: string, category: 'PD' | 'FAB_PRO', status: Status) => void;
+  addProjectTask: (
+    projectId: string,
+    title: string,
+    category: 'PD' | 'FAB_PRO',
+    status: Status
+  ) => void;
 };
 
 export const useTaskStore = create<State & Actions>()(
@@ -96,14 +118,31 @@ export const useTaskStore = create<State & Actions>()(
       tasks: initialTasks,
       columns: defaultCols,
       draggedTask: null,
-      addTask: (title: string, description?: string, category?: 'PD' | 'FAB_PRO', projectId?: string) =>
+      addTask: (
+        title: string,
+        description?: string,
+        category?: 'PD' | 'FAB_PRO',
+        projectId?: string
+      ) =>
         set((state) => ({
           tasks: [
             ...state.tasks,
-            { id: uuid(), title, description, status: 'RFQ_SUBMITTED', category, projectId }
+            {
+              id: uuid(),
+              title,
+              description,
+              status: 'RFQ_SUBMITTED',
+              category,
+              projectId
+            }
           ]
         })),
-      addProjectTask: (projectId: string, title: string, category: 'PD' | 'FAB_PRO', status: Status) =>
+      addProjectTask: (
+        projectId: string,
+        title: string,
+        category: 'PD' | 'FAB_PRO',
+        status: Status
+      ) =>
         set((state) => ({
           tasks: [
             ...state.tasks,
