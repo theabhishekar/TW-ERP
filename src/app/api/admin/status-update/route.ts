@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { requireAdminRole } from '@/lib/auth';
+import { requireInternalRole } from '@/lib/auth';
 
 // Map frontend status names to database enum values
 function mapStatusToDatabase(status: string) {
@@ -18,8 +18,8 @@ function mapStatusToDatabase(status: string) {
 
 export async function POST(req: Request) {
   try {
-    // Check admin role
-    const user = await requireAdminRole();
+    // Check internal role (ADMIN, MANAGER, or INTERNAL_USER)
+    const user = await requireInternalRole();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

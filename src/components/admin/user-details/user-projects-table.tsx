@@ -72,6 +72,7 @@ export function UserProjectsTable({ projects }: UserProjectsTableProps) {
           currentStatus={selectedStatusItem.status}
           onStatusUpdate={(status) => console.log('Status update:', status)}
           itemName={selectedStatusItem.projectName}
+          userRole='ADMIN'
         />
       )}
 

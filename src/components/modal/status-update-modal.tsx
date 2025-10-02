@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { CheckCircle, Clock, ArrowRight } from 'lucide-react';
+import { CheckCircle, Clock } from 'lucide-react';
 import { ProjectStatus } from '@/types/dashboard';
 
 interface StatusUpdateModalProps {
@@ -20,6 +20,7 @@ interface StatusUpdateModalProps {
   currentStatus: ProjectStatus;
   onStatusUpdate: (newStatus: ProjectStatus) => void;
   itemName: string;
+  userRole?: string;
 }
 
 const statusStages: ProjectStatus[] = [
@@ -55,17 +56,27 @@ export default function StatusUpdateModal({
   onClose,
   currentStatus,
   onStatusUpdate,
-  itemName
+  itemName,
+  userRole = 'CLIENT'
 }: StatusUpdateModalProps) {
   const currentIndex = statusStages.indexOf(currentStatus);
-  const canMoveToNext = currentIndex < statusStages.length - 1;
-  const nextStatus = canMoveToNext ? statusStages[currentIndex + 1] : null;
+  const canUpdateStatus =
+    userRole === 'ADMIN' ||
+    userRole === 'MANAGER' ||
+    userRole === 'INTERNAL_USER';
 
-  const handleMoveToNext = () => {
-    if (nextStatus) {
-      onStatusUpdate(nextStatus);
-      onClose();
+  const handleStatusClick = (status: ProjectStatus) => {
+    if (!canUpdateStatus || status === currentStatus) return;
+
+    const statusIndex = statusStages.indexOf(status);
+
+    // INTERNAL users can only move forward
+    if (userRole === 'INTERNAL_USER' && statusIndex < currentIndex) {
+      return;
     }
+
+    onStatusUpdate(status);
+    onClose();
   };
 
   return (
@@ -100,14 +111,27 @@ export default function StatusUpdateModal({
           {/* Status Progress */}
           <Card>
             <CardContent className='p-6'>
-              <h3 className='mb-4 flex items-center gap-2 text-lg font-semibold'>
+              <h3 className='mb-2 flex items-center gap-2 text-lg font-semibold'>
                 <Clock className='h-5 w-5' />
                 Progress Timeline
               </h3>
+              {canUpdateStatus && (
+                <p className='mb-4 text-sm text-blue-600'>
+                  Click on any stage to update the project status
+                  {userRole === 'INTERNAL_USER' && ' (forward only)'}
+                </p>
+              )}
               <div className='space-y-3'>
                 {statusStages.map((status, index) => {
                   const isCompleted = index <= currentIndex;
                   const isCurrent = status === currentStatus;
+                  const statusIndex = statusStages.indexOf(status);
+                  const canClickStatus =
+                    canUpdateStatus &&
+                    status !== currentStatus &&
+                    (userRole !== 'INTERNAL_USER' ||
+                      statusIndex > currentIndex);
+                  const isClickable = canClickStatus;
 
                   return (
                     <div key={status} className='flex items-center gap-3'>
@@ -124,7 +148,8 @@ export default function StatusUpdateModal({
                       </div>
                       <Badge
                         variant={isCurrent ? 'default' : 'outline'}
-                        className={` ${isCurrent ? getStatusColor(status) : 'text-gray-600'} ${isCompleted && !isCurrent ? 'bg-gray-100 text-gray-500' : ''} `}
+                        className={`${isCurrent ? getStatusColor(status) : 'text-gray-600'} ${isCompleted && !isCurrent ? 'bg-gray-100 text-gray-500' : ''} ${isClickable ? 'cursor-pointer transition-colors hover:border-blue-300 hover:bg-blue-50' : ''}`}
+                        onClick={() => handleStatusClick(status)}
                       >
                         {status}
                       </Badge>
@@ -134,37 +159,6 @@ export default function StatusUpdateModal({
               </div>
             </CardContent>
           </Card>
-
-          {/* Next Action */}
-          {canMoveToNext && (
-            <Card className='border-blue-200'>
-              <CardContent className='p-6'>
-                <h3 className='mb-4 text-lg font-semibold text-blue-700'>
-                  Move to Next Stage
-                </h3>
-                <div className='flex items-center justify-between'>
-                  <div className='flex items-center gap-3'>
-                    <Badge
-                      variant='outline'
-                      className={getStatusColor(nextStatus!)}
-                    >
-                      {nextStatus}
-                    </Badge>
-                    <ArrowRight className='h-4 w-4 text-gray-500' />
-                    <span className='text-sm text-gray-600'>
-                      Ready to advance
-                    </span>
-                  </div>
-                  <Button
-                    onClick={handleMoveToNext}
-                    className='bg-blue-600 hover:bg-blue-700'
-                  >
-                    Move to Next Stage
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
 
         {/* Action Buttons */}

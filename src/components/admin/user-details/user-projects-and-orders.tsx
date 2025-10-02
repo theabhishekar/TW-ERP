@@ -237,6 +237,7 @@ export function UserProjectsAndOrders({
               ? (selectedStatusItem as PDProject).projectName
               : (selectedStatusItem as FabProOrder).orderName
           }
+          userRole='ADMIN'
         />
       )}
 

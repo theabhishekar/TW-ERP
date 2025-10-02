@@ -1,4 +1,4 @@
-import { requireInternalRole } from '@/lib/auth';
+import { requireInternalRole, getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import ClientRecordsPage from '@/features/admin/components/client-records-page';
 import { redirect } from 'next/navigation';
@@ -159,8 +159,9 @@ async function getClientRecords() {
 }
 
 export default async function Page() {
+  let user;
   try {
-    await requireInternalRole();
+    user = await requireInternalRole();
   } catch (error) {
     redirect('/auth/sign-in');
   }
@@ -171,6 +172,7 @@ export default async function Page() {
     <ClientRecordsPage
       initialPdProjects={pdProjects}
       initialFabProOrders={fabProOrders}
+      userRole={user.role}
     />
   );
 }

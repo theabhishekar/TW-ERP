@@ -9,22 +9,33 @@ import { FileText, Package } from 'lucide-react';
 import { DataTable } from '@/features/user-dashboard/components/data-table';
 import { createPDColumns } from '@/features/user-dashboard/components/pd-columns';
 import { createFabProColumns } from '@/features/user-dashboard/components/fab-pro-columns';
-import { PDProject, FabProOrder } from '@/types/dashboard';
+import StatusUpdateModal from '@/components/modal/status-update-modal';
+import { PDProject, FabProOrder, ProjectStatus } from '@/types/dashboard';
 
 type ViewType = 'pd' | 'fab-pro';
 
 interface ClientRecordsPageProps {
   initialPdProjects: PDProject[];
   initialFabProOrders: FabProOrder[];
+  userRole?: string;
 }
 
 export default function ClientRecordsPage({
   initialPdProjects,
-  initialFabProOrders
+  initialFabProOrders,
+  userRole = 'ADMIN'
 }: ClientRecordsPageProps) {
   const [currentView, setCurrentView] = useState<ViewType>('pd');
   const pdProjects = initialPdProjects;
   const fabProOrders = initialFabProOrders;
+
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const [selectedStatusItem, setSelectedStatusItem] = useState<
+    PDProject | FabProOrder | null
+  >(null);
+  const [statusModalType, setStatusModalType] = useState<'PD' | 'FAB_PRO'>(
+    'PD'
+  );
 
   const handleViewForm = (
     data: PDProject | FabProOrder,
@@ -34,8 +45,49 @@ export default function ClientRecordsPage({
     window.location.href = `/admin/form-view/${routeType}/${data.id}`;
   };
 
-  const handleStatusUpdate = (data: PDProject | FabProOrder) => {
-    // Status update functionality
+  const handleStatusUpdate = (
+    data: PDProject | FabProOrder,
+    type: 'PD' | 'FAB_PRO'
+  ) => {
+    setSelectedStatusItem(data);
+    setStatusModalType(type);
+    setShowStatusModal(true);
+  };
+
+  const handleCloseStatusModal = () => {
+    setShowStatusModal(false);
+    setSelectedStatusItem(null);
+  };
+
+  const handleStatusChange = async (newStatus: ProjectStatus) => {
+    if (!selectedStatusItem) return;
+
+    try {
+      const itemType = statusModalType === 'PD' ? 'project' : 'order';
+      const response = await fetch('/api/admin/status-update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          itemId: selectedStatusItem.id,
+          itemType,
+          newStatus
+        })
+      });
+
+      if (response.ok) {
+        console.log('Status updated successfully');
+        // Refresh the page to show updated data
+        window.location.reload();
+      } else {
+        const error = await response.json();
+        alert(`Failed to update status: ${error.error}`);
+      }
+    } catch (error) {
+      console.error('Error updating status:', error);
+      alert('Error updating status. Please try again.');
+    }
+
+    handleCloseStatusModal();
   };
 
   const handleSupportRequest = (data: PDProject | FabProOrder) => {
@@ -48,16 +100,16 @@ export default function ClientRecordsPage({
 
   const pdColumns = createPDColumns(
     (project) => handleViewForm(project, 'PD'),
-    handleStatusUpdate,
+    (project) => handleStatusUpdate(project, 'PD'),
     handleSupportRequest,
-    'ADMIN'
+    userRole
   );
 
   const fabProColumns = createFabProColumns(
     (order) => handleViewForm(order, 'FAB_PRO'),
-    handleStatusUpdate,
+    (order) => handleStatusUpdate(order, 'FAB_PRO'),
     handleSupportRequest,
-    'ADMIN',
+    userRole,
     handleViewParts
   );
 
@@ -140,6 +192,21 @@ export default function ClientRecordsPage({
             )}
           </CardContent>
         </Card>
+
+        {showStatusModal && selectedStatusItem && (
+          <StatusUpdateModal
+            isOpen={showStatusModal}
+            onClose={handleCloseStatusModal}
+            currentStatus={selectedStatusItem.status}
+            onStatusUpdate={handleStatusChange}
+            itemName={
+              statusModalType === 'PD'
+                ? (selectedStatusItem as PDProject).projectName
+                : (selectedStatusItem as FabProOrder).orderName
+            }
+            userRole={userRole}
+          />
+        )}
       </div>
     </PageContainer>
   );
