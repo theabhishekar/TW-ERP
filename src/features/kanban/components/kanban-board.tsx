@@ -60,6 +60,7 @@ export function KanbanBoard({
   const [isMounted, setIsMounted] = useState<Boolean>(false);
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [isLoadingUserData, setIsLoadingUserData] = useState(false);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -77,6 +78,38 @@ export function KanbanBoard({
   useEffect(() => {
     useTaskStore.persist.rehydrate();
   }, []);
+
+  // Load real user data when in client mode (isReadOnly=true)
+  useEffect(() => {
+    const loadUserKanbanData = async () => {
+      if (isReadOnly && !isAdminMode) {
+        try {
+          setIsLoadingUserData(true);
+          console.log('Loading user kanban data for client...');
+          const response = await fetch('/api/user/kanban');
+          if (response.ok) {
+            const data = await response.json();
+            console.log('Loaded user kanban data:', data.tasks.length, 'tasks');
+            setTasks(data.tasks);
+          } else {
+            console.error('Failed to load user kanban data');
+            // Clear tasks if API fails
+            setTasks([]);
+          }
+        } catch (error) {
+          console.error('Error loading user kanban data:', error);
+          // Clear tasks if error occurs
+          setTasks([]);
+        } finally {
+          setIsLoadingUserData(false);
+        }
+      }
+    };
+
+    if (isMounted) {
+      loadUserKanbanData();
+    }
+  }, [isMounted, isReadOnly, isAdminMode, setTasks]); // Removed dependency array so it reloads on every render for refresh
 
   // Helper function to sync kanban status changes back to dashboard or admin API
   const syncStatusToDashboard = async (task: Task, newStatus: Status) => {
@@ -231,50 +264,67 @@ export function KanbanBoard({
   };
 
   return (
-    <DndContext
-      accessibility={{
-        announcements
-      }}
-      sensors={sensors}
-      onDragStart={isReadOnly ? undefined : onDragStart}
-      onDragEnd={isReadOnly ? undefined : onDragEnd}
-      onDragOver={isReadOnly ? undefined : onDragOver}
-    >
-      <BoardContainer>
-        <SortableContext items={columnsId}>
-          {columns?.map((col, index) => (
-            <Fragment key={col.id}>
-              <BoardColumn
-                column={col}
-                tasks={tasks.filter((task) => task.status === col.id)}
-                isReadOnly={isReadOnly}
-              />
-              {index === columns?.length - 1 && !isReadOnly && (
-                <div className='w-[300px]'>
-                  <NewSectionDialog />
-                </div>
-              )}
-            </Fragment>
-          ))}
-          {!columns.length && !isReadOnly && <NewSectionDialog />}
-        </SortableContext>
-      </BoardContainer>
+    <>
+      {isLoadingUserData && isReadOnly && (
+        <div className='flex h-64 items-center justify-center'>
+          <div className='text-center'>
+            <div className='mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent'></div>
+            <p className='text-muted-foreground text-sm'>
+              Loading your projects and orders...
+            </p>
+          </div>
+        </div>
+      )}
 
-      {'document' in window &&
-        createPortal(
-          <DragOverlay>
-            {activeColumn && (
-              <BoardColumn
-                isOverlay
-                column={activeColumn}
-                tasks={tasks.filter((task) => task.status === activeColumn.id)}
-              />
+      {(!isLoadingUserData || !isReadOnly) && (
+        <DndContext
+          accessibility={{
+            announcements
+          }}
+          sensors={sensors}
+          onDragStart={isReadOnly ? undefined : onDragStart}
+          onDragEnd={isReadOnly ? undefined : onDragEnd}
+          onDragOver={isReadOnly ? undefined : onDragOver}
+        >
+          <BoardContainer>
+            <SortableContext items={columnsId}>
+              {columns?.map((col, index) => (
+                <Fragment key={col.id}>
+                  <BoardColumn
+                    column={col}
+                    tasks={tasks.filter((task) => task.status === col.id)}
+                    isReadOnly={isReadOnly}
+                  />
+                  {index === columns?.length - 1 && !isReadOnly && (
+                    <div className='w-[300px]'>
+                      <NewSectionDialog />
+                    </div>
+                  )}
+                </Fragment>
+              ))}
+              {!columns.length && !isReadOnly && <NewSectionDialog />}
+            </SortableContext>
+          </BoardContainer>
+
+          {'document' in window &&
+            createPortal(
+              <DragOverlay>
+                {activeColumn && (
+                  <BoardColumn
+                    isOverlay
+                    column={activeColumn}
+                    tasks={tasks.filter(
+                      (task) => task.status === activeColumn.id
+                    )}
+                  />
+                )}
+                {activeTask && <TaskCard task={activeTask} isOverlay />}
+              </DragOverlay>,
+              document.body
             )}
-            {activeTask && <TaskCard task={activeTask} isOverlay />}
-          </DragOverlay>,
-          document.body
-        )}
-    </DndContext>
+        </DndContext>
+      )}
+    </>
   );
 
   function onDragStart(event: DragStartEvent) {
