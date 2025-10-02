@@ -87,23 +87,13 @@ function PartDetailsModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className='max-h-[90vh] max-w-2xl overflow-y-auto'>
         <DialogHeader>
-          <div className='flex items-center justify-between'>
-            <div>
-              <DialogTitle className='text-xl font-semibold'>
-                Assembly Components - Part Details & Advanced
-              </DialogTitle>
-              <p className='text-muted-foreground mt-1 text-sm'>
-                Item #{itemIndex + 1}: {item.partName || 'Untitled Item'}
-              </p>
-            </div>
-            <Button
-              variant='ghost'
-              size='sm'
-              onClick={onClose}
-              className='h-8 w-8 p-0'
-            >
-              <X className='h-4 w-4' />
-            </Button>
+          <div>
+            <DialogTitle className='text-xl font-semibold'>
+              Assembly Components - Part Details & Advanced
+            </DialogTitle>
+            <p className='text-muted-foreground mt-1 text-sm'>
+              Item #{itemIndex + 1}: {item.partName || 'Untitled Item'}
+            </p>
           </div>
         </DialogHeader>
 
