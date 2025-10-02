@@ -234,12 +234,12 @@ export default function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
-                  tooltip='Manage Users'
+                  tooltip='User Management'
                   isActive={pathname.startsWith('/admin/users')}
                 >
                   <Link href='/admin/users'>
                     <IconUserCircle />
-                    <span>Users</span>
+                    <span>User Management</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

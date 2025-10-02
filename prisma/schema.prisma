@@ -28,6 +28,7 @@ model User {
   statusChanges           StatusTransition[] @relation("StatusChangedBy")
   supportRequestsAssigned SupportRequest[]   @relation("AssignedTo")
   supportRequestsCreated  SupportRequest[]   @relation("RequestedBy")
+  supportComments         SupportRequestComment[] @relation("SupportCommentAuthor")
   profileUpdateRequests   ProfileUpdateRequest[]
   reviewedProfileUpdates  ProfileUpdateRequest[] @relation("ReviewedBy")
 }
@@ -153,24 +154,40 @@ model FiscalYear {
 }
 
 model SupportRequest {
-  id            String                 @id @default(cuid())
-  title         String
-  description   String
-  category      String
-  priority      SupportRequestPriority @default(MEDIUM)
-  status        SupportRequestStatus   @default(OPEN)
-  requestedById String
-  assignedToId  String?
-  createdAt     DateTime               @default(now())
-  updatedAt     DateTime               @updatedAt
-  comments      String?
-  assignedTo    User?                  @relation("AssignedTo", fields: [assignedToId], references: [id])
-  requestedBy   User                   @relation("RequestedBy", fields: [requestedById], references: [id])
+  id               String                 @id @default(cuid())
+  title            String
+  description      String
+  category         String
+  priority         SupportRequestPriority @default(MEDIUM)
+  status           SupportRequestStatus   @default(OPEN)
+  requestedById    String
+  assignedToId     String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  comments         String?
+  assignedTo       User?                  @relation("AssignedTo", fields: [assignedToId], references: [id])
+  requestedBy      User                   @relation("RequestedBy", fields: [requestedById], references: [id])
+  commentMessages  SupportRequestComment[]
 
   @@index([requestedById])
   @@index([assignedToId])
   @@index([status])
   @@index([priority])
+}
+
+model SupportRequestComment {
+  id               String         @id @default(cuid())
+  supportRequestId String
+  authorId         String
+  message          String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  supportRequest   SupportRequest @relation(fields: [supportRequestId], references: [id], onDelete: Cascade)
+  author           User           @relation("SupportCommentAuthor", fields: [authorId], references: [id])
+
+  @@index([supportRequestId])
+  @@index([authorId])
+  @@index([createdAt])
 }
 
 model ProfileUpdateRequest {

@@ -17,7 +17,8 @@ const baseConfig: NextConfig = {
   reactStrictMode: true,
   // Increase API route body size limit for file uploads
   experimental: {
-    serverComponentsExternalPackages: []
+    serverComponentsExternalPackages: [],
+    optimizeCss: true
   },
   // Configure API routes for larger payloads
   api: {
@@ -26,6 +27,8 @@ const baseConfig: NextConfig = {
     },
     responseLimit: '50mb'
   },
+  // Font optimization and resilience configuration
+  poweredByHeader: false,
   // Webpack configuration to handle hydration issues
   webpack: (config, { dev, isServer }) => {
     // Help resolve hydration issues in development
@@ -35,7 +38,47 @@ const baseConfig: NextConfig = {
         fs: false
       };
     }
+
+    // Add font loading resilience
+    config.module.rules.push({
+      test: /\.(woff|woff2|eot|ttf|otf)$/,
+      use: {
+        loader: 'file-loader',
+        options: {
+          limit: 100000,
+          fallback: 'file-loader'
+        }
+      }
+    });
+
     return config;
+  },
+  // Headers for better font caching and CORS
+  async headers() {
+    return [
+      {
+        source: '/_next/static/fonts/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'X-DNS-Prefetch-Control',
+            value: 'on'
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY'
+          }
+        ]
+      }
+    ];
   }
 };
 

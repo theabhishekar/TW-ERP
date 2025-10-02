@@ -21,6 +21,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ElapsedTime } from '@/components/ui/elapsed-time';
+import { SupportRequestChat } from '@/components/support-request-chat';
 
 interface SupportRequest {
   id: string;
@@ -28,6 +29,7 @@ interface SupportRequest {
   description: string;
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
   category: string;
+  comments?: string | null;
   relatedRecordId?: string | null;
   relatedRecordType?: string | null;
   relatedRecordSubType?: string | null;
@@ -47,6 +49,14 @@ interface SupportRequest {
   updatedAt: string;
 }
 
+interface CurrentUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: 'ADMIN' | 'MANAGER' | 'INTERNAL_USER' | 'CLIENT';
+}
+
 const statusColors = {
   OPEN: 'bg-blue-100 text-blue-800',
   IN_PROGRESS: 'bg-purple-100 text-purple-800',
@@ -62,10 +72,24 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
   const router = useRouter();
   const [request, setRequest] = useState<SupportRequest | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
 
   useEffect(() => {
     fetchSupportRequest();
+    fetchCurrentUser();
   }, [requestId]);
+
+  const fetchCurrentUser = async () => {
+    try {
+      const response = await fetch('/api/auth/me');
+      if (response.ok) {
+        const data = await response.json();
+        setCurrentUser(data.user);
+      }
+    } catch (error) {
+      console.error('Error fetching current user:', error);
+    }
+  };
 
   const fetchSupportRequest = async () => {
     try {
@@ -230,6 +254,12 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Team Discussion Chat */}
+            <SupportRequestChat
+              supportRequestId={requestId}
+              currentUserId={currentUser?.id}
+            />
           </div>
 
           {/* Right Column - Status & Actions */}

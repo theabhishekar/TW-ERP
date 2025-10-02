@@ -99,7 +99,7 @@ export function AdminSidebarButton() {
       roles: ['ADMIN', 'MANAGER', 'INTERNAL_USER']
     },
     {
-      title: 'Users',
+      title: 'User Management',
       href: '/admin/users',
       icon: Users,
       roles: ['ADMIN', 'MANAGER']

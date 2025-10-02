@@ -12,37 +12,51 @@ import { cn } from '@/lib/utils';
 
 const fontSans = Montserrat({
   subsets: ['latin'],
-  variable: '--font-sans'
+  variable: '--font-sans',
+  display: 'swap',
+  fallback: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
 });
 
 const fontMono = Geist_Mono({
   subsets: ['latin'],
-  variable: '--font-mono'
+  variable: '--font-mono',
+  display: 'swap',
+  fallback: ['Monaco', 'Menlo', 'Ubuntu Mono', 'monospace']
 });
 
 const fontInstrument = Instrument_Sans({
   subsets: ['latin'],
-  variable: '--font-instrument'
+  variable: '--font-instrument',
+  display: 'swap',
+  fallback: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
 });
 
 const fontNotoMono = Noto_Sans_Mono({
   subsets: ['latin'],
-  variable: '--font-noto-mono'
+  variable: '--font-noto-mono',
+  display: 'swap',
+  fallback: ['Monaco', 'Menlo', 'Ubuntu Mono', 'monospace']
 });
 
 const fontMullish = Mulish({
   subsets: ['latin'],
-  variable: '--font-mullish'
+  variable: '--font-mullish',
+  display: 'swap',
+  fallback: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
 });
 
 const fontInter = Inter({
   subsets: ['latin'],
-  variable: '--font-inter'
+  variable: '--font-inter',
+  display: 'swap',
+  fallback: ['system-ui', '-apple-system', 'sans-serif']
 });
 
 const fontMontserrat = Montserrat({
   subsets: ['latin'],
-  variable: '--font-montserrat'
+  variable: '--font-montserrat',
+  display: 'swap',
+  fallback: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
 });
 
 export const fontVariables = cn(

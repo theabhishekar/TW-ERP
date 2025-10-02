@@ -34,6 +34,24 @@ export default async function RootLayout({
   return (
     <html lang='en' suppressHydrationWarning>
       <head>
+        <link
+          rel='preconnect'
+          href='https://fonts.googleapis.com'
+          crossOrigin='anonymous'
+        />
+        <link
+          rel='preconnect'
+          href='https://fonts.gstatic.com'
+          crossOrigin='anonymous'
+        />
+        {/* Preload critical fonts with error handling */}
+        <link
+          rel='preload'
+          href='https://fonts.gstatic.com/s/montserrat/v25/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2'
+          as='font'
+          type='font/woff2'
+          crossOrigin='anonymous'
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -42,6 +60,14 @@ export default async function RootLayout({
                   document.querySelector('meta[name="theme-color"]').setAttribute('content', '${META_THEME_COLORS.dark}')
                 }
               } catch (_) {}
+              
+              // Font loading error handler
+              window.addEventListener('error', function(e) {
+                if (e.target && (e.target.tagName === 'LINK' || e.target.tagName === 'STYLE')) {
+                  console.warn('Font loading error detected:', e.target.href || e.target.src);
+                  document.body.classList.add('font-loading-error');
+                }
+              }, true);
             `
           }}
         />

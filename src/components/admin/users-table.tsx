@@ -393,7 +393,7 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                             <TrendingUp className='mr-2 h-4 w-4' />
                             {loading === user.id
                               ? 'Promoting...'
-                              : 'Promote to Internal User'}
+                              : 'Change to Internal User'}
                           </DropdownMenuItem>
                         )}
                       {/* Suspend/Activate button - for ADMIN and MANAGER users */}
