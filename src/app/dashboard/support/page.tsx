@@ -35,6 +35,7 @@ type SupportTicket = {
   category: string;
   comments?: string | null;
   requestedBy?: {
+    clientId: string | null;
     firstName: string;
     lastName: string;
     email: string;
@@ -88,6 +89,45 @@ function getPriorityColor(priority: string) {
     default:
       return 'bg-gray-100 text-gray-800 border-gray-200';
   }
+}
+
+function extractProjectOrderId(
+  title: string,
+  description: string
+): string | null {
+  // Look for project/order IDs in title and description
+  const combined = `${title} ${description}`;
+
+  // Look for various ID patterns
+  const patterns = [
+    /TW\/\d{2}-\d{2}\/[A-Z]+\/#\d+/g, // TW/25-26/PD/#0001 or TW/25-26/FP/#0001
+    /TW\/[A-Z]+\/\d+\/\d+/g, // TW/FP/25/2441
+    /TW\/[A-Z]+\/\d+/g, // TW/PD/123
+    /[A-Z]+\/\d{4}\/\d+/g // PD/2025/001
+  ];
+
+  for (const pattern of patterns) {
+    const match = combined.match(pattern);
+    if (match) {
+      return match[0];
+    }
+  }
+
+  return null;
+}
+
+function formatCardTitle(ticket: SupportTicket): string {
+  const clientId = ticket.requestedBy?.clientId || 'N/A';
+  const projectOrderId = extractProjectOrderId(
+    ticket.title,
+    ticket.description
+  );
+
+  if (projectOrderId) {
+    return `${clientId} | ${projectOrderId}`;
+  }
+
+  return `${clientId} | General Request`;
 }
 
 export default function SupportPage() {
@@ -194,11 +234,14 @@ export default function SupportPage() {
                 >
                   <CardHeader className='pb-3'>
                     <div className='flex items-start justify-between'>
-                      <div className='space-y-1'>
-                        <CardTitle className='text-lg'>
-                          {ticket.title}
+                      <div className='min-w-0 flex-1 space-y-1'>
+                        <CardTitle className='text-lg break-words'>
+                          {formatCardTitle(ticket)}
                         </CardTitle>
-                        <CardDescription className='line-clamp-2'>
+                        <CardDescription className='line-clamp-1 text-sm font-medium break-words'>
+                          {ticket.title}
+                        </CardDescription>
+                        <CardDescription className='line-clamp-3 overflow-hidden break-all whitespace-pre-wrap'>
                           {ticket.description}
                         </CardDescription>
                       </div>
@@ -267,11 +310,14 @@ export default function SupportPage() {
                 >
                   <CardHeader className='pb-3'>
                     <div className='flex items-start justify-between'>
-                      <div className='space-y-1'>
-                        <CardTitle className='text-lg'>
-                          {ticket.title}
+                      <div className='min-w-0 flex-1 space-y-1'>
+                        <CardTitle className='text-lg break-words'>
+                          {formatCardTitle(ticket)}
                         </CardTitle>
-                        <CardDescription className='line-clamp-2'>
+                        <CardDescription className='line-clamp-1 text-sm font-medium break-words'>
+                          {ticket.title}
+                        </CardDescription>
+                        <CardDescription className='line-clamp-3 overflow-hidden break-all whitespace-pre-wrap'>
                           {ticket.description}
                         </CardDescription>
                       </div>
@@ -348,11 +394,14 @@ export default function SupportPage() {
                 >
                   <CardHeader className='pb-3'>
                     <div className='flex items-start justify-between'>
-                      <div className='space-y-1'>
-                        <CardTitle className='text-lg'>
-                          {ticket.title}
+                      <div className='min-w-0 flex-1 space-y-1'>
+                        <CardTitle className='text-lg break-words'>
+                          {formatCardTitle(ticket)}
                         </CardTitle>
-                        <CardDescription className='line-clamp-2'>
+                        <CardDescription className='line-clamp-1 text-sm font-medium break-words'>
+                          {ticket.title}
+                        </CardDescription>
+                        <CardDescription className='line-clamp-3 overflow-hidden break-all whitespace-pre-wrap'>
                           {ticket.description}
                         </CardDescription>
                       </div>

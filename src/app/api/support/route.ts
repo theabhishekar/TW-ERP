@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
       include: {
         requestedBy: {
           select: {
+            clientId: true,
             firstName: true,
             lastName: true,
             email: true

@@ -501,7 +501,10 @@ export default function SupportRequestPage() {
                     style={{ width: columnWidths.clientText }}
                   >
                     <div className='flex flex-col gap-1'>
-                      <div className='truncate' title={request.description}>
+                      <div
+                        className='max-w-full overflow-hidden break-all'
+                        title={request.description}
+                      >
                         {request.description}
                       </div>
                       <button

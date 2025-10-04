@@ -26,11 +26,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Get project/order details to include in the request
+    let enhancedTitle = title;
+    let enhancedDescription = description;
+
+    if (relatedTo === 'project' && projectId) {
+      const project = await db.project.findUnique({
+        where: { id: projectId },
+        select: { title: true, projectNumber: true }
+      });
+      if (project) {
+        enhancedTitle = `Support for Project: ${project.title}`;
+        enhancedDescription = `${description}\n\n---\nProject: ${project.title} (${project.projectNumber})`;
+      }
+    } else if (relatedTo === 'order' && orderId) {
+      const order = await db.order.findUnique({
+        where: { id: orderId },
+        select: { orderNumber: true, project: { select: { title: true } } }
+      });
+      if (order) {
+        enhancedTitle = `Support for Order: ${order.project.title}`;
+        enhancedDescription = `${description}\n\n---\nOrder: ${order.project.title} (${order.orderNumber})`;
+      }
+    }
+
     // Create the support request in the database
     const supportRequest = await db.supportRequest.create({
       data: {
-        title,
-        description,
+        title: enhancedTitle,
+        description: enhancedDescription,
         priority: priority || 'MEDIUM',
         status: 'OPEN',
         category: relatedTo || 'general',
