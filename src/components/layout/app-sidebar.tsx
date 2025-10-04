@@ -128,6 +128,12 @@ export default function AppSidebar() {
                       'Support'
                     ].includes(item.title);
                   }
+                  // For ADMIN, MANAGER, and INTERNAL_USER: hide Dashboard and Product
+                  if (
+                    ['ADMIN', 'MANAGER', 'INTERNAL_USER'].includes(user?.role)
+                  ) {
+                    return !['Dashboard', 'Product'].includes(item.title);
+                  }
                   // For non-CLIENT users: hide client-only items like Support
                   if (user?.role !== 'CLIENT' && item.clientOnly) {
                     return false;
