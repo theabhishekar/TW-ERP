@@ -47,7 +47,9 @@ export default function Header() {
           href='/dashboard/fab-pro'
           className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
         >
-          <span className='hidden sm:inline'>New Fab & Pro</span>
+          <span className='hidden sm:inline'>
+            New Fabrication & Manufacturing
+          </span>
           <span className='sm:hidden'>Fab & Pro</span>
         </Link>
       </div>
