@@ -335,8 +335,6 @@ export default function StartJourneyPage() {
     await submitPDProject(completeFormData);
 
     alert('PD Project submitted successfully and added to Dashboard!');
-    // Navigate back to main page
-    handleBackToJourneys();
   };
 
   const handleFabProFormSubmit = async (data: any) => {
@@ -368,8 +366,6 @@ export default function StartJourneyPage() {
     );
 
     alert('FAB & PRO order submitted successfully and added to Dashboard!');
-    // Navigate back to main page
-    handleBackToJourneys();
   };
 
   const handleAssemblyFormSubmit = async (data: any) => {
@@ -410,8 +406,6 @@ export default function StartJourneyPage() {
     );
 
     alert('Assembly order submitted successfully and added to dashboard!');
-    // Navigate back to main page
-    handleBackToJourneys();
   };
 
   // Show loading state while checking user and CRM intake status (only if needed)
