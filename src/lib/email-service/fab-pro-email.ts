@@ -1,23 +1,10 @@
-import { sendEmailWithAttachments } from '../email';
+import { sendEmail } from '../email';
 import { createFabProFormEmail } from '../email-templates/fab-pro-templates';
 
-interface FileInfo {
+interface LinkInfo {
   name: string;
-  size: number;
-  type: string;
+  url: string;
 }
-
-interface EmailAttachment {
-  filename: string;
-  content: Buffer;
-  contentType: string;
-}
-
-// Convert File objects to Buffer for email attachments
-const fileToBuffer = async (file: File): Promise<Buffer> => {
-  const arrayBuffer = await file.arrayBuffer();
-  return Buffer.from(arrayBuffer);
-};
 
 // Get client email from user or CRM data
 const getClientEmail = (user: any, crmIntake: any): string => {
@@ -25,13 +12,13 @@ const getClientEmail = (user: any, crmIntake: any): string => {
   return crmIntake?.email || user?.email || '';
 };
 
-// Send FAB & PRO Form Email
+// Send FAB & PRO Form Email with Drive Links
 export const sendFabProFormEmail = async (
   formData: any,
-  selectedFiles: {
-    engineeringDesign?: File;
-    drawing2d?: File;
-    advanced?: File;
+  driveLinks: {
+    engineeringDesign?: string;
+    drawing2d?: string;
+    advanced?: string;
   },
   user: any,
   crmIntake: any
@@ -43,43 +30,33 @@ export const sendFabProFormEmail = async (
       throw new Error('Client email not found in user profile or CRM intake');
     }
 
-    // Prepare file info and attachments
-    const fileInfo: {
-      engineeringDesign?: FileInfo;
-      drawing2d?: FileInfo;
-      advanced?: FileInfo;
+    // Prepare link info for email template
+    const linkInfo: {
+      engineeringDesign?: LinkInfo;
+      drawing2d?: LinkInfo;
+      advanced?: LinkInfo;
     } = {};
-    const attachments: EmailAttachment[] = [];
 
-    // Process each file
-    for (const [key, file] of Object.entries(selectedFiles)) {
-      if (file) {
-        fileInfo[key as keyof typeof fileInfo] = {
-          name: file.name,
-          size: file.size,
-          type: file.type
+    // Process each drive link
+    for (const [key, url] of Object.entries(driveLinks)) {
+      if (url && url.trim()) {
+        linkInfo[key as keyof typeof linkInfo] = {
+          name: getLinkDisplayName(key),
+          url: url
         };
-
-        const fileBuffer = await fileToBuffer(file);
-        attachments.push({
-          filename: file.name,
-          content: fileBuffer,
-          contentType: file.type
-        });
       }
     }
 
     // Generate email content
-    const htmlContent = createFabProFormEmail(formData, fileInfo);
-    const textContent = `FAB & PRO Form Submission Review for ${formData.partName}\n\nPlease find attached the detailed form submission review.`;
+    const htmlContent = createFabProFormEmail(formData, linkInfo);
+    const textContent = `FAB & PRO Form Submission Review for ${formData.partName}\n\nPlease find the detailed form submission review with drive links in this email.`;
 
-    // Send email
-    await sendEmailWithAttachments(
+    // Send email without attachments (using drive links instead)
+    await sendEmail(
       clientEmail,
       `FAB & PRO Form Submission - ${formData.partName}`,
       textContent,
-      htmlContent,
-      attachments
+      htmlContent
     );
 
     console.log(`FAB & PRO form email sent to ${clientEmail}`);
@@ -88,4 +65,14 @@ export const sendFabProFormEmail = async (
     console.error('Failed to send FAB & PRO form email:', error);
     throw error;
   }
+};
+
+// Helper function to get display names for link types
+const getLinkDisplayName = (key: string): string => {
+  const linkNames: Record<string, string> = {
+    engineeringDesign: 'Engineering Design File',
+    drawing2d: '2D Drawing File',
+    advanced: 'Advanced Documentation'
+  };
+  return linkNames[key] || key;
 };

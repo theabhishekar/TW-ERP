@@ -943,8 +943,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                   label='Do you wish to share any additional files? (Google Drive Link)'
                   value={driveLink}
                   onChange={setDriveLink}
-                  placeholder='https://drive.google.com/file/d/your-file-id/view?usp=sharing'
-                  description='Share a Google Drive link or any cloud storage link with your additional files.'
+                  placeholder='Enter Google Drive link for additional files (optional)'
                 />
 
                 {/* Funding Source */}

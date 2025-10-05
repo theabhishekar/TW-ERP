@@ -25,7 +25,7 @@ import {
   ChevronUp,
   Edit
 } from 'lucide-react';
-import { FileUploadWithDriveLink } from '@/components/file-upload-with-drive-link';
+import { SingleDriveLink } from '@/components/single-drive-link';
 import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 import { FabProPart } from '@/types/dashboard';
@@ -51,10 +51,10 @@ interface ProcessStep {
 interface RecordedForm {
   id: string;
   formData: FabProFormData;
-  selectedFiles: {
-    advanced: File | null;
-    drawing2d: File | null;
-    engineeringDesign: File | null;
+  driveLinks: {
+    advanced: string;
+    drawing2d: string;
+    engineeringDesign: string;
   };
   processSteps: ProcessStep[];
 }
@@ -82,16 +82,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     postProcessing: '',
     qcNotes: '',
     agreeToDisclaimer: false
-  });
-
-  const [selectedFiles, setSelectedFiles] = useState<{
-    advanced: File | null;
-    drawing2d: File | null;
-    engineeringDesign: File | null;
-  }>({
-    advanced: null,
-    drawing2d: null,
-    engineeringDesign: null
   });
 
   const [driveLinks, setDriveLinks] = useState<{
@@ -149,12 +139,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // If QC is required, specific fields are mandatory
     if (formData.requiresQC === 'yes') {
-      if (
-        !formData.qcNotes ||
-        (!selectedFiles.drawing2d && !driveLinks.drawing2d)
-      ) {
+      if (!formData.qcNotes || !driveLinks.drawing2d) {
         alert(
-          'When QC verification is "Yes", QC Notes & Remarks and 2D File (or drive link) are required.'
+          'When QC verification is "Yes", QC Notes & Remarks and 2D File drive link are required.'
         );
         return;
       }
@@ -171,20 +158,13 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     let emailSent = false;
 
     try {
-      // Send email with form data and attachments
+      // Send email with form data and drive links
       const { sendFabProFormEmailViaAPI } = await import(
         '@/lib/utils/fab-pro-email-utils'
       );
 
-      // Prepare files object with proper typing
-      const files: { [key: string]: File | null } = {
-        engineeringDesign: selectedFiles.engineeringDesign,
-        drawing2d: selectedFiles.drawing2d,
-        advanced: selectedFiles.advanced
-      };
-
-      // Send email
-      await sendFabProFormEmailViaAPI(formData, files);
+      // Send email with drive links
+      await sendFabProFormEmailViaAPI(formData, driveLinks);
       emailSent = true;
       console.log('FAB & PRO form email sent successfully');
     } catch (error) {
@@ -227,14 +207,14 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const handleAcknowledgmentClose = async () => {
     setShowAcknowledgment(false);
 
-    // Prepare form data with actual file objects
-    const formDataWithFiles = {
+    // Prepare form data with drive links
+    const formDataWithDriveLinks = {
       ...formData,
-      // Include actual File objects for processing
-      selectedFiles: {
-        engineeringDesign: selectedFiles.engineeringDesign,
-        drawing2d: selectedFiles.drawing2d,
-        advanced: selectedFiles.advanced
+      // Include drive links for processing
+      driveLinks: {
+        engineeringDesign: driveLinks.engineeringDesign,
+        drawing2d: driveLinks.drawing2d,
+        advanced: driveLinks.advanced
       },
       // Include process steps
       processSteps: processSteps.filter((step) => step.step.trim())
@@ -242,7 +222,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // Submit the form data through the parent component's onSubmit handler
     // This will call submitFabProOrder which saves to database
-    await onSubmit(formDataWithFiles);
+    await onSubmit(formDataWithDriveLinks);
     router.push('/dashboard/user-dashboard');
   };
 
@@ -251,7 +231,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     if (recordToEdit) {
       // Populate form with existing data
       setFormData(recordToEdit.formData);
-      setSelectedFiles(recordToEdit.selectedFiles);
+      setDriveLinks(recordToEdit.driveLinks);
       setProcessSteps(recordToEdit.processSteps);
       setEditingFormId(recordId);
 
@@ -275,7 +255,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           ? {
               ...record,
               formData: { ...formData },
-              selectedFiles: { ...selectedFiles },
+              driveLinks: { ...driveLinks },
               processSteps: [...processSteps]
             }
           : record
@@ -295,10 +275,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       qcNotes: '',
       agreeToDisclaimer: false
     });
-    setSelectedFiles({
-      advanced: null,
-      drawing2d: null,
-      engineeringDesign: null
+    setDriveLinks({
+      advanced: '',
+      drawing2d: '',
+      engineeringDesign: ''
     });
     setProcessSteps([
       { id: '1', step: '' },
@@ -470,12 +450,12 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
-                  Add Engineering Design File *
+                  Add Engineering Design File Drive Link *
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {selectedFiles.engineeringDesign
-                    ? `${selectedFiles.engineeringDesign.name} (${(selectedFiles.engineeringDesign.size / 1024 / 1024).toFixed(2)} MB)`
-                    : 'No file uploaded'}
+                  {driveLinks.engineeringDesign
+                    ? `Link provided: ${driveLinks.engineeringDesign.substring(0, 50)}${driveLinks.engineeringDesign.length > 50 ? '...' : ''}`
+                    : 'No drive link provided'}
                 </p>
               </div>
               <div>
@@ -515,12 +495,12 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </div>
                 <div>
                   <Label className='text-muted-foreground text-sm font-medium'>
-                    Attach 2D File *
+                    Attach 2D File Drive Link *
                   </Label>
                   <p className='mt-1 text-sm'>
-                    {selectedFiles.drawing2d
-                      ? `${selectedFiles.drawing2d.name} (${(selectedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)`
-                      : 'No file uploaded'}
+                    {driveLinks.drawing2d
+                      ? `Link provided: ${driveLinks.drawing2d.substring(0, 50)}${driveLinks.drawing2d.length > 50 ? '...' : ''}`
+                      : 'No drive link provided'}
                   </p>
                 </div>
               </div>
@@ -558,12 +538,12 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </div>
                 <div>
                   <Label className='text-muted-foreground text-sm font-medium'>
-                    Upload Advanced Documentation
+                    Upload Advanced Documentation Drive Link
                   </Label>
                   <p className='mt-1 text-sm'>
-                    {selectedFiles.advanced
-                      ? `${selectedFiles.advanced.name} (${(selectedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)`
-                      : 'No file uploaded'}
+                    {driveLinks.advanced
+                      ? `Link provided: ${driveLinks.advanced.substring(0, 50)}${driveLinks.advanced.length > 50 ? '...' : ''}`
+                      : 'No drive link provided'}
                   </p>
                 </div>
                 <div>
@@ -694,26 +674,19 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   />
                 </div>
 
-                {/* Engineering Design File Upload */}
-                <FileUploadWithDriveLink
-                  id='engineeringDesignUpload'
-                  label='Add Engineering Design File *'
-                  accept='.pdf,.dwg,.dxf,.step,.stp,.iges,.igs,.jpg,.jpeg,.png'
-                  file={selectedFiles.engineeringDesign}
-                  driveLink={driveLinks.engineeringDesign}
-                  onFileChange={(file) =>
-                    setSelectedFiles((prev) => ({
-                      ...prev,
-                      engineeringDesign: file
-                    }))
-                  }
-                  onDriveLinkChange={(link) =>
+                {/* Engineering Design File Drive Link */}
+                <SingleDriveLink
+                  id='engineeringDesignLink'
+                  label='Add Engineering Design File Drive Link *'
+                  value={driveLinks.engineeringDesign}
+                  onChange={(value) =>
                     setDriveLinks((prev) => ({
                       ...prev,
-                      engineeringDesign: link
+                      engineeringDesign: value
                     }))
                   }
-                  description='Required - Upload engineering design files. Max 500 MB.'
+                  description='Required - Provide Google Drive link to engineering design files.'
+                  required
                 />
 
                 {/* Quantity Required */}
@@ -797,24 +770,16 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       />
                     </div>
 
-                    {/* 2D File Upload */}
-                    <FileUploadWithDriveLink
-                      id='drawing2dUpload'
-                      label='Attach 2D File'
-                      accept='.pdf,.dwg,.dxf,.jpg,.jpeg,.png'
+                    {/* 2D File Drive Link */}
+                    <SingleDriveLink
+                      id='drawing2dLink'
+                      label='Attach 2D File Drive Link *'
+                      value={driveLinks.drawing2d}
+                      onChange={(value) =>
+                        setDriveLinks((prev) => ({ ...prev, drawing2d: value }))
+                      }
+                      description='Required when QC verification is "Yes".'
                       required
-                      file={selectedFiles.drawing2d}
-                      driveLink={driveLinks.drawing2d}
-                      onFileChange={(file) =>
-                        setSelectedFiles((prev) => ({
-                          ...prev,
-                          drawing2d: file
-                        }))
-                      }
-                      onDriveLinkChange={(link) =>
-                        setDriveLinks((prev) => ({ ...prev, drawing2d: link }))
-                      }
-                      description='Required when QC verification is "Yes". Max 500 MB.'
                     />
                   </>
                 )}
@@ -876,23 +841,15 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       />
                     </div>
 
-                    {/* Advanced Documentation Upload */}
-                    <FileUploadWithDriveLink
-                      id='advancedUpload'
-                      label='Upload Advanced Documentation'
-                      accept='.pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.dwg,.step,.stp'
-                      file={selectedFiles.advanced}
-                      driveLink={driveLinks.advanced}
-                      onFileChange={(file) =>
-                        setSelectedFiles((prev) => ({
-                          ...prev,
-                          advanced: file
-                        }))
+                    {/* Advanced Documentation Drive Link */}
+                    <SingleDriveLink
+                      id='advancedLink'
+                      label='Upload Advanced Documentation Drive Link'
+                      value={driveLinks.advanced}
+                      onChange={(value) =>
+                        setDriveLinks((prev) => ({ ...prev, advanced: value }))
                       }
-                      onDriveLinkChange={(link) =>
-                        setDriveLinks((prev) => ({ ...prev, advanced: link }))
-                      }
-                      description='Optional - Upload additional documentation. Max 500 MB.'
+                      description='Optional - Provide Google Drive link to additional documentation.'
                     />
 
                     {/* Recommended Process Flow Table */}
@@ -1027,8 +984,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     !formData.quantity ||
                     !formData.materialType ||
                     !formData.requiresQC ||
-                    (!selectedFiles.engineeringDesign &&
-                      !driveLinks.engineeringDesign)
+                    !driveLinks.engineeringDesign
                   ) {
                     alert('Please fill in all required fields.');
                     return;
@@ -1044,9 +1000,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
                   // If QC is required, specific fields are mandatory
                   if (formData.requiresQC === 'yes') {
-                    if (!formData.qcNotes || !selectedFiles.drawing2d) {
+                    if (!formData.qcNotes || !driveLinks.drawing2d) {
                       alert(
-                        'When QC verification is "Yes", QC Notes & Remarks and 2D File are required.'
+                        'When QC verification is "Yes", QC Notes & Remarks and 2D File drive link are required.'
                       );
                       return;
                     }
@@ -1060,7 +1016,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     const newRecord: RecordedForm = {
                       id: Date.now().toString(),
                       formData: { ...formData },
-                      selectedFiles: { ...selectedFiles },
+                      driveLinks: { ...driveLinks },
                       processSteps: [...processSteps]
                     };
                     setRecordedForms([...recordedForms, newRecord]);
@@ -1078,10 +1034,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       qcNotes: '',
                       agreeToDisclaimer: true // Keep true for subsequent forms since disclaimer is already agreed
                     });
-                    setSelectedFiles({
-                      advanced: null,
-                      drawing2d: null,
-                      engineeringDesign: null
+                    setDriveLinks({
+                      advanced: '',
+                      drawing2d: '',
+                      engineeringDesign: ''
                     });
                     setProcessSteps([
                       { id: '1', step: '' },
@@ -1126,10 +1082,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       qcNotes: '',
                       agreeToDisclaimer: true // Keep true when in table view mode
                     });
-                    setSelectedFiles({
-                      advanced: null,
-                      drawing2d: null,
-                      engineeringDesign: null
+                    setDriveLinks({
+                      advanced: '',
+                      drawing2d: '',
+                      engineeringDesign: ''
                     });
                     setProcessSteps([
                       { id: '1', step: '' },
@@ -1176,18 +1132,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
                           for (const record of recordedForms) {
                             try {
-                              // Prepare files object for each part
-                              const files: { [key: string]: File | null } = {
-                                engineeringDesign:
-                                  record.selectedFiles.engineeringDesign,
-                                drawing2d: record.selectedFiles.drawing2d,
-                                advanced: record.selectedFiles.advanced
-                              };
-
-                              // Send email for this part
+                              // Send email with drive links for each part
                               await sendFabProFormEmailViaAPI(
                                 record.formData,
-                                files
+                                record.driveLinks
                               );
                               console.log(
                                 `FAB & PRO email sent for part: ${record.formData.partName}`
@@ -1213,7 +1161,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                             postProcessing: record.formData.postProcessing,
                             qcNotes: record.formData.qcNotes,
                             processSteps: record.processSteps,
-                            files: record.selectedFiles
+                            driveLinks: record.driveLinks
                           }));
 
                           // Create a single order with multiple parts
@@ -1319,26 +1267,26 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                             </td>
                             <td className='border-border border px-4 py-2'>
                               <div className='text-foreground space-y-1 text-xs'>
-                                {record.selectedFiles.engineeringDesign && (
+                                {record.driveLinks.engineeringDesign && (
                                   <div className='text-green-600'>
                                     Design: ✓
                                   </div>
                                 )}
-                                {record.selectedFiles.advanced && (
+                                {record.driveLinks.advanced && (
                                   <div className='text-green-600'>
                                     Advanced: ✓
                                   </div>
                                 )}
-                                {record.selectedFiles.drawing2d && (
+                                {record.driveLinks.drawing2d && (
                                   <div className='text-green-600'>
                                     2D File: ✓
                                   </div>
                                 )}
-                                {!record.selectedFiles.engineeringDesign &&
-                                  !record.selectedFiles.advanced &&
-                                  !record.selectedFiles.drawing2d && (
+                                {!record.driveLinks.engineeringDesign &&
+                                  !record.driveLinks.advanced &&
+                                  !record.driveLinks.drawing2d && (
                                     <div className='text-muted-foreground'>
-                                      No files
+                                      No links
                                     </div>
                                   )}
                               </div>

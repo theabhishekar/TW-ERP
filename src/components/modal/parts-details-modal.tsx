@@ -181,8 +181,139 @@ export default function PartsDetailsModal({
                       </div>
                     )}
 
-                  {/* Files */}
-                  {part.files &&
+                  {/* Drive Links */}
+                  {part.driveLinks &&
+                    (part.driveLinks.advanced ||
+                      part.driveLinks.drawing2d ||
+                      part.driveLinks.engineeringDesign) && (
+                      <div className='mt-4 border-t pt-4'>
+                        <h5 className='mb-2 flex items-center gap-2 font-medium text-gray-600'>
+                          <FileText className='h-4 w-4' />
+                          Shared Drive Links
+                        </h5>
+                        <div className='space-y-2'>
+                          {part.driveLinks.engineeringDesign && (
+                            <div className='rounded-md border p-3'>
+                              <div className='flex items-center justify-between'>
+                                <div>
+                                  <p className='text-sm font-medium'>
+                                    Engineering Design File *
+                                  </p>
+                                  <p className='text-muted-foreground text-sm'>
+                                    Link provided:{' '}
+                                    {part.driveLinks?.engineeringDesign
+                                      ? part.driveLinks.engineeringDesign.substring(
+                                          0,
+                                          50
+                                        ) +
+                                        (part.driveLinks.engineeringDesign
+                                          .length > 50
+                                          ? '...'
+                                          : '')
+                                      : ''}
+                                  </p>
+                                </div>
+                                <Button
+                                  size='sm'
+                                  variant='link'
+                                  className='h-auto p-0 text-blue-600'
+                                  onClick={() =>
+                                    part.driveLinks?.engineeringDesign &&
+                                    window.open(
+                                      part.driveLinks.engineeringDesign,
+                                      '_blank',
+                                      'noopener,noreferrer'
+                                    )
+                                  }
+                                >
+                                  🔗 View shared files
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                          {part.driveLinks.drawing2d && (
+                            <div className='rounded-md border p-3'>
+                              <div className='flex items-center justify-between'>
+                                <div>
+                                  <p className='text-sm font-medium'>
+                                    2D Drawing File *
+                                  </p>
+                                  <p className='text-muted-foreground text-sm'>
+                                    Link provided:{' '}
+                                    {part.driveLinks?.drawing2d
+                                      ? part.driveLinks.drawing2d.substring(
+                                          0,
+                                          50
+                                        ) +
+                                        (part.driveLinks.drawing2d.length > 50
+                                          ? '...'
+                                          : '')
+                                      : ''}
+                                  </p>
+                                </div>
+                                <Button
+                                  size='sm'
+                                  variant='link'
+                                  className='h-auto p-0 text-blue-600'
+                                  onClick={() =>
+                                    part.driveLinks?.drawing2d &&
+                                    window.open(
+                                      part.driveLinks.drawing2d,
+                                      '_blank',
+                                      'noopener,noreferrer'
+                                    )
+                                  }
+                                >
+                                  🔗 View shared files
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                          {part.driveLinks.advanced && (
+                            <div className='rounded-md border p-3'>
+                              <div className='flex items-center justify-between'>
+                                <div>
+                                  <p className='text-sm font-medium'>
+                                    Advanced Documentation *
+                                  </p>
+                                  <p className='text-muted-foreground text-sm'>
+                                    Link provided:{' '}
+                                    {part.driveLinks?.advanced
+                                      ? part.driveLinks.advanced.substring(
+                                          0,
+                                          50
+                                        ) +
+                                        (part.driveLinks.advanced.length > 50
+                                          ? '...'
+                                          : '')
+                                      : ''}
+                                  </p>
+                                </div>
+                                <Button
+                                  size='sm'
+                                  variant='link'
+                                  className='h-auto p-0 text-blue-600'
+                                  onClick={() =>
+                                    part.driveLinks?.advanced &&
+                                    window.open(
+                                      part.driveLinks.advanced,
+                                      '_blank',
+                                      'noopener,noreferrer'
+                                    )
+                                  }
+                                >
+                                  🔗 View shared files
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Legacy Files (fallback for backward compatibility) */}
+                  {!part.driveLinks &&
+                    part.files &&
                     (part.files.advanced ||
                       part.files.drawing2d ||
                       part.files.engineeringDesign) && (

@@ -20,20 +20,10 @@ export async function POST(request: NextRequest) {
 
     console.log('FAB & PRO Email API: Current user found:', currentUser.id);
 
-    // Handle large request bodies by streaming
-    const contentLength = request.headers.get('content-length');
-    if (contentLength && parseInt(contentLength) > 500 * 1024 * 1024) {
-      // 500MB
-      return NextResponse.json(
-        { error: 'File size too large. Maximum allowed size is 500MB.' },
-        { status: 413 }
-      );
-    }
-
     const body = await request.json();
-    const { formData, fileData } = body;
+    const { formData, linkData } = body;
 
-    console.log('FAB & PRO Email API: Has file data:', !!fileData);
+    console.log('FAB & PRO Email API: Has link data:', !!linkData);
 
     // Validate required fields
     if (!formData) {
@@ -73,50 +63,27 @@ export async function POST(request: NextRequest) {
       user.crmIntake?.email
     );
 
-    // Convert file data back to File-like objects if present
-    const fabProFiles: {
-      engineeringDesign?: File;
-      drawing2d?: File;
-      advanced?: File;
+    // Process drive links if present
+    const driveLinks: {
+      engineeringDesign?: string;
+      drawing2d?: string;
+      advanced?: string;
     } = {};
 
-    if (fileData) {
-      for (const [key, file] of Object.entries(fileData)) {
-        if (file && typeof file === 'object' && 'data' in file) {
-          try {
-            const { name, size, type, data } = file as any;
-            const buffer = Buffer.from(data, 'base64');
-
-            fabProFiles[key as keyof typeof fabProFiles] = {
-              name,
-              size: size || buffer.length,
-              type: type || 'application/octet-stream',
-              arrayBuffer: async () =>
-                buffer.buffer.slice(
-                  buffer.byteOffset,
-                  buffer.byteOffset + buffer.byteLength
-                ),
-              stream: () =>
-                new ReadableStream({
-                  start(controller) {
-                    controller.enqueue(buffer);
-                    controller.close();
-                  }
-                }),
-              text: async () => buffer.toString(),
-              slice: (start?: number, end?: number) => buffer.slice(start, end)
-            } as unknown as File;
-          } catch (error) {
-            console.error(`Failed to reconstruct file for key ${key}:`, error);
-          }
+    if (linkData) {
+      for (const [key, link] of Object.entries(linkData)) {
+        if (link && typeof link === 'string' && link.trim()) {
+          driveLinks[key as keyof typeof driveLinks] = link;
         }
       }
     }
 
-    console.log('FAB & PRO Email API: Sending FAB & PRO form email');
+    console.log(
+      'FAB & PRO Email API: Sending FAB & PRO form email with drive links'
+    );
     const emailResult = await sendFabProFormEmail(
       formData,
-      fabProFiles,
+      driveLinks,
       user,
       user.crmIntake
     );

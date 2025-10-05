@@ -37,6 +37,13 @@ interface FabProOrderData {
     advanced?: { name: string; size: number; type: string } | null;
   };
 
+  // Drive Links from form submission
+  driveLinks?: {
+    engineeringDesign?: string;
+    drawing2d?: string;
+    advanced?: string;
+  };
+
   // Legacy file information
   engineeringDesignFile?: { name: string; size: number } | null;
   drawing2dFile?: { name: string; size: number } | null;
@@ -230,6 +237,70 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
         </div>
       </div>
     );
+  };
+
+  // Render drive link section with compact display
+  const renderDriveLinkSection = (
+    driveLinks: { [key: string]: string } | undefined,
+    title: string
+  ) => {
+    if (!driveLinks) return null;
+
+    const linkEntries = Object.entries(driveLinks).filter(
+      ([_, url]) => url && url.trim()
+    );
+
+    if (linkEntries.length === 0) {
+      return null; // Don't render if no links
+    }
+
+    return (
+      <div>
+        <Label className='text-muted-foreground text-sm font-medium'>
+          {title}
+        </Label>
+        <div className='mt-2 space-y-2'>
+          {linkEntries.map(([key, url], index) => (
+            <div
+              key={`${title}-link-${index}-${key}`}
+              className='rounded-md border p-3'
+            >
+              <div className='flex items-center justify-between'>
+                <div>
+                  <p className='text-sm font-medium'>
+                    {getLinkDisplayName(key)} *
+                  </p>
+                  <p className='text-muted-foreground text-sm'>
+                    Link provided: {url.substring(0, 50)}$
+                    {url.length > 50 ? '...' : ''}
+                  </p>
+                </div>
+                <Button
+                  size='sm'
+                  variant='link'
+                  className='h-auto p-0 text-blue-600'
+                  onClick={() =>
+                    window.open(url, '_blank', 'noopener,noreferrer')
+                  }
+                >
+                  🔗 View shared files
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  // Helper function to get display name for link keys
+  const getLinkDisplayName = (key: string): string => {
+    const displayNames: Record<string, string> = {
+      engineeringDesign: 'Engineering Design File',
+      drawing2d: '2D Drawing File',
+      advanced: 'Advanced Documentation'
+    };
+    return displayNames[key] || key;
   };
 
   return (
@@ -587,8 +658,13 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
           </Card>
         )}
 
-        {/* Documents and Files - Only show if files exist */}
+        {/* Documents and Files - Show drive links if available, fall back to files */}
         {(() => {
+          const hasDriveLinks =
+            orderData.driveLinks &&
+            Object.values(orderData.driveLinks).some(
+              (link) => link && link.trim()
+            );
           const hasFiles =
             orderData.selectedFiles ||
             orderData.engineeringDesignFile ||
@@ -600,223 +676,7 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
             orderData.materialCertificates ||
             orderData.uploadedDocuments;
 
-          if (!hasFiles) return null;
-
-          // New form files from FabProForm (selectedFiles structure)
-          const newFormFiles = [];
-
-          // Handle selectedFiles from form submission
-          if (orderData.selectedFiles?.engineeringDesign) {
-            newFormFiles.push(
-              <div
-                key='form-engineering'
-                className='flex items-center justify-between rounded-lg border p-3'
-              >
-                <div className='flex items-center space-x-3'>
-                  <FileText className='h-5 w-5 text-gray-500' />
-                  <div>
-                    <p className='font-medium'>Engineering Design File</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {orderData.selectedFiles.engineeringDesign.name} (
-                      {(
-                        orderData.selectedFiles.engineeringDesign.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  onClick={() =>
-                    handleFileDownload(
-                      orderData.selectedFiles?.engineeringDesign,
-                      'engineering-design'
-                    )
-                  }
-                >
-                  <Download className='mr-2 h-4 w-4' />
-                  Download
-                </Button>
-              </div>
-            );
-          }
-
-          if (orderData.selectedFiles?.drawing2d) {
-            newFormFiles.push(
-              <div
-                key='form-drawing2d'
-                className='flex items-center justify-between rounded-lg border p-3'
-              >
-                <div className='flex items-center space-x-3'>
-                  <FileText className='h-5 w-5 text-gray-500' />
-                  <div>
-                    <p className='font-medium'>2D Drawing File</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {orderData.selectedFiles.drawing2d.name} (
-                      {(
-                        orderData.selectedFiles.drawing2d.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  onClick={() =>
-                    handleFileDownload(
-                      orderData.selectedFiles?.drawing2d,
-                      'drawing-2d'
-                    )
-                  }
-                >
-                  <Download className='mr-2 h-4 w-4' />
-                  Download
-                </Button>
-              </div>
-            );
-          }
-
-          if (orderData.selectedFiles?.advanced) {
-            newFormFiles.push(
-              <div
-                key='form-advanced'
-                className='flex items-center justify-between rounded-lg border p-3'
-              >
-                <div className='flex items-center space-x-3'>
-                  <FileText className='h-5 w-5 text-gray-500' />
-                  <div>
-                    <p className='font-medium'>Advanced Documentation</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {orderData.selectedFiles.advanced.name} (
-                      {(
-                        orderData.selectedFiles.advanced.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  onClick={() =>
-                    handleFileDownload(
-                      orderData.selectedFiles?.advanced,
-                      'advanced-doc'
-                    )
-                  }
-                >
-                  <Download className='mr-2 h-4 w-4' />
-                  Download
-                </Button>
-              </div>
-            );
-          }
-
-          // Legacy file handling
-          if (orderData.engineeringDesignFile) {
-            newFormFiles.push(
-              <div
-                key='engineering'
-                className='flex items-center justify-between rounded-lg border p-3'
-              >
-                <div className='flex items-center space-x-3'>
-                  <FileText className='h-5 w-5 text-gray-500' />
-                  <div>
-                    <p className='font-medium'>Engineering Design File</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {orderData.engineeringDesignFile.name} (
-                      {(
-                        orderData.engineeringDesignFile.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  </div>
-                </div>
-                <Button variant='outline' size='sm'>
-                  <Eye className='mr-2 h-4 w-4' />
-                  View
-                </Button>
-              </div>
-            );
-          }
-          if (orderData.drawing2dFile) {
-            newFormFiles.push(
-              <div
-                key='drawing2d'
-                className='flex items-center justify-between rounded-lg border p-3'
-              >
-                <div className='flex items-center space-x-3'>
-                  <FileText className='h-5 w-5 text-gray-500' />
-                  <div>
-                    <p className='font-medium'>2D Drawing File</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {orderData.drawing2dFile.name} (
-                      {(orderData.drawing2dFile.size / 1024 / 1024).toFixed(2)}{' '}
-                      MB)
-                    </p>
-                  </div>
-                </div>
-                <Button variant='outline' size='sm'>
-                  <Eye className='mr-2 h-4 w-4' />
-                  View
-                </Button>
-              </div>
-            );
-          }
-          if (orderData.advancedDocFile) {
-            newFormFiles.push(
-              <div
-                key='advanced'
-                className='flex items-center justify-between rounded-lg border p-3'
-              >
-                <div className='flex items-center space-x-3'>
-                  <FileText className='h-5 w-5 text-gray-500' />
-                  <div>
-                    <p className='font-medium'>Advanced Documentation</p>
-                    <p className='text-muted-foreground text-sm'>
-                      {orderData.advancedDocFile.name} (
-                      {(orderData.advancedDocFile.size / 1024 / 1024).toFixed(
-                        2
-                      )}{' '}
-                      MB)
-                    </p>
-                  </div>
-                </div>
-                <Button variant='outline' size='sm'>
-                  <Eye className='mr-2 h-4 w-4' />
-                  View
-                </Button>
-              </div>
-            );
-          }
-
-          const fileSections = [
-            ...newFormFiles,
-            renderFileSection(
-              orderData.technicalDrawings,
-              'Technical Drawings'
-            ),
-            renderFileSection(orderData.cadFiles, 'CAD Files'),
-            renderFileSection(orderData.referenceImages, 'Reference Images'),
-            renderFileSection(
-              orderData.materialCertificates,
-              'Material Certificates'
-            ),
-            renderFileSection(orderData.selectedFiles, 'Uploaded Files'),
-            renderFileSection(orderData.uploadedDocuments, 'Other Documents')
-          ].filter(Boolean); // Remove null sections
-
-          if (fileSections.length === 0) return null;
+          if (!hasDriveLinks && !hasFiles) return null;
 
           return (
             <Card>
@@ -826,10 +686,167 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
                   <span>Documents and Files</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className='space-y-6'>
-                {fileSections.map((section, index) => (
-                  <div key={`file-section-${index}`}>{section}</div>
-                ))}
+              <CardContent className='space-y-4'>
+                {/* Priority 1: Drive Links */}
+                {hasDriveLinks && (
+                  <>
+                    {renderDriveLinkSection(
+                      orderData.driveLinks,
+                      'Shared Drive Links'
+                    )}
+                  </>
+                )}
+
+                {/* Priority 2: Legacy files (only if no drive links) */}
+                {!hasDriveLinks &&
+                  (() => {
+                    const formFileElements = [];
+
+                    // Handle selectedFiles from form submission
+                    if (orderData.selectedFiles?.engineeringDesign) {
+                      formFileElements.push(
+                        <div
+                          key='form-engineering'
+                          className='flex items-center justify-between rounded-lg border p-3'
+                        >
+                          <div className='flex items-center space-x-3'>
+                            <FileText className='h-5 w-5 text-gray-500' />
+                            <div>
+                              <p className='font-medium'>
+                                Engineering Design File
+                              </p>
+                              <p className='text-muted-foreground text-sm'>
+                                {orderData.selectedFiles.engineeringDesign.name}{' '}
+                                (
+                                {(
+                                  orderData.selectedFiles.engineeringDesign
+                                    .size /
+                                  1024 /
+                                  1024
+                                ).toFixed(2)}{' '}
+                                MB)
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            variant='outline'
+                            size='sm'
+                            onClick={() =>
+                              handleFileDownload(
+                                orderData.selectedFiles?.engineeringDesign,
+                                'engineering-design'
+                              )
+                            }
+                          >
+                            <Download className='mr-2 h-4 w-4' />
+                            Download
+                          </Button>
+                        </div>
+                      );
+                    }
+
+                    if (orderData.selectedFiles?.drawing2d) {
+                      formFileElements.push(
+                        <div
+                          key='form-drawing2d'
+                          className='flex items-center justify-between rounded-lg border p-3'
+                        >
+                          <div className='flex items-center space-x-3'>
+                            <FileText className='h-5 w-5 text-gray-500' />
+                            <div>
+                              <p className='font-medium'>2D Drawing File</p>
+                              <p className='text-muted-foreground text-sm'>
+                                {orderData.selectedFiles.drawing2d.name} (
+                                {(
+                                  orderData.selectedFiles.drawing2d.size /
+                                  1024 /
+                                  1024
+                                ).toFixed(2)}{' '}
+                                MB)
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            variant='outline'
+                            size='sm'
+                            onClick={() =>
+                              handleFileDownload(
+                                orderData.selectedFiles?.drawing2d,
+                                'drawing-2d'
+                              )
+                            }
+                          >
+                            <Download className='mr-2 h-4 w-4' />
+                            Download
+                          </Button>
+                        </div>
+                      );
+                    }
+
+                    if (orderData.selectedFiles?.advanced) {
+                      formFileElements.push(
+                        <div
+                          key='form-advanced'
+                          className='flex items-center justify-between rounded-lg border p-3'
+                        >
+                          <div className='flex items-center space-x-3'>
+                            <FileText className='h-5 w-5 text-gray-500' />
+                            <div>
+                              <p className='font-medium'>
+                                Advanced Documentation
+                              </p>
+                              <p className='text-muted-foreground text-sm'>
+                                {orderData.selectedFiles.advanced.name} (
+                                {(
+                                  orderData.selectedFiles.advanced.size /
+                                  1024 /
+                                  1024
+                                ).toFixed(2)}{' '}
+                                MB)
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            variant='outline'
+                            size='sm'
+                            onClick={() =>
+                              handleFileDownload(
+                                orderData.selectedFiles?.advanced,
+                                'advanced-doc'
+                              )
+                            }
+                          >
+                            <Download className='mr-2 h-4 w-4' />
+                            Download
+                          </Button>
+                        </div>
+                      );
+                    }
+
+                    return formFileElements.length > 0 ? (
+                      <div className='space-y-2'>
+                        <Label className='text-muted-foreground text-sm font-medium'>
+                          Uploaded Files
+                        </Label>
+                        {formFileElements}
+                      </div>
+                    ) : null;
+                  })()}
+
+                {/* Other file sections */}
+                {renderFileSection(
+                  orderData.technicalDrawings,
+                  'Technical Drawings'
+                )}
+                {renderFileSection(orderData.cadFiles, 'CAD Files')}
+                {renderFileSection(
+                  orderData.referenceImages,
+                  'Reference Images'
+                )}
+                {renderFileSection(
+                  orderData.materialCertificates,
+                  'Material Certificates'
+                )}
               </CardContent>
             </Card>
           );

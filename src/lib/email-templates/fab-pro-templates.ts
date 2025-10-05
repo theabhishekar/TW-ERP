@@ -14,10 +14,9 @@ interface FabProFormData {
   agreeToDisclaimer: boolean;
 }
 
-interface FileInfo {
+interface LinkInfo {
   name: string;
-  size: number;
-  type: string;
+  url: string;
 }
 
 // Helper functions for display formatting
@@ -193,10 +192,10 @@ const createSection = (
 // FAB & PRO FORM EMAIL TEMPLATE
 export const createFabProFormEmail = (
   formData: FabProFormData,
-  attachedFiles?: {
-    engineeringDesign?: FileInfo;
-    drawing2d?: FileInfo;
-    advanced?: FileInfo;
+  driveLinks?: {
+    engineeringDesign?: LinkInfo;
+    drawing2d?: LinkInfo;
+    advanced?: LinkInfo;
   }
 ) => {
   const sections = [
@@ -218,25 +217,25 @@ export const createFabProFormEmail = (
       }
     ]),
 
-    // Files
-    createSection('Uploaded Files', [
+    // Drive Links
+    createSection('Shared Drive Links', [
       {
         label: 'Engineering Design File',
-        value: attachedFiles?.engineeringDesign
-          ? `<div class="file-info">📎 ${attachedFiles.engineeringDesign.name} (${(attachedFiles.engineeringDesign.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        value: driveLinks?.engineeringDesign
+          ? `<div class="file-info">� <a href="${driveLinks.engineeringDesign.url}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.engineeringDesign.name}</a></div>`
+          : 'No drive link provided'
       },
       {
         label: '2D Drawing File',
-        value: attachedFiles?.drawing2d
-          ? `<div class="file-info">📎 ${attachedFiles.drawing2d.name} (${(attachedFiles.drawing2d.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        value: driveLinks?.drawing2d
+          ? `<div class="file-info">� <a href="${driveLinks.drawing2d.url}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.drawing2d.name}</a></div>`
+          : 'No drive link provided'
       },
       {
         label: 'Advanced Documentation',
-        value: attachedFiles?.advanced
-          ? `<div class="file-info">📎 ${attachedFiles.advanced.name} (${(attachedFiles.advanced.size / 1024 / 1024).toFixed(2)} MB)</div>`
-          : 'No file uploaded'
+        value: driveLinks?.advanced
+          ? `<div class="file-info">� <a href="${driveLinks.advanced.url}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.advanced.name}</a></div>`
+          : 'No drive link provided'
       }
     ]),
 
