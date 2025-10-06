@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireActiveUser } from '@/lib/auth';
+import {
+  generateOrderNumber,
+  generateProjectNumber,
+  getCurrentFiscalYear
+} from '@/lib/utils/order-number';
 
 // Configure the runtime and maximum request size
 export const runtime = 'nodejs';
@@ -23,13 +28,32 @@ export async function POST(req: Request) {
       );
     }
 
-    // Generate order number
-    const orderNumber = `TW/FP/${new Date().getFullYear().toString().slice(-2)}/${Date.now().toString().slice(-4)}`;
+    // Get or create fiscal year and increment sequences
+    const fiscalYear = getCurrentFiscalYear();
+    const fiscalYearRecord = await db.fiscalYear.upsert({
+      where: { year: fiscalYear },
+      update: {
+        currentOrderSeq: { increment: 1 },
+        currentProjSeq: { increment: 1 }
+      },
+      create: {
+        year: fiscalYear,
+        startDate: new Date(`20${fiscalYear.split('-')[0]}-04-01`),
+        endDate: new Date(`20${fiscalYear.split('-')[1]}-03-31`),
+        currentOrderSeq: 1,
+        currentProjSeq: 1
+      }
+    });
+
+    const orderNumber = generateOrderNumber(fiscalYearRecord.currentOrderSeq);
+    const projectNumber = generateProjectNumber(
+      fiscalYearRecord.currentProjSeq
+    );
 
     // Create a default project for this order
     const defaultProject = await db.project.create({
       data: {
-        projectNumber: `TW/PD/25/${Date.now().toString().slice(-4)}`,
+        projectNumber,
         title: orderName,
         description: `Multi-part project for ${orderName}`,
         userId: user.id,
