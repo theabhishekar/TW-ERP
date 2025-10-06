@@ -206,7 +206,7 @@ export default function FabProPage() {
             </div>
 
             {/* Process Flow */}
-            <div className='mt-8 rounded-lg bg-gray-50 p-6 dark:bg-gray-800'>
+            <div className='bg-muted/50 mt-8 rounded-lg border p-6'>
               <h3 className='mb-4 flex items-center gap-2 text-lg font-semibold'>
                 <Clock className='h-5 w-5 text-orange-500' />
                 Our Manufacturing Process:
