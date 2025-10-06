@@ -216,6 +216,18 @@ export default function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
+                  tooltip='Internal Dashboard'
+                  isActive={pathname.startsWith('/internal/dashboard')}
+                >
+                  <Link href='/internal/dashboard'>
+                    <Icons.dashboard />
+                    <span>Dashboard</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
                   tooltip='Kanban Board'
                   isActive={pathname.startsWith('/dashboard/kanban')}
                 >
@@ -283,6 +295,18 @@ export default function AppSidebar() {
             <SidebarGroup>
               <SidebarGroupLabel>Administration</SidebarGroupLabel>
               <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip='Internal Dashboard'
+                    isActive={pathname.startsWith('/internal/dashboard')}
+                  >
+                    <Link href='/internal/dashboard'>
+                      <Icons.dashboard />
+                      <span>Dashboard</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild

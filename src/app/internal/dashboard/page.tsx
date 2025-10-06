@@ -77,7 +77,8 @@ export default async function InternalDashboard() {
   try {
     user = await requireInternalRole();
   } catch (error) {
-    redirect('/auth/sign-in');
+    console.error('Internal dashboard auth error:', error);
+    redirect('/auth/sign-in?error=session_expired');
   }
 
   const analytics = await getInternalAnalytics();

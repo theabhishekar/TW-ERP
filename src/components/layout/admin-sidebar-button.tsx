@@ -94,7 +94,10 @@ export function AdminSidebarButton() {
   const menuItems = [
     {
       title: 'Dashboard',
-      href: '/admin/dashboard',
+      href:
+        user.role === 'INTERNAL_USER'
+          ? '/internal/dashboard'
+          : '/admin/dashboard',
       icon: BarChart,
       roles: ['ADMIN', 'MANAGER', 'INTERNAL_USER']
     },
