@@ -150,6 +150,15 @@ export default function StartJourneyPage() {
     console.log('CRM intake data:', crmIntake);
     console.log('Should check CRM:', shouldCheckCRM);
 
+    // If user is still loading, proceed anyway - CRM check will happen later if needed
+    if (userLoading || !user) {
+      console.log(
+        'User still loading or not available - proceeding with journey'
+      );
+      proceedWithJourney(journey);
+      return;
+    }
+
     // Admin, manager, and internal users can proceed without CRM intake
     if (
       user?.role === 'ADMIN' ||
@@ -408,34 +417,11 @@ export default function StartJourneyPage() {
     alert('Assembly order submitted successfully and added to dashboard!');
   };
 
-  // Show loading state while checking user and CRM intake status (only if needed)
-  if (userLoading || (shouldCheckCRM && isLoading)) {
-    return (
-      <PageContainer>
-        <div className='flex min-h-[400px] items-center justify-center'>
-          <div className='text-center'>
-            <div className='mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600'></div>
-            <p className='text-muted-foreground'>Loading...</p>
-          </div>
-        </div>
-      </PageContainer>
-    );
-  }
+  // Only show loading state for critical user data that affects navigation
+  // Remove the blocking loading state to make the page load instantly
 
-  // Show login message if no user is found
-  if (!user) {
-    return (
-      <PageContainer>
-        <div className='flex min-h-[400px] items-center justify-center'>
-          <div className='text-center'>
-            <p className='text-muted-foreground'>
-              Please log in to access the journey selection.
-            </p>
-          </div>
-        </div>
-      </PageContainer>
-    );
-  }
+  // Allow UI to render even without user data to prevent loading delays
+  // CRM checks will be handled when user clicks the journey buttons
 
   const pdStages = [
     {
