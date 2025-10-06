@@ -47,6 +47,7 @@ import { useRouter } from 'next/navigation';
 import { ElapsedTime } from '@/components/ui/elapsed-time';
 import { useRealtimeSupport } from '@/hooks/use-realtime-support';
 import { getElapsedTimeColor } from '@/lib/utils/elapsed-time';
+import { useCurrentUser } from '@/hooks/use-current-user';
 
 interface SupportRequest {
   id: string;
@@ -93,6 +94,7 @@ const statusIcons = {
 
 export default function SupportRequestPage() {
   const router = useRouter();
+  const { isAdmin } = useCurrentUser();
   const [requests, setRequests] = useState<SupportRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -611,85 +613,16 @@ export default function SupportRequestPage() {
               Refresh
             </Button>
 
-            <Button
-              onClick={() => router.push('/dashboard/crm-update-requests')}
-              variant='outline'
-              size='sm'
-              className='bg-blue-50 hover:bg-blue-100'
-            >
-              CRM Update Requests
-            </Button>
-
-            <Button
-              size='sm'
-              variant='outline'
-              onClick={async () => {
-                // Create sample support request with related data
-                const sampleRequest = {
-                  title:
-                    'Support for Order: carbon-fiber Manufacturing Order sdfg',
-                  description:
-                    'I need help with my carbon fiber manufacturing order. There seems to be an issue with the specifications.',
-                  category: 'Order Support',
-                  relatedRecordId: 'TW/FP/25/2441',
-                  relatedRecordType: 'ORDER',
-                  relatedRecordSubType: 'PART',
-                  relatedRecordTitle: 'Carbon Fiber Manufacturing Order'
-                };
-
-                try {
-                  const response = await fetch('/api/admin/support-requests', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(sampleRequest)
-                  });
-
-                  if (response.ok) {
-                    toast.success('Sample request created');
-                    fetchSupportRequests();
-                  }
-                } catch (error) {
-                  console.error('Error creating sample:', error);
-                }
-              }}
-            >
-              Create Sample FAB&PRO Request
-            </Button>
-
-            <Button
-              size='sm'
-              variant='outline'
-              onClick={async () => {
-                // Create sample PD request
-                const sampleRequest = {
-                  title: 'Support for Project: Advanced Materials Research',
-                  description:
-                    'Need assistance with the advanced materials research project timeline and resource allocation.',
-                  category: 'Project Support',
-                  relatedRecordId: 'PD/2025/001',
-                  relatedRecordType: 'PROJECT',
-                  relatedRecordSubType: null,
-                  relatedRecordTitle: 'Advanced Materials Research'
-                };
-
-                try {
-                  const response = await fetch('/api/admin/support-requests', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(sampleRequest)
-                  });
-
-                  if (response.ok) {
-                    toast.success('Sample PD request created');
-                    fetchSupportRequests();
-                  }
-                } catch (error) {
-                  console.error('Error creating sample:', error);
-                }
-              }}
-            >
-              Create Sample PD Request
-            </Button>
+            {isAdmin && (
+              <Button
+                onClick={() => router.push('/dashboard/crm-update-requests')}
+                variant='outline'
+                size='sm'
+                className='bg-blue-50 hover:bg-blue-100'
+              >
+                CRM Update Requests
+              </Button>
+            )}
 
             <Dialog
               open={isCreateModalOpen}
