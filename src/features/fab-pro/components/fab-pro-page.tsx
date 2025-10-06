@@ -17,10 +17,12 @@ import {
 import Link from 'next/link';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import CRMIntakeModal from '@/components/modal/crm-intake-modal';
+import { useTheme } from 'next-themes';
 
 export default function FabProPage() {
   const router = useRouter();
   const { user } = useCurrentUser();
+  const { theme } = useTheme();
 
   // Only check CRM intake for CLIENT users
   const shouldCheckCRM = user?.role === 'CLIENT';
@@ -86,10 +88,14 @@ export default function FabProPage() {
               FAB & MFG
             </div>
           </div>
-          <h1 className='mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100'>
+          <h1
+            className={`mb-4 text-4xl font-bold ${theme === 'dark' ? 'text-gray-100' : 'text-black'}`}
+          >
             Fabrication & Manufacturing
           </h1>
-          <p className='mx-auto max-w-2xl text-xl text-gray-600 dark:text-gray-300'>
+          <p
+            className={`mx-auto max-w-2xl text-xl ${theme === 'dark' ? 'text-gray-300' : 'text-black'}`}
+          >
             Transform your validated designs into high-quality manufactured
             products with our comprehensive fabrication and manufacturing
             services
@@ -117,7 +123,9 @@ export default function FabProPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className='space-y-4'>
-            <p className='leading-relaxed text-gray-700 dark:text-gray-300'>
+            <p
+              className={`leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-black'}`}
+            >
               Fabrication & Manufacturing (Fab & Mfg) is where your developed
               products come to life. We take your finalized designs and
               specifications to manufacture high-quality products at scale. Our
@@ -131,7 +139,9 @@ export default function FabProPage() {
                   <Wrench className='h-5 w-5 text-blue-500' />
                   Our Fabrication Services:
                 </h3>
-                <ul className='space-y-2 text-gray-700 dark:text-gray-300'>
+                <ul
+                  className={`space-y-2 ${theme === 'dark' ? 'text-gray-300' : 'text-black'}`}
+                >
                   <li className='flex items-start gap-2'>
                     <ArrowRight className='mt-1 h-4 w-4 flex-shrink-0 text-green-500' />
                     <span>
@@ -168,7 +178,9 @@ export default function FabProPage() {
                   <Shield className='h-5 w-5 text-purple-500' />
                   Why Choose Our Fab & Mfg Services?
                 </h3>
-                <ul className='space-y-2 text-gray-700 dark:text-gray-300'>
+                <ul
+                  className={`space-y-2 ${theme === 'dark' ? 'text-gray-300' : 'text-black'}`}
+                >
                   <li className='flex items-start gap-2'>
                     <ArrowRight className='mt-1 h-4 w-4 flex-shrink-0 text-purple-500' />
                     <span>Rigorous quality control at every stage</span>
@@ -207,7 +219,7 @@ export default function FabProPage() {
                     </span>
                   </div>
                   <h4 className='font-medium'>Order Review</h4>
-                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                  <p className='text-sm text-gray-700 dark:text-gray-400'>
                     Specifications validation
                   </p>
                 </div>
@@ -218,7 +230,7 @@ export default function FabProPage() {
                     </span>
                   </div>
                   <h4 className='font-medium'>Order Confirmation</h4>
-                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                  <p className='text-sm text-gray-700 dark:text-gray-400'>
                     Order approval & scheduling
                   </p>
                 </div>
@@ -229,7 +241,7 @@ export default function FabProPage() {
                     </span>
                   </div>
                   <h4 className='font-medium'>Manufacturing</h4>
-                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                  <p className='text-sm text-gray-700 dark:text-gray-400'>
                     Fabrication & assembly
                   </p>
                 </div>
@@ -240,7 +252,7 @@ export default function FabProPage() {
                     </span>
                   </div>
                   <h4 className='font-medium'>Quality Check</h4>
-                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                  <p className='text-sm text-gray-700 dark:text-gray-400'>
                     Testing & validation
                   </p>
                 </div>
@@ -251,7 +263,7 @@ export default function FabProPage() {
                     </span>
                   </div>
                   <h4 className='font-medium'>Delivery</h4>
-                  <p className='text-sm text-gray-600 dark:text-gray-400'>
+                  <p className='text-sm text-gray-700 dark:text-gray-400'>
                     Packaging & shipping
                   </p>
                 </div>
