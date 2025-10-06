@@ -56,6 +56,17 @@ export const createFabProColumns = (
       )
     },
     {
+      accessorKey: 'quantity',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Quantity' />
+      ),
+      cell: ({ row }) => {
+        const order = row.original;
+        const quantity = order.quantity || order.totalQuantity || 'N/A';
+        return <div className='font-medium'>{quantity}</div>;
+      }
+    },
+    {
       accessorKey: 'startDate',
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Start Date' />
