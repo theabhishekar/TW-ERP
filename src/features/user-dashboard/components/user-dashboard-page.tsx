@@ -79,7 +79,7 @@ export default function UserDashboardPage() {
   };
 
   return (
-    <PageContainer scrollable>
+    <PageContainer scrollable={false}>
       <div className='w-full space-y-6'>
         {/* Header */}
         <div className='flex items-center justify-between'>
