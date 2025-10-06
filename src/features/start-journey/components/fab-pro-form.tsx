@@ -1056,7 +1056,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     Done
                   </>
                 ) : (
-                  'Add New Part'
+                  'Add Part'
                 )}
               </Button>
 

@@ -181,7 +181,6 @@ function PartDetailsModal({
                   onChange={(e) =>
                     handleUpdate('processVendor', e.target.value)
                   }
-                  placeholder='CNC Milling'
                   required
                 />
               </div>
@@ -249,7 +248,6 @@ function PartDetailsModal({
                     onChange={(e) =>
                       handleUpdate('packagingRequirements', e.target.value)
                     }
-                    placeholder='Standard, Custom protective packaging, Labeling etc.'
                     rows={3}
                   />
                 </div>
@@ -265,7 +263,6 @@ function PartDetailsModal({
                     onChange={(e) =>
                       handleUpdate('specialCertifications', e.target.value)
                     }
-                    placeholder='ISO, RoHS, UL, etc'
                     rows={3}
                   />
                 </div>
@@ -925,14 +922,14 @@ export default function AssemblyFormWithPopup({
                     gridTemplateColumns: 'repeat(6, minmax(120px, 1fr))'
                   }}
                 >
-                  <div className='text-xs font-semibold'>#</div>
+                  <div className='text-xs font-semibold'>Serial No.</div>
                   <div className='text-xs font-semibold'>Item No.</div>
                   <div className='text-xs font-semibold'>Material</div>
                   <div className='text-xs font-semibold'>Part Name</div>
                   <div className='text-xs font-semibold'>
                     Part Description/ Specifications
                   </div>
-                  <div className='text-xs font-semibold'>Actions</div>
+                  <div className='text-xs font-semibold'></div>
                 </div>
 
                 {/* Table Rows */}
@@ -956,7 +953,6 @@ export default function AssemblyFormWithPopup({
                         onChange={(e) =>
                           updateItem(item.id, 'itemNo', e.target.value)
                         }
-                        placeholder='V1-SA01'
                         className='text-sm'
                       />
                     </div>
@@ -968,7 +964,6 @@ export default function AssemblyFormWithPopup({
                         onChange={(e) =>
                           updateItem(item.id, 'material', e.target.value)
                         }
-                        placeholder='Steel, Aluminum, etc.'
                         className='text-sm'
                       />
                     </div>
@@ -980,7 +975,6 @@ export default function AssemblyFormWithPopup({
                         onChange={(e) =>
                           updateItem(item.id, 'partName', e.target.value)
                         }
-                        placeholder='Ball Valve 12mm'
                         className='text-sm'
                         required
                       />
@@ -993,7 +987,6 @@ export default function AssemblyFormWithPopup({
                         onChange={(e) =>
                           updateItem(item.id, 'partDescription', e.target.value)
                         }
-                        placeholder='Description'
                         className='text-sm'
                       />
                     </div>

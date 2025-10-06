@@ -95,7 +95,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
     {
       title: 'Basic Info',
       columns: [
-        '#',
+        'serialNo',
         'itemNo',
         'categorySubAssembly',
         'partName',
@@ -588,7 +588,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                   >
                     {currentGroup.columns.map((column) => (
                       <div key={column} className='text-xs font-semibold'>
-                        {column === '#' && '#'}
+                        {column === 'serialNo' && 'Serial No.'}
                         {column === 'itemNo' && 'Item No.'}
                         {column === 'categorySubAssembly' &&
                           'Category / Sub-Assembly'}
@@ -604,7 +604,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                         {column === 'advanced' && 'Advanced'}
                       </div>
                     ))}
-                    <div className='text-xs font-semibold'>Actions</div>
+                    <div className='text-xs font-semibold'></div>
                   </div>
 
                   {/* Table Rows */}
@@ -618,7 +618,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                     >
                       {currentGroup.columns.map((column) => (
                         <div key={column} className='space-y-1'>
-                          {column === '#' && (
+                          {column === 'serialNo' && (
                             <div className='text-center text-sm font-medium'>
                               {index + 1}
                             </div>

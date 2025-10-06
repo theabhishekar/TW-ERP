@@ -1076,9 +1076,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
                 {/* Testing Usage */}
                 <div className='space-y-3'>
-                  <Label>
-                    How will testing results be used? (Single choice) *
-                  </Label>
+                  <Label>How will testing results be used? *</Label>
                   <RadioGroup
                     value={formData.testingUsage}
                     onValueChange={(value) =>

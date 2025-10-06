@@ -66,7 +66,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
   const columnGroups = [
     {
       title: 'Basic Info',
-      columns: ['#', 'itemNo', 'categorySubAssembly', 'partNo']
+      columns: ['serialNo', 'itemNo', 'categorySubAssembly', 'partNo']
     },
     {
       title: 'Part Details',
@@ -205,7 +205,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
               <div className='bg-muted/50 mb-4 grid grid-cols-5 gap-2 rounded-t-lg border-b p-2 pb-2'>
                 {currentGroup.columns.map((column) => (
                   <div key={column} className='text-sm font-semibold'>
-                    {column === '#' && '#'}
+                    {column === 'serialNo' && 'Serial No.'}
                     {column === 'itemNo' && 'Item No.'}
                     {column === 'categorySubAssembly' &&
                       'Category / Sub-Assembly'}
@@ -217,7 +217,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                     {column === 'processVendor' && 'Process / Vendor'}
                   </div>
                 ))}
-                <div className='text-sm font-semibold'>Actions</div>
+                <div className='text-sm font-semibold'></div>
               </div>
 
               {/* Table Rows */}
@@ -228,7 +228,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                 >
                   {currentGroup.columns.map((column) => (
                     <div key={column} className='space-y-1'>
-                      {column === '#' && (
+                      {column === 'serialNo' && (
                         <div className='text-center text-sm font-medium'>
                           {index + 1}
                         </div>
@@ -240,7 +240,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                           onChange={(e) =>
                             updateItem(item.id, 'itemNo', e.target.value)
                           }
-                          placeholder='V1-SA01'
                           className='text-sm'
                         />
                       )}
@@ -255,7 +254,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                               e.target.value
                             )
                           }
-                          placeholder='Category'
                           className='text-sm'
                         />
                       )}
@@ -266,7 +264,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                           onChange={(e) =>
                             updateItem(item.id, 'partNo', e.target.value)
                           }
-                          placeholder='BMGF V1 - P01'
                           className='text-sm'
                           required
                         />
@@ -278,7 +275,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                           onChange={(e) =>
                             updateItem(item.id, 'partName', e.target.value)
                           }
-                          placeholder='Ball Valve 12mm Barb'
                           className='text-sm'
                           required
                         />
@@ -294,7 +290,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                               e.target.value
                             )
                           }
-                          placeholder='Description'
                           className='text-sm'
                         />
                       )}
@@ -336,7 +331,6 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                           onChange={(e) =>
                             updateItem(item.id, 'processVendor', e.target.value)
                           }
-                          placeholder='CNC Milling'
                           className='text-sm'
                           required
                         />
@@ -367,7 +361,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                   className='flex items-center gap-2'
                 >
                   <Plus className='h-4 w-4' />
-                  Add Row
+                  Add Part
                 </Button>
               </div>
             </div>
