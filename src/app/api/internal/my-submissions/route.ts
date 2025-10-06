@@ -76,7 +76,7 @@ export async function GET() {
           createdAt: project.createdAt,
           formData: project.formData
         })),
-      // Include all orders (which represent FAB & PRO submissions)
+      // Include all orders (which represent FAB & MFG submissions)
       ...orders.map((order) => ({
         id: order.id,
         type: 'ORDER',

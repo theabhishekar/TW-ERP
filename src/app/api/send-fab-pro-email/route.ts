@@ -9,25 +9,25 @@ export const maxDuration = 300; // 5 minutes timeout
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('FAB & PRO Email API: Starting request processing');
+    console.log('FAB & MFG Email API: Starting request processing');
 
     // Get current user
     const currentUser = await getCurrentUser();
     if (!currentUser) {
-      console.log('FAB & PRO Email API: No current user found');
+      console.log('FAB & MFG Email API: No current user found');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    console.log('FAB & PRO Email API: Current user found:', currentUser.id);
+    console.log('FAB & MFG Email API: Current user found:', currentUser.id);
 
     const body = await request.json();
     const { formData, linkData } = body;
 
-    console.log('FAB & PRO Email API: Has link data:', !!linkData);
+    console.log('FAB & MFG Email API: Has link data:', !!linkData);
 
     // Validate required fields
     if (!formData) {
-      console.log('FAB & PRO Email API: Missing required fields');
+      console.log('FAB & MFG Email API: Missing required fields');
       return NextResponse.json(
         { error: 'Missing required field: formData' },
         { status: 400 }
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     // Validate email configuration
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.error('FAB & PRO Email API: Email configuration missing');
+      console.error('FAB & MFG Email API: Email configuration missing');
       return NextResponse.json(
         { error: 'Email service not configured' },
         { status: 500 }
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Get user and CRM intake data
-    console.log('FAB & PRO Email API: Fetching user data from database');
+    console.log('FAB & MFG Email API: Fetching user data from database');
     const user = await db.user.findUnique({
       where: { id: currentUser.id },
       include: {
@@ -53,13 +53,13 @@ export async function POST(request: NextRequest) {
     });
 
     if (!user) {
-      console.log('FAB & PRO Email API: User not found in database');
+      console.log('FAB & MFG Email API: User not found in database');
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    console.log('FAB & PRO Email API: User email:', user.email);
+    console.log('FAB & MFG Email API: User email:', user.email);
     console.log(
-      'FAB & PRO Email API: CRM intake email:',
+      'FAB & MFG Email API: CRM intake email:',
       user.crmIntake?.email
     );
 
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     }
 
     console.log(
-      'FAB & PRO Email API: Sending FAB & PRO form email with drive links'
+      'FAB & MFG Email API: Sending FAB & MFG form email with drive links'
     );
     const emailResult = await sendFabProFormEmail(
       formData,
@@ -87,15 +87,15 @@ export async function POST(request: NextRequest) {
       user,
       user.crmIntake
     );
-    console.log('FAB & PRO Email API: Email sent successfully');
+    console.log('FAB & MFG Email API: Email sent successfully');
 
     return NextResponse.json({
       success: true,
-      message: 'FAB & PRO form email sent successfully',
+      message: 'FAB & MFG form email sent successfully',
       emailSentTo: emailResult.email
     });
   } catch (error) {
-    console.error('FAB & PRO Email API: Error occurred:', error);
+    console.error('FAB & MFG Email API: Error occurred:', error);
 
     // Provide more specific error information
     let errorMessage = 'Failed to send email';
@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    console.error('FAB & PRO Email API: Detailed error:', errorDetails);
+    console.error('FAB & MFG Email API: Detailed error:', errorDetails);
 
     return NextResponse.json(
       {

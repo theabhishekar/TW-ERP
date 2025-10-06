@@ -55,7 +55,7 @@ export default function FormIntegrationDemo() {
       },
       'Sample Fab Order'
     );
-    toast.success('Fab & Pro Order added to dashboard!');
+    toast.success('Fab & Mfg Order added to dashboard!');
     setFabProFormData({
       quantity: '',
       materialType: '',
@@ -122,7 +122,7 @@ export default function FormIntegrationDemo() {
       {/* Fab Pro Form Demo */}
       <Card>
         <CardHeader>
-          <CardTitle>Add Fab & Pro Order (Demo)</CardTitle>
+          <CardTitle>Add Fab & Mfg Order (Demo)</CardTitle>
         </CardHeader>
         <CardContent className='space-y-4'>
           <div>
@@ -171,7 +171,7 @@ export default function FormIntegrationDemo() {
           </div>
 
           <Button onClick={handleFabProSubmit} className='w-full'>
-            Add Fab & Pro Order
+            Add Fab & Mfg Order
           </Button>
         </CardContent>
       </Card>

@@ -88,7 +88,7 @@ export default function UserDashboardPage() {
               Welcome{user?.firstName ? `, ${user.firstName}` : ''}
             </h1>
             <p className='text-muted-foreground'>
-              Track your PD projects and Fab & Pro orders in one place
+              Track your PD projects and Fab & Mfg orders in one place
             </p>
           </div>
           <div className='flex items-center gap-2'>

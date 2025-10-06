@@ -61,7 +61,7 @@ export async function GET() {
 
     console.log(`Found ${projects.length} projects in database`);
 
-    // Fetch all Fab & Pro orders
+    // Fetch all Fab & MFG orders
     const orders = await db.order.findMany({
       orderBy: { createdAt: 'desc' },
       include: {

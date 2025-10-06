@@ -121,7 +121,7 @@ export default function ClientRecordsPage({
         <div>
           <h1 className='text-3xl font-bold'>Client Records</h1>
           <p className='text-muted-foreground'>
-            View all client PD projects and Fab & Pro orders
+            View all client PD projects and Fab & Mfg orders
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export default function ClientRecordsPage({
             className='flex items-center gap-2'
           >
             <Package className='h-4 w-4' />
-            Fab & Pro
+            Fab & Mfg
             <Badge variant='secondary' className='ml-2'>
               {fabProOrders.length}
             </Badge>
@@ -161,7 +161,7 @@ export default function ClientRecordsPage({
               ) : (
                 <>
                   <Package className='h-5 w-5' />
-                  Fab & Pro Records
+                  Fab & Mfg Records
                 </>
               )}
             </CardTitle>

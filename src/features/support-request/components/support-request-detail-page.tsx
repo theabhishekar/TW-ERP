@@ -215,7 +215,7 @@ export default function SupportRequestDetailPage({ requestId }: Props) {
                         {request.relatedRecordType === 'PROJECT' ||
                         request.title.includes('Project')
                           ? 'PD'
-                          : 'FAB & PRO'}
+                          : 'FAB & MFG'}
                       </Badge>
                     </div>
                   </div>

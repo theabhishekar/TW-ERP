@@ -50,7 +50,7 @@ export default function Header() {
           <span className='hidden sm:inline'>
             New Fabrication & Manufacturing
           </span>
-          <span className='sm:hidden'>Fab & Pro</span>
+          <span className='sm:hidden'>Fab & Mfg</span>
         </Link>
       </div>
 

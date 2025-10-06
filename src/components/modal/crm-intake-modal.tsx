@@ -24,7 +24,9 @@ export default function CRMIntakeModal({
   journeyType
 }: CRMIntakeModalProps) {
   const journeyName =
-    journeyType === 'PD' ? 'Product Development' : 'Fabrication & Production';
+    journeyType === 'PD'
+      ? 'Product Development'
+      : 'Fabrication & Manufacturing';
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

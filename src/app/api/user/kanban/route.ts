@@ -70,7 +70,7 @@ export async function GET() {
 
     console.log(`Found ${projects.length} projects for user ${user.id}`);
 
-    // Fetch user's Fab & Pro orders
+    // Fetch user's Fab & MFG orders
     const orders = await db.order.findMany({
       where: {
         userId: user.id

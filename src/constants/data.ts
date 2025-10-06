@@ -36,7 +36,7 @@ export const navItems: NavItem[] = [
     icon: 'rocket',
     shortcut: ['s', 'j'],
     isActive: false,
-    hidden: true, // Hide from navigation since we now have separate PD and Fab & Pro buttons
+    hidden: true, // Hide from navigation since we now have separate PD and Fab & MFG buttons
     items: [] // No child items
   },
   {

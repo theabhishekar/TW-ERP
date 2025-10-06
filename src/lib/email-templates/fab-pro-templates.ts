@@ -1,4 +1,4 @@
-// Email templates for FAB & PRO forms
+// Email templates for FAB & MFG forms
 
 interface FabProFormData {
   partName: string;
@@ -162,7 +162,7 @@ const createBaseEmailTemplate = (
         ${content}
         <div class="footer">
             <p><strong>T-Works Foundation</strong></p>
-            <p>This is an automated email containing the client's FAB & PRO form submission for review.</p>
+            <p>This is an automated email containing the client's FAB & MFG form submission for review.</p>
         </div>
     </div>
 </body>
@@ -189,7 +189,7 @@ const createSection = (
 </div>
 `;
 
-// FAB & PRO FORM EMAIL TEMPLATE
+// FAB & MFG FORM EMAIL TEMPLATE
 export const createFabProFormEmail = (
   formData: FabProFormData,
   driveLinks?: {
@@ -296,8 +296,8 @@ export const createFabProFormEmail = (
   const content = sections.join('');
 
   return createBaseEmailTemplate(
-    'FAB & PRO Form Submission Review',
-    'Fabrication & Production Requirements',
+    'FAB & MFG Form Submission Review',
+    'Fabrication & Manufacturing Requirements',
     content
   );
 };

@@ -108,7 +108,7 @@ export async function POST() {
 
     return NextResponse.json(
       {
-        message: 'Sample Fab & Pro order created successfully',
+        message: 'Sample Fab & MFG order created successfully',
         order: {
           id: order.id,
           orderNumber: order.orderNumber,

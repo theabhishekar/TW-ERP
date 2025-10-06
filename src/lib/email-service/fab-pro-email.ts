@@ -12,7 +12,7 @@ const getClientEmail = (user: any, crmIntake: any): string => {
   return crmIntake?.email || user?.email || '';
 };
 
-// Send FAB & PRO Form Email with Drive Links
+// Send FAB & MFG Form Email with Drive Links
 export const sendFabProFormEmail = async (
   formData: any,
   driveLinks: {
@@ -49,20 +49,20 @@ export const sendFabProFormEmail = async (
 
     // Generate email content
     const htmlContent = createFabProFormEmail(formData, linkInfo);
-    const textContent = `FAB & PRO Form Submission Review for ${formData.partName}\n\nPlease find the detailed form submission review with drive links in this email.`;
+    const textContent = `FAB & MFG Form Submission Review for ${formData.partName}\n\nPlease find the detailed form submission review with drive links in this email.`;
 
     // Send email without attachments (using drive links instead)
     await sendEmail(
       clientEmail,
-      `FAB & PRO Form Submission - ${formData.partName}`,
+      `FAB & MFG Form Submission - ${formData.partName}`,
       textContent,
       htmlContent
     );
 
-    console.log(`FAB & PRO form email sent to ${clientEmail}`);
+    console.log(`FAB & MFG form email sent to ${clientEmail}`);
     return { success: true, email: clientEmail };
   } catch (error) {
-    console.error('Failed to send FAB & PRO form email:', error);
+    console.error('Failed to send FAB & MFG form email:', error);
     throw error;
   }
 };

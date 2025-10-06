@@ -119,7 +119,7 @@ export default function AdminKanbanViewPage() {
             <div>
               <Heading
                 title='Admin Kanban Board'
-                description='Manage all PD projects and Fab & Pro orders by drag and drop'
+                description='Manage all PD projects and Fab & Mfg orders by drag and drop'
               />
             </div>
             <div className='flex items-center gap-2'>
@@ -156,7 +156,7 @@ export default function AdminKanbanViewPage() {
             </Badge>
           </div>
           <div className='flex items-center gap-2'>
-            <span className='text-sm font-medium'>Fab & Pro:</span>
+            <span className='text-sm font-medium'>Fab & Mfg:</span>
             <Badge
               variant='outline'
               className='border-green-200 bg-green-50 text-green-700'
@@ -196,7 +196,7 @@ export default function AdminKanbanViewPage() {
             onClick={() => setActiveView('FAB_PRO')}
             className='rounded-b-none'
           >
-            Fab & Pro Orders
+            Fab & Mfg Orders
             <Badge variant='secondary' className='ml-2'>
               {stats.fabProCount}
             </Badge>

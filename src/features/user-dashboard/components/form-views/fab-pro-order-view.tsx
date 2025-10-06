@@ -338,9 +338,12 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
         <div className='flex items-center justify-between'>
           <div>
             <h1 className='text-3xl font-bold'>
-              Fabrication & Prototyping Order
+              Fabrication & Manufacturing Order
             </h1>
             <p className='text-muted-foreground'>
+              This order covers all requirements for fabrication and
+              manufacturing processes.
+              <br />
               Order ID: {orderData.orderId}
             </p>
           </div>

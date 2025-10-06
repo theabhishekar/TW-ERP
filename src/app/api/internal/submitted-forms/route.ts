@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
     // Transform orders to unified format
     const orderForms = orders.map((order) => ({
       id: order.id,
-      title: (order.orderData as any)?.orderName || 'FAB & PRO Order',
+      title: (order.orderData as any)?.orderName || 'FAB & MFG Order',
       type: 'ORDER' as const,
       serviceType: order.serviceType,
       status: order.status,

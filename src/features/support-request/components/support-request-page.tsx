@@ -484,7 +484,7 @@ export default function SupportRequestPage() {
                       {request.relatedRecordType === 'PROJECT' ||
                       request.title.includes('Project')
                         ? 'PD'
-                        : 'FAB & PRO'}
+                        : 'FAB & MFG'}
                     </Badge>
                   </td>
                   <td

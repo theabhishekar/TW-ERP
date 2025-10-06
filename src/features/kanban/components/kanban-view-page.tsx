@@ -62,7 +62,7 @@ export default function KanbanViewPage() {
             onClick={() => setActiveView('FAB_PRO')}
             className='rounded-b-none'
           >
-            FAB & PRO
+            FAB & MFG
           </Button>
         </div>
 

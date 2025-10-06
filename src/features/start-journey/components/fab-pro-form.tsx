@@ -166,9 +166,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       // Send email with drive links
       await sendFabProFormEmailViaAPI(formData, driveLinks);
       emailSent = true;
-      console.log('FAB & PRO form email sent successfully');
+      console.log('Part form email sent successfully');
     } catch (error) {
-      console.error('Failed to send FAB & PRO form email:', error);
+      console.error('Failed to send Part form email:', error);
 
       // Check if it's a critical error that should stop submission
       const errorMessage =
@@ -403,9 +403,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           <ArrowLeft className='h-4 w-4' />
         </Button>
         <div>
-          <h1 className='text-3xl font-bold'>
-            Review Your FAB & PRO Submission
-          </h1>
+          <h1 className='text-3xl font-bold'>Review Your Part Submission</h1>
           <p className='text-muted-foreground'>
             Please review your answers before final submission
           </p>
@@ -614,7 +612,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
           Cancel
         </Button>
         <Button onClick={handleFinalSubmit} disabled={isSubmitting} size='lg'>
-          {isSubmitting ? 'Submitting...' : 'Submit FAB & PRO Form'}
+          {isSubmitting ? 'Submitting...' : 'Submit Part Form'}
         </Button>
       </div>
     </div>
@@ -638,9 +636,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               <ArrowLeft className='h-4 w-4' />
             </Button>
             <div>
-              <h1 className='text-3xl font-bold'>FAB & PRO Form</h1>
+              <h1 className='text-3xl font-bold'>Part Form</h1>
               <p className='text-muted-foreground'>
-                Fabrication & Production Requirements
+                Fabrication & Manufacturing Requirements
               </p>
             </div>
           </div>
@@ -685,7 +683,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       engineeringDesign: value
                     }))
                   }
-                  description='Required - Provide Google Drive link to engineering design files.'
                   required
                 />
 
@@ -778,7 +775,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       onChange={(value) =>
                         setDriveLinks((prev) => ({ ...prev, drawing2d: value }))
                       }
-                      description='Required when QC verification is "Yes".'
                       required
                     />
                   </>
@@ -819,10 +815,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         }
                         placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
                       />
-                      <p className='text-muted-foreground text-xs'>
-                        Optional - specify if you have specific grade
-                        requirements
-                      </p>
                     </div>
 
                     {/* Post Processing */}
@@ -849,7 +841,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       onChange={(value) =>
                         setDriveLinks((prev) => ({ ...prev, advanced: value }))
                       }
-                      description='Optional - Provide Google Drive link to additional documentation.'
                     />
 
                     {/* Recommended Process Flow Table */}
@@ -906,9 +897,6 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         <Plus className='h-4 w-4' />
                         <span>Add Step</span>
                       </Button>
-                      <p className='text-muted-foreground text-xs'>
-                        Optional - Describe the step-by-step fabrication process
-                      </p>
                     </div>
                   </>
                 )}
@@ -960,7 +948,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       size='lg'
                       disabled={!formData.agreeToDisclaimer}
                     >
-                      Submit FAB & PRO Form
+                      Submit Part Form
                     </Button>
                   </div>
                 )}
@@ -1138,7 +1126,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                                 record.driveLinks
                               );
                               console.log(
-                                `FAB & PRO email sent for part: ${record.formData.partName}`
+                                `FAB & MFG email sent for part: ${record.formData.partName}`
                               );
                             } catch (emailError) {
                               console.error(
@@ -1368,7 +1356,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               <Card>
                 <CardHeader>
                   <div className='flex items-center justify-between'>
-                    <CardTitle>New FAB & PRO Form</CardTitle>
+                    <CardTitle>New Part Form</CardTitle>
                     <Button
                       onClick={() => setShowAdvanceForm(false)}
                       variant='outline'
@@ -1383,11 +1371,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     Fill out this advanced form for additional parts or
                     specifications.
                   </p>
-                  {/* This would be the new FAB & PRO form - for now showing placeholder */}
+                  {/* This would be the new Part form - for now showing placeholder */}
                   <div className='rounded-lg border-2 border-dashed border-gray-300 p-8 text-center'>
-                    <h3 className='mb-2 text-lg font-medium'>
-                      New FAB & PRO Form
-                    </h3>
+                    <h3 className='mb-2 text-lg font-medium'>New Part Form</h3>
                     <p className='text-muted-foreground'>
                       Advanced form content would go here. This could be the
                       same form structure or an enhanced version with additional

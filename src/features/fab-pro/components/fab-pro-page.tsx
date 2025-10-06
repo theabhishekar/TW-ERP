@@ -79,19 +79,20 @@ export default function FabProPage() {
           </Link>
         </div>
 
-        {/* Main FAB & PRO Button */}
+        {/* Main FAB & MFG Button */}
         <div className='text-center'>
           <div className='mb-6 inline-flex h-32 w-32 items-center justify-center rounded-full bg-green-100 dark:bg-green-900'>
             <div className='text-2xl font-bold text-green-600 dark:text-green-400'>
-              FAB & PRO
+              FAB & MFG
             </div>
           </div>
           <h1 className='mb-4 text-4xl font-bold text-gray-900 dark:text-gray-100'>
-            Fabrication & Production
+            Fabrication & Manufacturing
           </h1>
           <p className='mx-auto max-w-2xl text-xl text-gray-600 dark:text-gray-300'>
             Transform your validated designs into high-quality manufactured
-            products with our comprehensive fabrication and production services
+            products with our comprehensive fabrication and manufacturing
+            services
           </p>
 
           {/* Action Button */}
@@ -102,7 +103,7 @@ export default function FabProPage() {
               onClick={handleFabProClick}
             >
               <Wrench className='mr-3 h-6 w-6' />
-              Fabrication & Production
+              Fabrication & Manufacturing
             </Button>
           </div>
         </div>
@@ -112,12 +113,12 @@ export default function FabProPage() {
           <CardHeader>
             <CardTitle className='flex items-center gap-2 text-2xl'>
               <Factory className='h-6 w-6 text-green-600' />
-              What is Fabrication & Production?
+              What is Fabrication & Manufacturing?
             </CardTitle>
           </CardHeader>
           <CardContent className='space-y-4'>
             <p className='leading-relaxed text-gray-700 dark:text-gray-300'>
-              Fabrication & Production (Fab & Pro) is where your developed
+              Fabrication & Manufacturing (Fab & Mfg) is where your developed
               products come to life. We take your finalized designs and
               specifications to manufacture high-quality products at scale. Our
               end-to-end manufacturing process ensures quality, efficiency, and
@@ -165,7 +166,7 @@ export default function FabProPage() {
               <div className='space-y-4'>
                 <h3 className='flex items-center gap-2 text-lg font-semibold'>
                   <Shield className='h-5 w-5 text-purple-500' />
-                  Why Choose Our Fab & Pro Services?
+                  Why Choose Our Fab & Mfg Services?
                 </h3>
                 <ul className='space-y-2 text-gray-700 dark:text-gray-300'>
                   <li className='flex items-start gap-2'>
@@ -175,7 +176,7 @@ export default function FabProPage() {
                   <li className='flex items-start gap-2'>
                     <ArrowRight className='mt-1 h-4 w-4 flex-shrink-0 text-purple-500' />
                     <span>
-                      Scalable production from prototypes to mass production
+                      Scalable manufacturing from prototypes to mass production
                     </span>
                   </li>
                   <li className='flex items-start gap-2'>
@@ -196,7 +197,7 @@ export default function FabProPage() {
             <div className='mt-8 rounded-lg bg-gray-50 p-6 dark:bg-gray-800'>
               <h3 className='mb-4 flex items-center gap-2 text-lg font-semibold'>
                 <Clock className='h-5 w-5 text-orange-500' />
-                Our Production Process:
+                Our Manufacturing Process:
               </h3>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-5'>
                 <div className='text-center'>
@@ -227,9 +228,9 @@ export default function FabProPage() {
                       3
                     </span>
                   </div>
-                  <h4 className='font-medium'>Production</h4>
+                  <h4 className='font-medium'>Manufacturing</h4>
                   <p className='text-sm text-gray-600 dark:text-gray-400'>
-                    Manufacturing & assembly
+                    Fabrication & assembly
                   </p>
                 </div>
                 <div className='text-center'>

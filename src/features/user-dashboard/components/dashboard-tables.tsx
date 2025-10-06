@@ -245,7 +245,7 @@ export default function DashboardTables() {
             className='flex items-center gap-2'
           >
             <Package className='h-4 w-4' />
-            Fab & Pro Orders
+            Fab & Mfg Orders
             <Badge variant='secondary' className='ml-2'>
               {fabProOrders.length}
             </Badge>
@@ -319,7 +319,7 @@ export default function DashboardTables() {
             ) : (
               <>
                 <Package className='h-5 w-5' />
-                Fab & Pro Orders
+                Fab & Mfg Orders
               </>
             )}
           </CardTitle>

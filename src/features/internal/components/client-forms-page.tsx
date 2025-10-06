@@ -128,8 +128,8 @@ const formTypes: FormType[] = [
   },
   {
     id: 'fab-pro',
-    name: 'Fabrication & Production (FAB & PRO)',
-    description: 'Create fabrication and production orders',
+    name: 'Fabrication & Manufacturing (FAB & MFG)',
+    description: 'Create fabrication and manufacturing orders',
     icon: <FileText className='h-6 w-6' />
   },
   {
@@ -364,7 +364,7 @@ export default function ClientFormsPage() {
       case 'production-ready':
         return <ProductionReadyFormView formData={enhancedFormData} />;
       case 'fab-pro':
-        // For FAB & PRO orders, we need to format the data according to FabProOrderView expectations
+        // For FAB & MFG orders, we need to format the data according to FabProOrderView expectations
         const orderData = {
           orderId: viewSubmission.number,
           orderName: viewSubmission.title,
@@ -572,12 +572,12 @@ export default function ClientFormsPage() {
                 try {
                   await submitFabProOrderForUser(data, selectedUser.id);
                   toast.success(
-                    `FAB & PRO form submitted successfully for ${selectedUser.firstName} ${selectedUser.lastName}!`
+                    `FAB & MFG form submitted successfully for ${selectedUser.firstName} ${selectedUser.lastName}!`
                   );
                   handleBackToUserSelection();
                 } catch (error) {
-                  console.error('Error submitting FAB & PRO form:', error);
-                  toast.error('Failed to submit FAB & PRO form');
+                  console.error('Error submitting FAB & MFG form:', error);
+                  toast.error('Failed to submit FAB & MFG form');
                 }
               }}
             />
@@ -738,15 +738,15 @@ export default function ClientFormsPage() {
                       try {
                         await submitFabProOrderForUser(data, selectedUser.id);
                         toast.success(
-                          `FAB & PRO form submitted successfully for ${selectedUser.firstName} ${selectedUser.lastName}!`
+                          `FAB & MFG form submitted successfully for ${selectedUser.firstName} ${selectedUser.lastName}!`
                         );
                         handleBackToUserSelection();
                       } catch (error) {
                         console.error(
-                          'Error submitting FAB & PRO form:',
+                          'Error submitting FAB & MFG form:',
                           error
                         );
-                        toast.error('Failed to submit FAB & PRO form');
+                        toast.error('Failed to submit FAB & MFG form');
                       }
                     }}
                   />

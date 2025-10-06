@@ -1,4 +1,4 @@
-// Utility functions for handling drive links in FAB & PRO form emails
+// Utility functions for handling drive links in FAB & MFG form emails
 
 // Validate drive link URL
 export const validateDriveLink = (url: string): boolean => {
@@ -25,7 +25,7 @@ export const processDriveLinks = (driveLinks: { [key: string]: string }) => {
   return processedLinks;
 };
 
-// Send FAB & PRO form email via API with drive links
+// Send FAB & MFG form email via API with drive links
 export const sendFabProFormEmailViaAPI = async (
   formData: any,
   driveLinks?: { [key: string]: string }
@@ -60,7 +60,7 @@ export const sendFabProFormEmailViaAPI = async (
     const result = await response.json();
     return result;
   } catch (error) {
-    console.error('Error sending FAB & PRO form email:', error);
+    console.error('Error sending FAB & MFG form email:', error);
     throw error;
   }
 };

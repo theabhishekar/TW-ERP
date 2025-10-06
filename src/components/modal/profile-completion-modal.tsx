@@ -141,7 +141,7 @@ export default function ProfileCompletionModal({
             To continue with{' '}
             {journeyType === 'PD'
               ? 'Product Development'
-              : 'Fabrication & Production'}
+              : 'Fabrication & Manufacturing'}
             , please complete your profile with the following details
           </DialogDescription>
         </DialogHeader>
@@ -263,7 +263,7 @@ export default function ProfileCompletionModal({
             Continue to{' '}
             {journeyType === 'PD'
               ? 'Product Development'
-              : 'Fabrication & Production'}
+              : 'Fabrication & Manufacturing'}
           </Button>
         </div>
       </DialogContent>

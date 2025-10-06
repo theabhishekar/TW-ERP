@@ -218,7 +218,7 @@ export default function StartJourneyPage() {
     } else if (stage === 'assembly') {
       setShowAssemblyForm(true);
     }
-    console.log(`Selected FAB & PRO stage: ${stage}`);
+    console.log(`Selected FAB & MFG stage: ${stage}`);
   };
 
   const handlePDStageSelect = (stage: PDStageType) => {
@@ -347,7 +347,7 @@ export default function StartJourneyPage() {
   };
 
   const handleFabProFormSubmit = async (data: any) => {
-    console.log('FAB & PRO form submitted:', data);
+    console.log('FAB & MFG form submitted:', data);
     console.log('Has selectedFiles:', !!data.selectedFiles);
     console.log('File data:', { selectedFiles: data.selectedFiles });
 
@@ -356,17 +356,17 @@ export default function StartJourneyPage() {
 
     try {
       if (data.selectedFiles) {
-        console.log('🔄 Processing FAB & PRO selectedFiles...');
+        console.log('🔄 Processing FAB & MFG selectedFiles...');
         selectedFiles = await convertMultipleFilesToBase64(data.selectedFiles);
-        console.log('✅ FAB & PRO selectedFiles processed:', selectedFiles);
+        console.log('✅ FAB & MFG selectedFiles processed:', selectedFiles);
       } else {
-        console.log('⚠️ No FAB & PRO selectedFiles to process');
+        console.log('⚠️ No FAB & MFG selectedFiles to process');
       }
     } catch (error) {
-      console.error('❌ FAB & PRO file processing error:', error);
+      console.error('❌ FAB & MFG file processing error:', error);
     }
 
-    console.log('📋 Final FAB & PRO processed files:', { selectedFiles });
+    console.log('📋 Final FAB & MFG processed files:', { selectedFiles });
 
     // Add to Dashboard - pass ALL form data with processed files
     await submitFabProOrder(
@@ -374,7 +374,7 @@ export default function StartJourneyPage() {
       `${data.partName || data.materialType || 'Custom'} Manufacturing Order`
     );
 
-    alert('FAB & PRO order submitted successfully and added to Dashboard!');
+    alert('FAB & MFG order submitted successfully and added to Dashboard!');
   };
 
   const handleAssemblyFormSubmit = async (data: any) => {
@@ -516,7 +516,7 @@ export default function StartJourneyPage() {
     );
   }
 
-  // Show FAB & PRO form if selected
+  // Show FAB & MFG form if selected
   if (showFabProForm) {
     return (
       <PageContainer scrollable={false}>
@@ -593,7 +593,7 @@ export default function StartJourneyPage() {
                 showPDStages
                   ? 'Product Development Journey'
                   : showFabProStages
-                    ? 'Fabrication & Production Journey'
+                    ? 'Fabrication & Manufacturing Journey'
                     : 'Start Journey'
               }
               description={
@@ -649,10 +649,10 @@ export default function StartJourneyPage() {
                 <CardContent className='flex items-center justify-center p-16'>
                   <div className='space-y-4 text-center'>
                     <div className='text-4xl font-bold text-green-600'>
-                      FAB & PRO
+                      FAB & MFG
                     </div>
                     <div className='text-muted-foreground text-lg'>
-                      Fabrication & Production
+                      Fabrication & Manufacturing
                     </div>
                     <Button
                       variant={
@@ -661,7 +661,7 @@ export default function StartJourneyPage() {
                       size='lg'
                       className='mt-4'
                     >
-                      Start FAB & PRO Journey
+                      Start FAB & MFG Journey
                     </Button>
                   </div>
                 </CardContent>
@@ -711,7 +711,7 @@ export default function StartJourneyPage() {
           </div>
         )}
 
-        {/* FAB & PRO Stages Selection */}
+        {/* FAB & MFG Stages Selection */}
         {showFabProStages && (
           <div className='mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2'>
             {/* Part Box */}
@@ -782,7 +782,7 @@ export default function StartJourneyPage() {
               <span className='text-foreground font-semibold'>
                 {selectedJourney === 'PD'
                   ? 'Product Development'
-                  : 'Fabrication & Production'}
+                  : 'Fabrication & Manufacturing'}
               </span>
             </p>
           </div>

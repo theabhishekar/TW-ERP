@@ -55,7 +55,7 @@ export async function POST(req: Request) {
           projectNumber: generateProjectNumber(
             projectFiscalYearRecord.currentProjSeq
           ),
-          title: body.orderName || 'Fab & Pro Order',
+          title: body.orderName || 'Fab & MFG Order',
           description: `Project for ${body.orderName || 'order'}`,
           userId: user.id, // Use authenticated user's ID
           serviceType: 'FABRICATION_PROTOTYPING',
