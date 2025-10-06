@@ -42,6 +42,7 @@ interface AssemblyItem {
   id: string;
   itemNo: string;
   categorySubAssembly: string;
+  material: string;
   partName: string;
   partDescription: string;
   type: 'Manufactured' | 'Bought Out';
@@ -121,6 +122,21 @@ function PartDetailsModal({
 
           {/* Part Details Form */}
           <div className='space-y-4'>
+            {/* Category / Sub-Assembly */}
+            <div className='space-y-2'>
+              <Label htmlFor='categorySubAssembly'>
+                Category / Sub-Assembly
+              </Label>
+              <Input
+                id='categorySubAssembly'
+                value={item.categorySubAssembly}
+                onChange={(e) =>
+                  handleUpdate('categorySubAssembly', e.target.value)
+                }
+                placeholder='Enter category or sub-assembly name'
+              />
+            </div>
+
             <div className='grid grid-cols-2 gap-4'>
               {/* Type */}
               <div className='space-y-2'>
@@ -209,7 +225,7 @@ function PartDetailsModal({
                 <SelectContent>
                   <SelectItem value='pcs'>Pcs</SelectItem>
                   <SelectItem value='kg'>Kg</SelectItem>
-                  <SelectItem value='m'>Meters</SelectItem>
+                  <SelectItem value='meters'>Meters</SelectItem>
                   <SelectItem value='liters'>Liters</SelectItem>
                   <SelectItem value='sets'>Sets</SelectItem>
                 </SelectContent>
@@ -289,6 +305,7 @@ export default function AssemblyFormWithPopup({
         id: '1',
         itemNo: '',
         categorySubAssembly: '',
+        material: '',
         partName: '',
         partDescription: '',
         type: 'Manufactured',
@@ -308,6 +325,7 @@ export default function AssemblyFormWithPopup({
       id: Date.now().toString(),
       itemNo: '',
       categorySubAssembly: '',
+      material: '',
       partName: '',
       partDescription: '',
       type: 'Manufactured',
@@ -431,9 +449,10 @@ export default function AssemblyFormWithPopup({
   const downloadExcelTemplate = () => {
     const headers = [
       'Item No.',
-      'Category / Sub-Assembly',
+      'Material',
       'Part Name',
       'Part Description / Specifications',
+      'Category / Sub-Assembly',
       'Type',
       'Process / Vendor',
       'Model Number',
@@ -450,9 +469,10 @@ export default function AssemblyFormWithPopup({
     // Set column widths
     worksheet['!cols'] = [
       { wch: 12 }, // Item No.
-      { wch: 20 }, // Category
+      { wch: 20 }, // Material
       { wch: 25 }, // Part Name
       { wch: 30 }, // Description
+      { wch: 25 }, // Category / Sub-Assembly
       { wch: 15 }, // Type
       { wch: 20 }, // Process/Vendor
       { wch: 18 }, // Model Number
@@ -494,21 +514,22 @@ export default function AssemblyFormWithPopup({
           )
           .map((row, index) => ({
             id: (Date.now() + index).toString(),
-            itemNo: row[0]?.toString() || '',
-            categorySubAssembly: row[1]?.toString() || '',
-            partName: row[2]?.toString() || '',
-            partDescription: row[3]?.toString() || '',
+            itemNo: row[0]?.toString() || '', // Column A: Item No.
+            material: row[1]?.toString() || '', // Column B: Material
+            partName: row[2]?.toString() || '', // Column C: Part Name
+            partDescription: row[3]?.toString() || '', // Column D: Part Description/Specifications
+            categorySubAssembly: row[4]?.toString() || '', // Column E: Category/Sub-Assembly
             type:
-              row[4]?.toString() === 'Manufactured' ||
-              row[4]?.toString() === 'Bought Out'
-                ? (row[4]?.toString() as 'Manufactured' | 'Bought Out')
-                : 'Manufactured',
-            processVendor: row[5]?.toString() || '',
-            modelNumber: row[6]?.toString() || '',
-            qty: row[7]?.toString() || '',
-            unitsForQty: row[8]?.toString() || '',
-            packagingRequirements: row[9]?.toString() || '',
-            specialCertifications: row[10]?.toString() || ''
+              row[5]?.toString() === 'Manufactured' ||
+              row[5]?.toString() === 'Bought Out'
+                ? (row[5]?.toString() as 'Manufactured' | 'Bought Out')
+                : 'Manufactured', // Column F: Type
+            processVendor: row[6]?.toString() || '', // Column G: Process/Vendor
+            modelNumber: row[7]?.toString() || '', // Column H: Model Number
+            qty: row[8]?.toString() || '', // Column I: Qty
+            unitsForQty: row[9]?.toString() || '', // Column J: Units for QTY
+            packagingRequirements: row[10]?.toString() || '', // Column K: Packaging Requirements
+            specialCertifications: row[11]?.toString() || '' // Column L: Special Certifications
           }));
 
         if (importedItems.length > 0) {
@@ -660,6 +681,14 @@ export default function AssemblyFormWithPopup({
                       </Label>
                       <p className='mt-1 font-medium'>
                         {item.itemNo || 'Not specified'}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Material
+                      </Label>
+                      <p className='mt-1 font-medium'>
+                        {item.material || 'Not specified'}
                       </p>
                     </div>
                     <div>
@@ -885,9 +914,7 @@ export default function AssemblyFormWithPopup({
                 >
                   <div className='text-xs font-semibold'>#</div>
                   <div className='text-xs font-semibold'>Item No.</div>
-                  <div className='text-xs font-semibold'>
-                    Category / Sub-Assembly
-                  </div>
+                  <div className='text-xs font-semibold'>Material</div>
                   <div className='text-xs font-semibold'>Part Name</div>
                   <div className='text-xs font-semibold'>
                     Part Description/ Specifications
@@ -921,18 +948,14 @@ export default function AssemblyFormWithPopup({
                       />
                     </div>
 
-                    {/* Category */}
+                    {/* Material */}
                     <div className='space-y-1'>
                       <Input
-                        value={item.categorySubAssembly}
+                        value={item.material}
                         onChange={(e) =>
-                          updateItem(
-                            item.id,
-                            'categorySubAssembly',
-                            e.target.value
-                          )
+                          updateItem(item.id, 'material', e.target.value)
                         }
-                        placeholder='Category'
+                        placeholder='Steel, Aluminum, etc.'
                         className='text-sm'
                       />
                     </div>

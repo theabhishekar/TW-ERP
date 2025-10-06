@@ -9,6 +9,7 @@ interface AssemblyItem {
   id: string;
   itemNo: string;
   categorySubAssembly: string;
+  material: string;
   partName: string;
   partDescription: string;
   type: 'Manufactured' | 'Bought Out';
@@ -319,6 +320,14 @@ export default function AssemblyFormView({ orderData }: AssemblyFormViewProps) {
                           </Label>
                           <p className='text-foreground mt-1 font-medium'>
                             {item.itemNo || 'Not specified'}
+                          </p>
+                        </div>
+                        <div>
+                          <Label className='text-muted-foreground font-medium'>
+                            Material
+                          </Label>
+                          <p className='text-foreground mt-1 font-medium'>
+                            {item.material || 'Not specified'}
                           </p>
                         </div>
                         <div>

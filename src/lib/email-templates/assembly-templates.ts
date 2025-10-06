@@ -39,6 +39,11 @@ export function createAssemblyFormEmail(
         <h4 style="color: #1f2937; margin: 0 0 12px 0; font-size: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 5px;">Basic Information</h4>
         
         <div style="margin-bottom: 12px;">
+          <strong style="color: #374151;">Material:</strong>
+          <span style="color: #6b7280; margin-left: 8px;">${item.material || 'Not specified'}</span>
+        </div>
+
+        <div style="margin-bottom: 12px;">
           <strong style="color: #374151;">Category / Sub-Assembly:</strong>
           <span style="color: #6b7280; margin-left: 8px;">${item.categorySubAssembly || 'Not specified'}</span>
         </div>
