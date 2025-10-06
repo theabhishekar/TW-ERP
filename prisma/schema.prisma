@@ -8,29 +8,29 @@ datasource db {
 }
 
 model User {
-  id                      String             @id @default(cuid())
-  clientId                String?            @unique
-  email                   String             @unique
-  role                    UserRole           @default(CLIENT)
-  createdAt               DateTime           @default(now())
-  updatedAt               DateTime           @updatedAt
+  id                      String                  @id @default(cuid())
+  email                   String                  @unique
+  role                    UserRole                @default(CLIENT)
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
   firstName               String?
-  isVerified              Boolean            @default(false)
+  isVerified              Boolean                 @default(false)
   lastName                String?
   password                String?
-  status                  UserStatus         @default(ACTIVE)
+  status                  UserStatus              @default(ACTIVE)
+  clientId                String?                 @unique
   crmIntake               CRMIntake?
   otpTokens               OTPToken[]
-  createdOrders           Order[]            @relation("CreatedBy")
+  createdOrders           Order[]                 @relation("CreatedBy")
   orders                  Order[]
+  reviewedProfileUpdates  ProfileUpdateRequest[]  @relation("ReviewedBy")
+  profileUpdateRequests   ProfileUpdateRequest[]
   projects                Project[]
   sessions                Session[]
-  statusChanges           StatusTransition[] @relation("StatusChangedBy")
-  supportRequestsAssigned SupportRequest[]   @relation("AssignedTo")
-  supportRequestsCreated  SupportRequest[]   @relation("RequestedBy")
+  statusChanges           StatusTransition[]      @relation("StatusChangedBy")
+  supportRequestsAssigned SupportRequest[]        @relation("AssignedTo")
+  supportRequestsCreated  SupportRequest[]        @relation("RequestedBy")
   supportComments         SupportRequestComment[] @relation("SupportCommentAuthor")
-  profileUpdateRequests   ProfileUpdateRequest[]
-  reviewedProfileUpdates  ProfileUpdateRequest[] @relation("ReviewedBy")
 }
 
 model OTPToken {
@@ -66,7 +66,6 @@ model CRMIntake {
   email              String
   phone              String
   organizationName   String?
-  gst                String?
   userType           UserType
   otherUserType      String?
   projectDescription String
@@ -78,6 +77,7 @@ model CRMIntake {
   updatedAt          DateTime        @updatedAt
   billingAddress     String
   shippingAddress    String
+  gst                String?
   canUpdate          Boolean         @default(false)
   user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   projects           Project[]
@@ -142,32 +142,32 @@ model Order {
 }
 
 model FiscalYear {
-  id              String   @id @default(cuid())
-  year            String   @unique
-  startDate       DateTime
-  endDate         DateTime
-  currentProjSeq  Int      @default(0)
-  currentOrderSeq Int      @default(0)
-  currentClientSeq Int     @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id               String   @id @default(cuid())
+  year             String   @unique
+  startDate        DateTime
+  endDate          DateTime
+  currentProjSeq   Int      @default(0)
+  currentOrderSeq  Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  currentClientSeq Int      @default(0)
 }
 
 model SupportRequest {
-  id               String                 @id @default(cuid())
-  title            String
-  description      String
-  category         String
-  priority         SupportRequestPriority @default(MEDIUM)
-  status           SupportRequestStatus   @default(OPEN)
-  requestedById    String
-  assignedToId     String?
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
-  comments         String?
-  assignedTo       User?                  @relation("AssignedTo", fields: [assignedToId], references: [id])
-  requestedBy      User                   @relation("RequestedBy", fields: [requestedById], references: [id])
-  commentMessages  SupportRequestComment[]
+  id              String                  @id @default(cuid())
+  title           String
+  description     String
+  category        String
+  priority        SupportRequestPriority  @default(MEDIUM)
+  status          SupportRequestStatus    @default(OPEN)
+  requestedById   String
+  assignedToId    String?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  comments        String?
+  assignedTo      User?                   @relation("AssignedTo", fields: [assignedToId], references: [id])
+  requestedBy     User                    @relation("RequestedBy", fields: [requestedById], references: [id])
+  commentMessages SupportRequestComment[]
 
   @@index([requestedById])
   @@index([assignedToId])
@@ -182,8 +182,8 @@ model SupportRequestComment {
   message          String
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
-  supportRequest   SupportRequest @relation(fields: [supportRequestId], references: [id], onDelete: Cascade)
   author           User           @relation("SupportCommentAuthor", fields: [authorId], references: [id])
+  supportRequest   SupportRequest @relation(fields: [supportRequestId], references: [id], onDelete: Cascade)
 
   @@index([supportRequestId])
   @@index([authorId])
@@ -191,15 +191,15 @@ model SupportRequestComment {
 }
 
 model ProfileUpdateRequest {
-  id            String                    @id @default(cuid())
-  userId        String
-  status        ProfileUpdateStatus       @default(PENDING)
-  requestedAt   DateTime                  @default(now())
-  reviewedAt    DateTime?
-  reviewedById  String?
+  id              String              @id @default(cuid())
+  userId          String
+  status          ProfileUpdateStatus @default(PENDING)
+  requestedAt     DateTime            @default(now())
+  reviewedAt      DateTime?
+  reviewedById    String?
   rejectionReason String?
-  user          User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  reviewedBy    User?                     @relation("ReviewedBy", fields: [reviewedById], references: [id])
+  reviewedBy      User?               @relation("ReviewedBy", fields: [reviewedById], references: [id])
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([status])
