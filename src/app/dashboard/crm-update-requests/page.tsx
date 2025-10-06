@@ -21,6 +21,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { User, Calendar, CheckCircle, XCircle } from 'lucide-react';
+import { showToast } from '@/lib/toast';
 
 interface ProfileUpdateRequest {
   id: string;
@@ -85,13 +86,22 @@ export default function CRMUpdateRequestsPage() {
 
       if (response.ok) {
         await fetchRequests();
-        alert('Request approved successfully!');
+        showToast.success(
+          'Request approved successfully!',
+          'The user can now update their profile.'
+        );
       } else {
-        alert('Failed to approve request');
+        showToast.error(
+          'Failed to approve request',
+          'Please try again or contact support.'
+        );
       }
     } catch (error) {
       console.error('Error approving request:', error);
-      alert('Failed to approve request');
+      showToast.error(
+        'Failed to approve request',
+        'An unexpected error occurred.'
+      );
     } finally {
       setProcessing(false);
     }
@@ -119,13 +129,22 @@ export default function CRMUpdateRequestsPage() {
         setShowRejectDialog(false);
         setSelectedRequest(null);
         setRejectionReason('');
-        alert('Request rejected successfully!');
+        showToast.success(
+          'Request rejected successfully!',
+          'The user has been notified of the rejection.'
+        );
       } else {
-        alert('Failed to reject request');
+        showToast.error(
+          'Failed to reject request',
+          'Please try again or contact support.'
+        );
       }
     } catch (error) {
       console.error('Error rejecting request:', error);
-      alert('Failed to reject request');
+      showToast.error(
+        'Failed to reject request',
+        'An unexpected error occurred.'
+      );
     } finally {
       setProcessing(false);
     }

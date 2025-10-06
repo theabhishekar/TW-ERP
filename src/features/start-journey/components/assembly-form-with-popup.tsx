@@ -37,6 +37,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
+import { showToast } from '@/lib/toast';
 
 interface AssemblyItem {
   id: string;
@@ -381,14 +382,18 @@ export default function AssemblyFormWithPopup({
     );
 
     if (hasEmptyFields) {
-      alert(
+      showToast.warning(
+        'Form incomplete',
         'Please fill in all required fields (Item No., Part Name, Process/Vendor, Qty, Units)'
       );
       return;
     }
 
     if (!formData.disclaimerAgreed) {
-      alert('Please agree to the disclaimer before submitting.');
+      showToast.warning(
+        'Disclaimer required',
+        'Please agree to the disclaimer before submitting.'
+      );
       return;
     }
 
@@ -422,15 +427,16 @@ export default function AssemblyFormWithPopup({
         error instanceof Error ? error.message : 'Unknown error';
 
       if (errorMessage.includes('Unauthorized')) {
-        alert('Session expired. Please log in again.');
+        showToast.error('Session expired', 'Please log in again.');
         window.location.href = '/auth/sign-in';
         setIsSubmitting(false);
         return;
       }
 
       // Optional: Show a subtle notification that email failed but form was submitted
-      alert(
-        'Note: Form submitted successfully, but email notification may have failed.'
+      showToast.info(
+        'Form submitted successfully',
+        'Email notification may have failed, but your form was processed.'
       );
 
       setCurrentStep('form');
@@ -535,13 +541,20 @@ export default function AssemblyFormWithPopup({
         if (importedItems.length > 0) {
           setFormData((prev) => ({ ...prev, items: importedItems }));
           setShowUploadModal(false);
-          alert(`Successfully imported ${importedItems.length} items!`);
+          showToast.success(
+            'Import successful',
+            `Successfully imported ${importedItems.length} items!`
+          );
         } else {
-          alert('No valid data found in the uploaded file.');
+          showToast.warning(
+            'No data found',
+            'No valid data found in the uploaded file.'
+          );
         }
       } catch (error) {
         console.error('Error parsing file:', error);
-        alert(
+        showToast.error(
+          'File read error',
           'Error reading the file. Please ensure it is a valid Excel file.'
         );
       }

@@ -13,6 +13,7 @@ import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { SupportDialog } from '@/features/user-dashboard/components/support-dialog';
 import { PDProject, FabProOrder, ProjectStatus } from '@/types/dashboard';
 
+import { showToast } from '@/lib/toast';
 interface UserProjectsAndOrdersProps {
   projects: PDProject[];
   orders: FabProOrder[];
@@ -136,14 +137,17 @@ export function UserProjectsAndOrders({
         }
 
         // Show success message (you can implement toast notifications here)
-        alert(`${itemType} status updated to ${newStatus} successfully!`);
+        showToast.success(
+          'Status updated successfully',
+          `${itemType} status updated to ${newStatus}.`
+        );
       } else {
         console.error('Failed to update status');
-        alert('Failed to update status. Please try again.');
+        showToast.error('Failed to update status', 'Please try again later.');
       }
     } catch (error) {
       console.error('Error updating status:', error);
-      alert('Error updating status. Please try again.');
+      showToast.error('Error updating status', 'An unexpected error occurred.');
     }
 
     handleCloseStatusModal();

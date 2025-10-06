@@ -30,6 +30,7 @@ import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 import { FabProPart } from '@/types/dashboard';
 
+import { showToast } from '@/lib/toast';
 interface FabProFormData {
   partName: string;
   quantity: string;
@@ -127,13 +128,19 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       !formData.materialType ||
       !formData.requiresQC
     ) {
-      alert('Please fill in all required fields.');
+      showToast.warning(
+        'Form incomplete',
+        'Please fill in all required fields.'
+      );
       return;
     }
 
     // Disclaimer validation
     if (!formData.agreeToDisclaimer) {
-      alert('Please agree to the disclaimer before submitting.');
+      showToast.warning(
+        'Disclaimer required',
+        'Please agree to the disclaimer before submitting.'
+      );
       return;
     }
 
@@ -974,7 +981,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     !formData.requiresQC ||
                     !driveLinks.engineeringDesign
                   ) {
-                    alert('Please fill in all required fields.');
+                    showToast.warning(
+                      'Form incomplete',
+                      'Please fill in all required fields.'
+                    );
                     return;
                   }
 
@@ -1192,7 +1202,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                           router.push('/dashboard/user-dashboard');
                         } catch (error) {
                           console.error('Error submitting order:', error);
-                          alert('Failed to submit order. Please try again.');
+                          showToast.error(
+                            'Failed to submit order',
+                            'Please try again later.'
+                          );
                         } finally {
                           setIsSubmittingMultipleParts(false);
                         }

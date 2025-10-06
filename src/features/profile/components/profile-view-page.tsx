@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { User, Mail, Calendar, Shield, FileText } from 'lucide-react';
 import CRMViewModal from '@/components/modal/crm-view-modal';
+import { showToast } from '@/lib/toast';
 
 interface UserData {
   id: string;
@@ -111,14 +112,23 @@ export default function ProfileViewPage() {
       if (response.ok) {
         const data = await response.json();
         setUpdateRequest(data.data);
-        alert('Profile update request submitted successfully!');
+        showToast.success(
+          'Profile update request submitted successfully!',
+          'Your request is being reviewed by our team.'
+        );
       } else {
         const error = await response.json();
-        alert(error.error || 'Failed to submit request');
+        showToast.error(
+          'Failed to submit request',
+          error.error || 'Please try again later.'
+        );
       }
     } catch (error) {
       console.error('Error submitting request:', error);
-      alert('Failed to submit request');
+      showToast.error(
+        'Failed to submit request',
+        'An unexpected error occurred.'
+      );
     } finally {
       setRequestLoading(false);
     }

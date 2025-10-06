@@ -39,6 +39,7 @@ import {
   UserCheck,
   Trash2
 } from 'lucide-react';
+import { showToast } from '@/lib/toast';
 
 interface User {
   id: string;
@@ -113,10 +114,13 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         window.location.reload();
       } else {
         const error = await response.json();
-        alert(error.error || 'Failed to promote user');
+        showToast.error(
+          'Failed to promote user',
+          error.error || 'Please try again later.'
+        );
       }
     } catch (error) {
-      alert('Error promoting user');
+      showToast.error('Error promoting user', 'An unexpected error occurred.');
     } finally {
       setLoading(null);
     }
@@ -146,7 +150,10 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
 
     // Check permissions
     if (!canManageUser(currentUserWithStatus, targetUserWithStatus)) {
-      alert('You do not have permission to manage this user.');
+      showToast.error(
+        'Permission denied',
+        'You do not have permission to manage this user.'
+      );
       return;
     }
 
@@ -182,7 +189,7 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         console.log('Parsed response data:', responseData);
       } catch (parseError) {
         console.error('JSON parsing error:', parseError);
-        alert('Server returned invalid response');
+        showToast.error('Server error', 'Server returned invalid response.');
         return;
       }
 
@@ -191,11 +198,17 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         window.location.reload();
       } else {
         console.error('Error response:', responseData);
-        alert(responseData.error || `Failed to ${action} user`);
+        showToast.error(
+          `Failed to ${action} user`,
+          responseData.error || 'Please try again later.'
+        );
       }
     } catch (error) {
       console.error(`Error ${action}ing user:`, error);
-      alert(`Error ${action}ing user`);
+      showToast.error(
+        `Error ${action}ing user`,
+        'An unexpected error occurred.'
+      );
     } finally {
       setLoading(null);
     }
@@ -225,7 +238,10 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
 
     // Check permissions
     if (!canDeleteUser(currentUserWithStatus, targetUserWithStatus)) {
-      alert('You do not have permission to delete this user.');
+      showToast.error(
+        'Permission denied',
+        'You do not have permission to delete this user.'
+      );
       return;
     }
 
@@ -256,20 +272,26 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
         responseData = JSON.parse(rawResponse);
       } catch (parseError) {
         console.error('JSON parsing error:', parseError);
-        alert('Server returned invalid response');
+        showToast.error('Server error', 'Server returned invalid response.');
         return;
       }
 
       if (response.ok) {
-        alert('User deleted successfully');
+        showToast.success(
+          'User deleted successfully',
+          'The user and all associated data have been removed.'
+        );
         window.location.reload();
       } else {
         console.error('Error response:', responseData);
-        alert(responseData.error || 'Failed to delete user');
+        showToast.error(
+          'Failed to delete user',
+          responseData.error || 'Please try again later.'
+        );
       }
     } catch (error) {
       console.error('Error deleting user:', error);
-      alert('Error deleting user');
+      showToast.error('Error deleting user', 'An unexpected error occurred.');
     } finally {
       setLoading(null);
     }

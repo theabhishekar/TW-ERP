@@ -10,6 +10,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useFormIntegration } from '../../user-dashboard/utils/form-integration';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import CRMIntakeModal from '@/components/modal/crm-intake-modal';
+import { showToast } from '@/lib/toast';
 import IdeationForm from './ideation-form';
 import POCForm from './poc-form';
 import FabProForm from './fab-pro-form';
@@ -343,7 +344,10 @@ export default function StartJourneyPage() {
 
     await submitPDProject(completeFormData);
 
-    alert('PD Project submitted successfully and added to Dashboard!');
+    showToast.success(
+      'PD Project submitted successfully!',
+      'Your project has been added to the dashboard.'
+    );
   };
 
   const handleFabProFormSubmit = async (data: any) => {
@@ -374,7 +378,10 @@ export default function StartJourneyPage() {
       `${data.partName || data.materialType || 'Custom'} Manufacturing Order`
     );
 
-    alert('FAB & MFG order submitted successfully and added to Dashboard!');
+    showToast.success(
+      'FAB & MFG order submitted successfully!',
+      'Your order has been added to the dashboard.'
+    );
   };
 
   const handleAssemblyFormSubmit = async (data: any) => {
@@ -414,7 +421,10 @@ export default function StartJourneyPage() {
       `Assembly Order - ${data.assemblyType || 'Custom Assembly'}`
     );
 
-    alert('Assembly order submitted successfully and added to dashboard!');
+    showToast.success(
+      'Assembly order submitted successfully!',
+      'Your order has been added to the dashboard.'
+    );
   };
 
   // Only show loading state for critical user data that affects navigation

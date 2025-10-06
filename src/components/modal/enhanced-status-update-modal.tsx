@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { CheckCircle, Clock, ArrowRight, User } from 'lucide-react';
 
+import { showToast } from '@/lib/toast';
 // Prisma ProjectStatus enum values
 type ProjectStatus =
   | 'RFQ_SUBMITTED'
@@ -151,11 +152,17 @@ export default function EnhancedStatusUpdateModal({
         setNotes('');
       } else {
         const error = await response.json();
-        alert(`Failed to update status: ${error.error}`);
+        showToast.error(
+          'Failed to update status',
+          error.error || 'Please try again later.'
+        );
       }
     } catch (error) {
       console.error('Failed to update status:', error);
-      alert('Failed to update status. Please try again.');
+      showToast.error(
+        'Failed to update status',
+        'An unexpected error occurred.'
+      );
     } finally {
       setUpdating(false);
     }

@@ -23,6 +23,7 @@ import {
   type CRMIntakeFormData
 } from '@/lib/validations/crm-intake';
 import { AlertCircle } from 'lucide-react';
+import { showToast } from '@/lib/toast';
 
 const userTypeOptions = [
   { value: 'INDIVIDUAL', label: 'Individual' },
@@ -153,7 +154,10 @@ export default function CRMIntakePage() {
       }
     } catch (error) {
       console.error('Error submitting form:', error);
-      alert('Failed to submit form. Please try again.');
+      showToast.error(
+        'Failed to submit form',
+        'Please check your information and try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }

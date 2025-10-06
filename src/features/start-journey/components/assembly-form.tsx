@@ -38,6 +38,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
 
+import { showToast } from '@/lib/toast';
 interface AssemblyItem {
   id: string;
   itemNo: string;
@@ -185,7 +186,10 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
     }
 
     if (!formData.disclaimerAgreed) {
-      alert('Please agree to the disclaimer before submitting.');
+      showToast.warning(
+        'Disclaimer required',
+        'Please agree to the disclaimer before submitting.'
+      );
       return;
     }
 

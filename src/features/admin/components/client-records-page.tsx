@@ -12,6 +12,7 @@ import { createFabProColumns } from '@/features/user-dashboard/components/fab-pr
 import StatusUpdateModal from '@/components/modal/status-update-modal';
 import { PDProject, FabProOrder, ProjectStatus } from '@/types/dashboard';
 
+import { showToast } from '@/lib/toast';
 type ViewType = 'pd' | 'fab-pro';
 
 interface ClientRecordsPageProps {
@@ -80,11 +81,14 @@ export default function ClientRecordsPage({
         window.location.reload();
       } else {
         const error = await response.json();
-        alert(`Failed to update status: ${error.error}`);
+        showToast.error(
+          'Failed to update status',
+          error.error || 'Please try again later.'
+        );
       }
     } catch (error) {
       console.error('Error updating status:', error);
-      alert('Error updating status. Please try again.');
+      showToast.error('Error updating status', 'An unexpected error occurred.');
     }
 
     handleCloseStatusModal();
