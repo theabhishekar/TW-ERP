@@ -88,7 +88,8 @@ export async function GET() {
             unitsForQty: component.unitsForQty,
             packagingRequirements: component.packagingRequirements,
             specialCertifications: component.specialCertifications,
-            isAssemblyComponent: true
+            isAssemblyComponent: true,
+            driveLinks: component.driveLinks || orderData?.driveLinks || null
           })),
           // Mark as assembly order
           isAssemblyOrder: true,
@@ -154,7 +155,8 @@ export async function GET() {
             postProcessing: orderData?.postProcessing || '',
             qcNotes: orderData?.qcNotes || '',
             processSteps: orderData?.processSteps || [],
-            files: orderData?.files || orderData?.selectedFiles || null
+            files: orderData?.files || orderData?.selectedFiles || null,
+            driveLinks: orderData?.driveLinks || null
           }
         ],
         // Include all form data from orderData JSON field
