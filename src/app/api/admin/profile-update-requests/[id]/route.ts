@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { sendEmail } from '@/lib/email';
+import {
+  getCRMUpdateApprovedEmailTemplate,
+  getCRMUpdateRejectedEmailTemplate
+} from '@/lib/email-templates/crm-update-templates';
 
 export async function PATCH(
   request: Request,
@@ -70,6 +75,28 @@ export async function PATCH(
             : 'Profile update request approved'
       }
     });
+
+    // Send email notification
+    try {
+      const userName =
+        `${updateRequest.user.firstName || ''} ${updateRequest.user.lastName || ''}`.trim() ||
+        'User';
+
+      if (action === 'approve') {
+        const { subject, text, html } =
+          getCRMUpdateApprovedEmailTemplate(userName);
+        await sendEmail(updateRequest.user.email, subject, text, html);
+      } else {
+        const { subject, text, html } = getCRMUpdateRejectedEmailTemplate(
+          userName,
+          rejectionReason
+        );
+        await sendEmail(updateRequest.user.email, subject, text, html);
+      }
+    } catch (emailError) {
+      console.error('Failed to send email notification:', emailError);
+      // Don't fail the request if email fails
+    }
 
     return NextResponse.json({ success: true, data: updatedRequest });
   } catch (error) {
