@@ -112,12 +112,6 @@ export function AdminSidebarButton() {
     },
     {
       title: 'Kanban',
-      href: '/dashboard/kanban',
-      icon: Kanban,
-      roles: ['ADMIN', 'MANAGER', 'INTERNAL_USER']
-    },
-    {
-      title: 'Super Kanban',
       href: '/admin/kanban',
       icon: Zap,
       roles: ['ADMIN', 'MANAGER', 'INTERNAL_USER']
