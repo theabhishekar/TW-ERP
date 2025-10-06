@@ -1,7 +1,6 @@
 import KBar from '@/components/kbar';
-import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { ConditionalSidebarLayout } from '@/components/layout/conditional-sidebar-layout';
 import { ClientSupportWrapper } from '@/components/client-support-wrapper';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -21,18 +20,13 @@ export default async function DashboardLayout({
 
   return (
     <KBar>
-      <SidebarProvider defaultOpen={defaultOpen}>
-        <AppSidebar />
-        <SidebarInset>
-          <div className='bg-background min-h-screen'>
-            <Header />
-            {/* page main content */}
-            <main className='flex-1'>{children}</main>
-            {/* page main content ends */}
-            <ClientSupportWrapper />
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
+      <ConditionalSidebarLayout defaultOpen={defaultOpen}>
+        <Header />
+        {/* page main content */}
+        <main className='flex-1'>{children}</main>
+        {/* page main content ends */}
+        <ClientSupportWrapper />
+      </ConditionalSidebarLayout>
     </KBar>
   );
 }

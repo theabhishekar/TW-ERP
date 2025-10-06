@@ -15,7 +15,16 @@ interface User {
 
 export function AdminSidebarButton() {
   const [user, setUser] = useState<User | null>(null);
-  const { toggleSidebar } = useSidebar();
+
+  // Safely try to get sidebar context - it might not exist for CLIENT users
+  let toggleSidebar: (() => void) | null = null;
+  try {
+    const sidebar = useSidebar();
+    toggleSidebar = sidebar.toggleSidebar;
+  } catch (error) {
+    // Sidebar context doesn't exist (probably CLIENT user)
+    console.debug('Sidebar context not available');
+  }
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -75,7 +84,7 @@ export function AdminSidebarButton() {
       variant='outline'
       size='sm'
       className='flex items-center gap-2'
-      onClick={toggleSidebar}
+      onClick={toggleSidebar || undefined}
     >
       <RoleIcon className='h-4 w-4' />
       <span className='hidden sm:inline'>{roleConfig.label}</span>
