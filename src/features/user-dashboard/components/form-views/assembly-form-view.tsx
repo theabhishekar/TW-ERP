@@ -1,9 +1,14 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { CheckCircle, Plus, ExternalLink, Copy } from 'lucide-react';
+import { formatDateForTable } from '@/lib/format';
+import { showToast } from '@/lib/toast';
+import AddOrderUpdateDialog from '@/components/modal/add-order-update-dialog';
 
 interface AssemblyItem {
   id: string;
@@ -66,6 +71,30 @@ interface AssemblyFormViewProps {
 }
 
 export default function AssemblyFormView({ orderData }: AssemblyFormViewProps) {
+  const [showAddUpdateDialog, setShowAddUpdateDialog] = useState(false);
+  const [orderUpdates, setOrderUpdates] = useState<any[]>([]);
+  const [loadingUpdates, setLoadingUpdates] = useState(true);
+
+  useEffect(() => {
+    fetchOrderUpdates();
+  }, []);
+
+  const fetchOrderUpdates = async () => {
+    try {
+      const response = await fetch(
+        `/api/order-updates?orderId=${orderData.orderId}&orderType=ASSEMBLY`
+      );
+      if (response.ok) {
+        const result = await response.json();
+        setOrderUpdates(result.data || []);
+      }
+    } catch (error) {
+      console.error('Error fetching updates:', error);
+    } finally {
+      setLoadingUpdates(false);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Not specified';
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -495,7 +524,105 @@ export default function AssemblyFormView({ orderData }: AssemblyFormViewProps) {
             </CardContent>
           </Card>
         )}
+
+        {/* New Updates Section */}
+        <Card>
+          <CardHeader>
+            <div className='flex items-center justify-between'>
+              <CardTitle className='flex items-center space-x-2'>
+                <CheckCircle className='h-5 w-5 text-green-500' />
+                <span>New Updates (if required)</span>
+              </CardTitle>
+              <Button
+                size='sm'
+                onClick={() => setShowAddUpdateDialog(true)}
+                className='flex items-center space-x-1'
+              >
+                <Plus className='h-4 w-4' />
+                <span>Add Update</span>
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {loadingUpdates ? (
+              <p className='text-muted-foreground text-sm'>
+                Loading updates...
+              </p>
+            ) : orderUpdates.length > 0 ? (
+              <div className='space-y-3'>
+                {orderUpdates.map((update) => (
+                  <div key={update.id} className='rounded-md border p-3'>
+                    <div className='flex items-start justify-between'>
+                      <div className='flex-1'>
+                        <div className='mb-2 flex items-center space-x-2'>
+                          <Badge variant='secondary' className='text-xs'>
+                            {update.user.firstName} {update.user.lastName}
+                          </Badge>
+                          <span className='text-muted-foreground text-xs'>
+                            {formatDateForTable(update.createdAt)}
+                          </span>
+                        </div>
+                        <p className='mb-2 text-sm'>{update.comment}</p>
+                        <div className='flex items-center space-x-2'>
+                          <Button
+                            size='sm'
+                            variant='link'
+                            className='h-auto p-0 text-blue-600'
+                            onClick={() =>
+                              window.open(
+                                update.driveLink,
+                                '_blank',
+                                'noopener,noreferrer'
+                              )
+                            }
+                          >
+                            <ExternalLink className='mr-1 h-3 w-3' />
+                            View shared files
+                          </Button>
+                          <Button
+                            size='sm'
+                            variant='ghost'
+                            className='h-6 w-6 p-0'
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(
+                                  update.driveLink
+                                );
+                                showToast.success(
+                                  'Copied',
+                                  'Drive link copied to clipboard'
+                                );
+                              } catch (err) {
+                                console.error('Failed to copy link:', err);
+                              }
+                            }}
+                          >
+                            <Copy className='h-3 w-3' />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className='text-muted-foreground text-sm'>
+                No additional updates have been added yet. Click "Add Update" to
+                add new drive links and comments.
+              </p>
+            )}
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Add Update Dialog */}
+      <AddOrderUpdateDialog
+        isOpen={showAddUpdateDialog}
+        onClose={() => setShowAddUpdateDialog(false)}
+        onSuccess={fetchOrderUpdates}
+        orderId={orderData.orderId}
+        orderType='ASSEMBLY'
+      />
     </div>
   );
 }

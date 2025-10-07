@@ -169,6 +169,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
               threeFunctions: projectData.threeFunctions || '',
               coreFeatures: projectData.coreFeatures || ''
             }}
+            projectId={project.id}
           />
         );
 
@@ -187,6 +188,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
               featuresList: projectData.featuresList || '',
               driveLinks: projectData.driveLinks || {}
             }}
+            projectId={project.id}
           />
         );
 
@@ -208,6 +210,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
                 projectData.requiresEnvironmentalTesting || '',
               driveLinks: projectData.driveLinks || {}
             }}
+            projectId={project.id}
           />
         );
 
@@ -231,6 +234,7 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
               ongoingSupport: projectData.ongoingSupport || '',
               driveLinks: projectData.driveLinks || {}
             }}
+            projectId={project.id}
           />
         );
 

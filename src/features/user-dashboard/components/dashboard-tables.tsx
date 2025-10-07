@@ -180,8 +180,8 @@ export default function DashboardTables() {
   };
 
   const handleViewParts = (order: FabProOrder) => {
-    // Navigate to the parts details page
-    window.location.href = `/dashboard/user-dashboard/orders/${order.id}/parts`;
+    // Navigate to the same form view page that clients use
+    window.location.href = `/dashboard/form-view/fab-pro/${order.id}`;
   };
 
   // Removed parts modal handlers since we're using a dedicated page now

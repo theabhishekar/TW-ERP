@@ -11,12 +11,19 @@ import {
   Package,
   FileText,
   Settings,
-  AlertCircle
+  AlertCircle,
+  Plus,
+  ExternalLink,
+  Copy,
+  CheckCircle
 } from 'lucide-react';
 import { FabProOrder } from '@/types/dashboard';
 import PageContainer from '@/components/layout/page-container';
 import { Heading } from '@/components/ui/heading';
 import AssemblyFormView from '@/features/user-dashboard/components/form-views/assembly-form-view';
+import AddOrderUpdateDialog from '@/components/modal/add-order-update-dialog';
+import { formatDateForTable } from '@/lib/format';
+import { showToast } from '@/lib/toast';
 
 export default function OrderPartsDetailsPage() {
   const params = useParams();
@@ -24,6 +31,9 @@ export default function OrderPartsDetailsPage() {
   const [order, setOrder] = useState<FabProOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showAddUpdateDialog, setShowAddUpdateDialog] = useState(false);
+  const [orderUpdates, setOrderUpdates] = useState<any[]>([]);
+  const [loadingUpdates, setLoadingUpdates] = useState(true);
 
   useEffect(() => {
     async function fetchOrderDetails() {
@@ -45,6 +55,8 @@ export default function OrderPartsDetailsPage() {
         }
 
         setOrder(foundOrder);
+        // Fetch updates after order is loaded
+        fetchOrderUpdates(foundOrder.id);
       } catch (err) {
         console.error('Error fetching order details:', err);
         setError('Failed to load order details');
@@ -57,6 +69,25 @@ export default function OrderPartsDetailsPage() {
       fetchOrderDetails();
     }
   }, [params.orderId]);
+
+  const fetchOrderUpdates = async (orderId?: string) => {
+    try {
+      const id = orderId || order?.id;
+      if (!id) return;
+
+      const response = await fetch(
+        `/api/order-updates?orderId=${id}&orderType=FAB_PRO`
+      );
+      if (response.ok) {
+        const result = await response.json();
+        setOrderUpdates(result.data || []);
+      }
+    } catch (error) {
+      console.error('Error fetching updates:', error);
+    } finally {
+      setLoadingUpdates(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -688,7 +719,107 @@ export default function OrderPartsDetailsPage() {
             </Card>
           ))}
         </div>
+
+        {/* New Updates Section */}
+        <Card>
+          <CardHeader>
+            <div className='flex items-center justify-between'>
+              <CardTitle className='flex items-center space-x-2'>
+                <CheckCircle className='h-5 w-5 text-green-500' />
+                <span>New Updates (if required)</span>
+              </CardTitle>
+              <Button
+                size='sm'
+                onClick={() => setShowAddUpdateDialog(true)}
+                className='flex items-center space-x-1'
+              >
+                <Plus className='h-4 w-4' />
+                <span>Add Update</span>
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {loadingUpdates ? (
+              <p className='text-muted-foreground text-sm'>
+                Loading updates...
+              </p>
+            ) : orderUpdates.length > 0 ? (
+              <div className='space-y-3'>
+                {orderUpdates.map((update) => (
+                  <div key={update.id} className='rounded-md border p-3'>
+                    <div className='flex items-start justify-between'>
+                      <div className='flex-1'>
+                        <div className='mb-2 flex items-center space-x-2'>
+                          <Badge variant='secondary' className='text-xs'>
+                            {update.user.firstName} {update.user.lastName}
+                          </Badge>
+                          <span className='text-muted-foreground text-xs'>
+                            {formatDateForTable(update.createdAt)}
+                          </span>
+                        </div>
+                        <p className='mb-2 text-sm'>{update.comment}</p>
+                        <div className='flex items-center space-x-2'>
+                          <Button
+                            size='sm'
+                            variant='link'
+                            className='h-auto p-0 text-blue-600'
+                            onClick={() =>
+                              window.open(
+                                update.driveLink,
+                                '_blank',
+                                'noopener,noreferrer'
+                              )
+                            }
+                          >
+                            <ExternalLink className='mr-1 h-3 w-3' />
+                            View shared files
+                          </Button>
+                          <Button
+                            size='sm'
+                            variant='ghost'
+                            className='h-6 w-6 p-0'
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(
+                                  update.driveLink
+                                );
+                                showToast.success(
+                                  'Copied',
+                                  'Drive link copied to clipboard'
+                                );
+                              } catch (err) {
+                                console.error('Failed to copy link:', err);
+                              }
+                            }}
+                          >
+                            <Copy className='h-3 w-3' />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className='text-muted-foreground text-sm'>
+                No additional updates have been added yet. Click "Add Update" to
+                add new drive links and comments.
+              </p>
+            )}
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Add Update Dialog */}
+      {order && (
+        <AddOrderUpdateDialog
+          isOpen={showAddUpdateDialog}
+          onClose={() => setShowAddUpdateDialog(false)}
+          onSuccess={() => fetchOrderUpdates()}
+          orderId={order.id}
+          orderType='FAB_PRO'
+        />
+      )}
     </PageContainer>
   );
 }
