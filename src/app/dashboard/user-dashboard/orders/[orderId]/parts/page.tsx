@@ -487,12 +487,26 @@ export default function OrderPartsDetailsPage() {
                 {/* Drive Links */}
                 {(part as any).driveLinks &&
                   (((part as any).driveLinks.advanced &&
+                    Array.isArray((part as any).driveLinks.advanced) &&
                     (part as any).driveLinks.advanced.length > 0) ||
                     ((part as any).driveLinks.drawing2d &&
+                      Array.isArray((part as any).driveLinks.drawing2d) &&
                       (part as any).driveLinks.drawing2d.length > 0) ||
                     ((part as any).driveLinks.engineeringDesign &&
-                      (part as any).driveLinks.engineeringDesign.length >
-                        0)) && (
+                      (Array.isArray(
+                        (part as any).driveLinks.engineeringDesign
+                      ) ||
+                        typeof (part as any).driveLinks.engineeringDesign ===
+                          'string') &&
+                      ((Array.isArray(
+                        (part as any).driveLinks.engineeringDesign
+                      ) &&
+                        (part as any).driveLinks.engineeringDesign.length >
+                          0) ||
+                        (typeof (part as any).driveLinks.engineeringDesign ===
+                          'string' &&
+                          (part as any).driveLinks.engineeringDesign.trim()
+                            .length > 0)))) && (
                     <>
                       <Separator />
                       <div>
@@ -584,6 +598,7 @@ export default function OrderPartsDetailsPage() {
                             </div>
                           )}
                           {(part as any).driveLinks.drawing2d &&
+                            Array.isArray((part as any).driveLinks.drawing2d) &&
                             (part as any).driveLinks.drawing2d.length > 0 && (
                               <div className='space-y-2'>
                                 <p className='text-sm font-medium'>
@@ -624,6 +639,7 @@ export default function OrderPartsDetailsPage() {
                               </div>
                             )}
                           {(part as any).driveLinks.advanced &&
+                            Array.isArray((part as any).driveLinks.advanced) &&
                             (part as any).driveLinks.advanced.length > 0 && (
                               <div className='space-y-2'>
                                 <p className='text-sm font-medium'>

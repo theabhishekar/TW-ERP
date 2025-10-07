@@ -285,6 +285,18 @@ export default function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip='Super Kanban'
+                  isActive={pathname.startsWith('/dashboard/admin-kanban')}
+                >
+                  <Link href='/dashboard/admin-kanban'>
+                    <Icons.kanban />
+                    <span>Super Kanban</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         )}
@@ -352,6 +364,18 @@ export default function AppSidebar() {
                     <Link href='/admin/client-records'>
                       <Icons.user />
                       <span>Client Records</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip='Super Kanban'
+                    isActive={pathname.startsWith('/dashboard/admin-kanban')}
+                  >
+                    <Link href='/dashboard/admin-kanban'>
+                      <Icons.kanban />
+                      <span>Super Kanban</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
