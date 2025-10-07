@@ -575,6 +575,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('projectTitle', e.target.value)
                     }
                     placeholder='Enter your project title'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -594,6 +595,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('briefOverview', e.target.value)
                     }
                     placeholder='Please describe your idea in your own words'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -611,6 +613,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('applicationUseCase', e.target.value)
                     }
                     placeholder='What problem does your idea solve, and who benefits from it?'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -635,6 +638,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('organizationName', e.target.value)
                     }
                     placeholder='Enter organization or team name'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -649,6 +653,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('teamMembers', e.target.value)
                     }
                     placeholder='Enter number of team members (optional)'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     type='number'
                     min='1'
                   />
@@ -724,6 +729,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('projectDuration', e.target.value)
                     }
                     placeholder='e.g., 6 months, 1 year, just started'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -834,6 +840,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('valueProposition', e.target.value)
                     }
                     placeholder='Describe the value your product brings'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -851,6 +858,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('threeFunctions', e.target.value)
                     }
                     placeholder='List the 3 key functions that need validation'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -872,6 +880,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('coreFeatures', e.target.value)
                     }
                     placeholder='Describe the core features for validation'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -889,6 +898,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('technicalChallenges', e.target.value)
                     }
                     placeholder='Describe any technical challenges you anticipate'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -907,6 +917,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('parallelProducts', e.target.value)
                     }
                     placeholder='Describe any similar products or solutions'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -925,6 +936,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                       handleInputChange('backgroundWork', e.target.value)
                     }
                     placeholder='Describe your previous work on this project'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -944,6 +956,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                   value={driveLink}
                   onChange={setDriveLink}
                   placeholder='Enter Google Drive link for additional files (optional)'
+                  className='placeholder:text-muted-foreground/50 placeholder:italic'
                 />
 
                 {/* Funding Source */}
@@ -979,7 +992,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                         handleInputChange('otherFunding', e.target.value)
                       }
                       placeholder='Please specify other funding source'
-                      className='mt-2'
+                      className='placeholder:text-muted-foreground/50 mt-2 placeholder:italic'
                     />
                   )}
                 </div>

@@ -755,6 +755,7 @@ export default function ValidationForm({
                       handleInputChange('projectTitle', e.target.value)
                     }
                     placeholder='Enter your project title'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -774,6 +775,7 @@ export default function ValidationForm({
                       handleInputChange('briefOverview', e.target.value)
                     }
                     placeholder='Please describe your idea in your own words'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -791,6 +793,7 @@ export default function ValidationForm({
                       handleInputChange('applicationUseCase', e.target.value)
                     }
                     placeholder='What problem does your idea solve, and who benefits from it?'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -815,6 +818,7 @@ export default function ValidationForm({
                       handleInputChange('organizationName', e.target.value)
                     }
                     placeholder='Enter organization or team name'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -829,6 +833,7 @@ export default function ValidationForm({
                       handleInputChange('teamMembers', e.target.value)
                     }
                     placeholder='Enter number of team members (optional)'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     type='number'
                     min='1'
                   />
@@ -904,6 +909,7 @@ export default function ValidationForm({
                       handleInputChange('projectDuration', e.target.value)
                     }
                     placeholder='e.g., 6 months, 1 year, just started'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -1131,6 +1137,7 @@ export default function ValidationForm({
                       handleInputChange('expectedDeliverables', e.target.value)
                     }
                     placeholder='Describe the expected deliverables'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -1192,6 +1199,7 @@ export default function ValidationForm({
                         handleInputChange('feedbackResults', e.target.value)
                       }
                       placeholder='Provide detailed feedback and test results'
+                      className='placeholder:text-muted-foreground/50 placeholder:italic'
                       rows={4}
                       required
                     />
@@ -1235,6 +1243,7 @@ export default function ValidationForm({
                         handleInputChange('firstBatchVolume', e.target.value)
                       }
                       placeholder='Enter first batch volume'
+                      className='placeholder:text-muted-foreground/50 placeholder:italic'
                       required
                     />
                   </div>
@@ -1257,6 +1266,7 @@ export default function ValidationForm({
                         )
                       }
                       placeholder='Enter yearly production volume'
+                      className='placeholder:text-muted-foreground/50 placeholder:italic'
                       required
                     />
                   </div>
@@ -1325,6 +1335,7 @@ export default function ValidationForm({
                       handleInputChange('technicalChallenges', e.target.value)
                     }
                     placeholder='Describe any technical challenges you anticipate'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -1343,6 +1354,7 @@ export default function ValidationForm({
                       handleInputChange('parallelProducts', e.target.value)
                     }
                     placeholder='Describe any similar products or solutions'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -1361,6 +1373,7 @@ export default function ValidationForm({
                       handleInputChange('backgroundWork', e.target.value)
                     }
                     placeholder='Describe your background work and progress'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />

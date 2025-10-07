@@ -675,6 +675,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       handleInputChange('partName', e.target.value)
                     }
                     placeholder='Enter part name'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -704,6 +705,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       handleInputChange('quantity', e.target.value)
                     }
                     placeholder='Enter quantity in units'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -769,6 +771,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                           handleInputChange('qcNotes', e.target.value)
                         }
                         placeholder='tolerances, inspection points, test requirements, critical dimensions, certifications etc.'
+                        className='placeholder:text-muted-foreground/50 placeholder:italic'
                         rows={4}
                         required
                       />
@@ -821,6 +824,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                           handleInputChange('materialGrade', e.target.value)
                         }
                         placeholder='e.g. 6061-T6, ABS, 304 Stainless Steel'
+                        className='placeholder:text-muted-foreground/50 placeholder:italic'
                       />
                     </div>
 
@@ -836,6 +840,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                           handleInputChange('postProcessing', e.target.value)
                         }
                         placeholder='e.g. Heat Treatment, Polishing, Surface Coating, Anodizing, Painting, Deburring, etc.'
+                        className='placeholder:text-muted-foreground/50 placeholder:italic'
                         rows={3}
                       />
                     </div>
@@ -880,7 +885,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                                       setProcessSteps(newSteps);
                                     }}
                                     placeholder={`Enter step ${index + 1} description`}
-                                    className='border-0 bg-transparent focus:ring-0'
+                                    className='placeholder:text-muted-foreground/50 border-0 bg-transparent placeholder:italic focus:ring-0'
                                   />
                                 </td>
                               </tr>

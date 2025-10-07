@@ -153,7 +153,7 @@ export default function IdeationFormView({ formData }: IdeationFormViewProps) {
 
       {/* Header */}
       <div className='mb-6'>
-        <h1 className='text-3xl font-bold'>Review Your Submission</h1>
+        <h1 className='text-3xl font-bold'>Review Your Ideation Submission</h1>
         <p className='text-muted-foreground'>Form submission details</p>
       </div>
 

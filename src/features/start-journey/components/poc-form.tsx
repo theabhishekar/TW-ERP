@@ -697,6 +697,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('projectTitle', e.target.value)
                     }
                     placeholder='Enter your project title'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -716,6 +717,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('briefOverview', e.target.value)
                     }
                     placeholder='Provide a brief overview of your project'
+                    className='placeholder:italic'
                     rows={4}
                     required
                   />
@@ -733,6 +735,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('applicationUseCase', e.target.value)
                     }
                     placeholder='What problem does your idea solve, and who benefits from it?'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -757,6 +760,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('organizationName', e.target.value)
                     }
                     placeholder='Enter organization or team name'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -771,6 +775,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('teamMembers', e.target.value)
                     }
                     placeholder='Enter number of team members (optional)'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     type='number'
                     min='1'
                   />
@@ -846,6 +851,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('projectDuration', e.target.value)
                     }
                     placeholder='e.g., 6 months, 1 year, just started'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -979,7 +985,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                         handleInputChange('otherPrototype', e.target.value)
                       }
                       placeholder='Please specify'
-                      className='mt-2'
+                      className='placeholder:text-muted-foreground/50 mt-2 placeholder:italic'
                     />
                   )}
                 </div>
@@ -1016,6 +1022,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('featuresList', e.target.value)
                     }
                     placeholder='Describe the features list and supporting technologies'
+                    className='placeholder:italic'
                     rows={4}
                     required
                   />
@@ -1033,6 +1040,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('intendedUsers', e.target.value)
                     }
                     placeholder='Describe your target users'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -1069,7 +1077,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                         handleInputChange('otherTesting', e.target.value)
                       }
                       placeholder='Please specify other testing needs'
-                      className='mt-2'
+                      className='placeholder:text-muted-foreground/50 mt-2 placeholder:italic'
                     />
                   )}
                 </div>
@@ -1123,6 +1131,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('performanceBenchmarks', e.target.value)
                     }
                     placeholder='Describe specific benchmarks or standards'
+                    className='placeholder:italic'
                     required
                   />
                 </div>
@@ -1146,6 +1155,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('technicalChallenges', e.target.value)
                     }
                     placeholder='Describe any technical challenges you anticipate'
+                    className='placeholder:italic'
                     rows={4}
                     required
                   />
@@ -1164,6 +1174,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('parallelProducts', e.target.value)
                     }
                     placeholder='Describe any similar products or solutions'
+                    className='placeholder:italic'
                     rows={3}
                     required
                   />
@@ -1182,6 +1193,7 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                       handleInputChange('backgroundWork', e.target.value)
                     }
                     placeholder='Describe your previous work on this project'
+                    className='placeholder:italic'
                     rows={4}
                     required
                   />

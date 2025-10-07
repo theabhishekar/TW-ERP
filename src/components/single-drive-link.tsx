@@ -87,7 +87,7 @@ export function SingleDriveLink({
             onChange={(e) => handleInputChange(e.target.value)}
             placeholder={placeholder}
             className={cn(
-              'transition-colors',
+              'placeholder:text-muted-foreground/50 transition-colors placeholder:italic',
               error ? 'border-red-500 focus:border-red-500' : ''
             )}
           />

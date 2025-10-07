@@ -734,6 +734,7 @@ export default function ProductionReadyForm({
                       handleInputChange('projectTitle', e.target.value)
                     }
                     placeholder='Enter your project title'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -753,6 +754,7 @@ export default function ProductionReadyForm({
                       handleInputChange('briefOverview', e.target.value)
                     }
                     placeholder='Please describe your idea in your own words'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -770,6 +772,7 @@ export default function ProductionReadyForm({
                       handleInputChange('applicationUseCase', e.target.value)
                     }
                     placeholder='What problem does your idea solve, and who benefits from it?'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -794,6 +797,7 @@ export default function ProductionReadyForm({
                       handleInputChange('organizationName', e.target.value)
                     }
                     placeholder='Enter organization or team name'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -808,6 +812,7 @@ export default function ProductionReadyForm({
                       handleInputChange('teamMembers', e.target.value)
                     }
                     placeholder='Enter number of team members (optional)'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     type='number'
                     min='1'
                   />
@@ -883,6 +888,7 @@ export default function ProductionReadyForm({
                       handleInputChange('projectDuration', e.target.value)
                     }
                     placeholder='e.g., 6 months, 1 year, just started'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -1056,6 +1062,7 @@ export default function ProductionReadyForm({
                       )
                     }
                     placeholder='Describe any manufacturing method limitations'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -1073,6 +1080,7 @@ export default function ProductionReadyForm({
                       handleInputChange('materialLimitations', e.target.value)
                     }
                     placeholder='Describe any material limitations'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -1159,6 +1167,7 @@ export default function ProductionReadyForm({
                       )
                     }
                     placeholder='e.g., ISO 9001, CE, FDA, etc.'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     required
                   />
                 </div>
@@ -1205,6 +1214,7 @@ export default function ProductionReadyForm({
                       handleInputChange('technicalChallenges', e.target.value)
                     }
                     placeholder='Describe any technical challenges you anticipate'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
@@ -1223,6 +1233,7 @@ export default function ProductionReadyForm({
                       handleInputChange('parallelProducts', e.target.value)
                     }
                     placeholder='Describe any similar products or solutions'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={3}
                     required
                   />
@@ -1241,6 +1252,7 @@ export default function ProductionReadyForm({
                       handleInputChange('backgroundWork', e.target.value)
                     }
                     placeholder='Describe your background work and progress'
+                    className='placeholder:text-muted-foreground/50 placeholder:italic'
                     rows={4}
                     required
                   />
