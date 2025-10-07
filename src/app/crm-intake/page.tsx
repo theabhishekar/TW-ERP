@@ -277,22 +277,25 @@ export default function CRMIntakePage() {
                 </div>
               </div>
 
-              {/* GST Information */}
-              <div className='space-y-2'>
-                <Label htmlFor='gst'>GST Number</Label>
-                <Textarea
-                  id='gst'
-                  {...register('gst')}
-                  placeholder='Enter your GST number if applicable'
-                  rows={2}
-                  className='resize-none'
-                />
-                {errors.gst && (
-                  <p className='text-destructive text-sm'>
-                    {errors.gst.message}
-                  </p>
-                )}
-              </div>
+              {/* GST Information - Conditional */}
+              {(selectedUserType === 'STARTUP' ||
+                selectedUserType === 'INDUSTRY_CORPORATION') && (
+                <div className='space-y-2'>
+                  <Label htmlFor='gst'>GST Number *</Label>
+                  <Textarea
+                    id='gst'
+                    {...register('gst')}
+                    placeholder='Enter your GST number'
+                    rows={2}
+                    className='resize-none'
+                  />
+                  {errors.gst && (
+                    <p className='text-destructive text-sm'>
+                      {errors.gst.message}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Address Information */}
               <div className='grid grid-cols-1 gap-4'>

@@ -26,6 +26,7 @@ import {
 import { SingleDriveLink } from '@/components/single-drive-link';
 import { MultipleDriveLinks } from '@/components/multiple-drive-links';
 import { useRouter } from 'next/navigation';
+import { showToast } from '@/lib/toast';
 
 interface IdeationFormData {
   projectTitle: string;
@@ -114,7 +115,10 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
       !formData.projectDomain ||
       !formData.agreeToDisclaimer
     ) {
-      alert('Please fill in all required fields and agree to the disclaimer.');
+      showToast.warning(
+        'Form incomplete',
+        'Please fill in all required fields and agree to the disclaimer.'
+      );
       return;
     }
 
@@ -149,7 +153,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
         error instanceof Error ? error.message : 'Unknown error';
 
       if (errorMessage.includes('Unauthorized')) {
-        alert('Session expired. Please log in again.');
+        showToast.error('Session expired', 'Please log in again.');
         window.location.href = '/auth/sign-in';
         setIsSubmitting(false);
         return;

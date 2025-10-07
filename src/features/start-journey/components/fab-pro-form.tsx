@@ -113,6 +113,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     useState(false);
   const [multipartDisclaimer, setMultipartDisclaimer] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const [showMultipartReview, setShowMultipartReview] = useState(false);
+  const [showMultipartAcknowledgment, setShowMultipartAcknowledgment] =
+    useState(false);
 
   const handleInputChange = (field: keyof FabProFormData, value: string) => {
     setFormData((prev) => ({
@@ -150,9 +153,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // If QC is required, specific fields are mandatory
     if (formData.requiresQC === 'yes') {
-      if (!formData.qcNotes || driveLinks.drawing2d.length === 0) {
-        setShowValidationErrors(true);
-        alert(
+      if (!formData.qcNotes || !driveLinks.drawing2d) {
+        showToast.warning(
+          'QC fields required',
           'When QC verification is "Yes", QC Notes & Remarks and 2D File drive link are required.'
         );
         return;
@@ -187,7 +190,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
         error instanceof Error ? error.message : 'Unknown error';
 
       if (errorMessage.includes('Unauthorized')) {
-        alert('Session expired. Please log in again.');
+        showToast.error('Session expired', 'Please log in again.');
         window.location.href = '/auth/sign-in';
         setIsSubmitting(false);
         return;
@@ -723,10 +726,226 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     </div>
   );
 
+  // Multipart Review Page
+  const MultipartReviewPage = () => (
+    <div className='mx-auto max-w-4xl space-y-6'>
+      <div className='mb-6 flex items-center space-x-4'>
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={() => setShowMultipartReview(false)}
+          className='h-8 w-8 p-0'
+        >
+          <ArrowLeft className='h-4 w-4' />
+        </Button>
+        <div>
+          <h1 className='text-3xl font-bold'>Review Multi-Part Order</h1>
+          <p className='text-muted-foreground'>
+            Please review your {recordedForms.length} parts before final
+            submission
+          </p>
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Order Summary</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className='grid grid-cols-2 gap-4 text-sm'>
+            <div>
+              <span className='text-muted-foreground'>Total Parts:</span>
+              <p className='text-lg font-semibold'>{recordedForms.length}</p>
+            </div>
+            <div>
+              <span className='text-muted-foreground'>Order Type:</span>
+              <p className='font-medium'>Multi-Part Fabrication Order</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {recordedForms.map((record, index) => (
+        <Card key={record.id}>
+          <CardHeader>
+            <CardTitle>
+              Part {index + 1}: {record.formData.partName}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='grid grid-cols-2 gap-4 text-sm'>
+              <div>
+                <Label className='text-muted-foreground font-medium'>
+                  Quantity
+                </Label>
+                <p>{record.formData.quantity}</p>
+              </div>
+              <div>
+                <Label className='text-muted-foreground font-medium'>
+                  Material
+                </Label>
+                <p>{getMaterialTypeDisplay(record.formData.materialType)}</p>
+              </div>
+              <div>
+                <Label className='text-muted-foreground font-medium'>
+                  QC Required
+                </Label>
+                <p>{record.formData.requiresQC === 'yes' ? 'Yes' : 'No'}</p>
+              </div>
+              <div>
+                <Label className='text-muted-foreground font-medium'>
+                  Files
+                </Label>
+                <div className='space-y-1 text-xs'>
+                  {record.driveLinks.engineeringDesign && (
+                    <div className='text-green-600'>Design: ✓</div>
+                  )}
+                  {record.driveLinks.drawing2d && (
+                    <div className='text-green-600'>2D File: ✓</div>
+                  )}
+                  {record.driveLinks.advanced && (
+                    <div className='text-green-600'>Advanced: ✓</div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+
+      <div className='flex justify-end space-x-4 pt-6'>
+        <Button variant='outline' onClick={() => setShowMultipartReview(false)}>
+          Back to Edit
+        </Button>
+        <Button
+          onClick={handleMultipartFinalSubmit}
+          disabled={isSubmittingMultipleParts}
+          size='lg'
+        >
+          {isSubmittingMultipleParts
+            ? 'Submitting...'
+            : 'Submit Multi-Part Order'}
+        </Button>
+      </div>
+    </div>
+  );
+
+  // Multipart Acknowledgment Popup
+  const MultipartAcknowledgmentPopup = () => (
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
+      <div className='bg-background mx-4 w-full max-w-lg rounded-lg border p-6 shadow-lg'>
+        <div className='mb-6 text-center'>
+          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30'>
+            <CheckCircle className='h-8 w-8 text-green-500' />
+          </div>
+          <h2 className='text-foreground mb-2 text-xl font-semibold'>
+            Multi-Part Order Submitted Successfully!
+          </h2>
+          <p className='text-muted-foreground text-sm'>
+            Your order with {recordedForms.length} parts has been received and
+            is now under review.
+          </p>
+        </div>
+        <div className='bg-muted/50 mb-6 space-y-3 rounded-lg p-4'>
+          <h3 className='text-foreground font-medium'>What happens next?</h3>
+          <ul className='text-muted-foreground space-y-2 text-sm'>
+            <li className='flex items-start space-x-2'>
+              <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
+              <span>You'll receive a detailed quotation via email</span>
+            </li>
+            <li className='flex items-start space-x-2'>
+              <span className='bg-muted-foreground mt-1 h-1.5 w-1.5 rounded-full'></span>
+              <span>Track your order status in the dashboard</span>
+            </li>
+          </ul>
+        </div>
+        <Button onClick={handleMultipartAcknowledgmentClose} className='w-full'>
+          Go to Dashboard
+        </Button>
+      </div>
+    </div>
+  );
+
+  const handleMultipartFinalSubmit = async () => {
+    if (isSubmittingMultipleParts) return;
+
+    setIsSubmittingMultipleParts(true);
+    try {
+      // Send email for each recorded form
+      const { sendFabProFormEmailViaAPI } = await import(
+        '@/lib/utils/fab-pro-email-utils'
+      );
+
+      for (const record of recordedForms) {
+        try {
+          await sendFabProFormEmailViaAPI(record.formData, record.driveLinks);
+          console.log(
+            `FAB & MFG email sent for part: ${record.formData.partName}`
+          );
+        } catch (emailError) {
+          console.error(
+            `Failed to send email for part ${record.formData.partName}:`,
+            emailError
+          );
+        }
+      }
+
+      // Convert recorded forms to parts
+      const parts = recordedForms.map((record) => ({
+        partName: record.formData.partName,
+        quantity: record.formData.quantity,
+        materialType: record.formData.materialType,
+        materialGrade: record.formData.materialGrade,
+        requiresQC: record.formData.requiresQC,
+        processFlow: record.formData.processFlow,
+        subProcess: record.formData.subProcess,
+        postProcessing: record.formData.postProcessing,
+        qcNotes: record.formData.qcNotes,
+        processSteps: record.processSteps,
+        driveLinks: record.driveLinks
+      }));
+
+      const orderName =
+        parts.length > 1
+          ? `Multi-Part Order (${parts.length} parts)`
+          : parts[0]?.partName || 'Fabrication Order';
+
+      // Submit to API
+      const response = await fetch('/api/orders/multi-part', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderName, parts })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to submit order');
+      }
+
+      setShowMultipartAcknowledgment(true);
+    } catch (error) {
+      console.error('Error submitting order:', error);
+      showToast.error('Failed to submit order', 'Please try again later.');
+    } finally {
+      setIsSubmittingMultipleParts(false);
+    }
+  };
+
+  const handleMultipartAcknowledgmentClose = () => {
+    setShowMultipartAcknowledgment(false);
+    setRecordedForms([]);
+    setShowTableView(false);
+    setShowMultipartReview(false);
+    setMultipartDisclaimer(false);
+    router.push('/dashboard/user-dashboard');
+  };
+
   return (
     <>
       {showAcknowledgment && <AcknowledgmentPopup />}
-      {currentStep === 'review' ? (
+      {showMultipartAcknowledgment && <MultipartAcknowledgmentPopup />}
+      {showMultipartReview ? (
+        <MultipartReviewPage />
+      ) : currentStep === 'review' ? (
         <ReviewPage />
       ) : (
         <div className='mx-auto max-w-4xl space-y-6'>
@@ -1108,7 +1327,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
                   // Disclaimer validation - only for first form (when not in table view)
                   if (!showTableView && !formData.agreeToDisclaimer) {
-                    alert(
+                    showToast.warning(
+                      'Disclaimer required',
                       'Please agree to the disclaimer above before proceeding.'
                     );
                     return;
@@ -1116,12 +1336,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
                   // If QC is required, specific fields are mandatory
                   if (formData.requiresQC === 'yes') {
-                    if (
-                      !formData.qcNotes ||
-                      driveLinks.drawing2d.length === 0
-                    ) {
-                      setShowValidationErrors(true);
-                      alert(
+                    if (!formData.qcNotes || !driveLinks.drawing2d) {
+                      showToast.warning(
+                        'QC fields required',
                         'When QC verification is "Yes", QC Notes & Remarks and 2D File drive link are required.'
                       );
                       return;
@@ -1232,112 +1449,23 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   <div className='flex items-center justify-between'>
                     <CardTitle>Recorded Parts</CardTitle>
                     <Button
-                      onClick={async () => {
-                        if (isSubmittingMultipleParts) return;
-
+                      onClick={() => {
                         // Validate multipart disclaimer
                         if (!multipartDisclaimer) {
-                          alert(
+                          showToast.warning(
+                            'Disclaimer required',
                             'Please agree to the disclaimer before submitting the multipart order.'
                           );
                           return;
                         }
 
-                        setIsSubmittingMultipleParts(true);
-                        try {
-                          // Send email for each recorded form
-                          const { sendFabProFormEmailViaAPI } = await import(
-                            '@/lib/utils/fab-pro-email-utils'
-                          );
-
-                          for (const record of recordedForms) {
-                            try {
-                              // Send email with drive links for each part
-                              await sendFabProFormEmailViaAPI(
-                                record.formData,
-                                record.driveLinks
-                              );
-                              console.log(
-                                `FAB & MFG email sent for part: ${record.formData.partName}`
-                              );
-                            } catch (emailError) {
-                              console.error(
-                                `Failed to send email for part ${record.formData.partName}:`,
-                                emailError
-                              );
-                              // Continue with other parts even if one email fails
-                            }
-                          }
-
-                          // Convert recorded forms to parts
-                          const parts = recordedForms.map((record) => ({
-                            partName: record.formData.partName,
-                            quantity: record.formData.quantity,
-                            materialType: record.formData.materialType,
-                            materialGrade: record.formData.materialGrade,
-                            requiresQC: record.formData.requiresQC,
-                            processFlow: record.formData.processFlow,
-                            subProcess: record.formData.subProcess,
-                            postProcessing: record.formData.postProcessing,
-                            qcNotes: record.formData.qcNotes,
-                            processSteps: record.processSteps,
-                            driveLinks: record.driveLinks
-                          }));
-
-                          // Create a single order with multiple parts
-                          const orderName =
-                            parts.length > 1
-                              ? `Multi-Part Order (${parts.length} parts)`
-                              : parts[0]?.partName || 'Fabrication Order';
-
-                          // Submit to API
-                          const response = await fetch(
-                            '/api/orders/multi-part',
-                            {
-                              method: 'POST',
-                              headers: {
-                                'Content-Type': 'application/json'
-                              },
-                              body: JSON.stringify({
-                                orderName,
-                                parts
-                              })
-                            }
-                          );
-
-                          if (!response.ok) {
-                            throw new Error('Failed to submit order');
-                          }
-
-                          const result = await response.json();
-                          console.log('Order submitted successfully:', result);
-
-                          alert(
-                            `Successfully submitted 1 order with ${recordedForms.length} part${recordedForms.length > 1 ? 's' : ''}`
-                          );
-
-                          // Reset after submission
-                          setRecordedForms([]);
-                          setShowTableView(false);
-                          setMultipartDisclaimer(false);
-                          // Navigate to dashboard
-                          router.push('/dashboard/user-dashboard');
-                        } catch (error) {
-                          console.error('Error submitting order:', error);
-                          showToast.error(
-                            'Failed to submit order',
-                            'Please try again later.'
-                          );
-                        } finally {
-                          setIsSubmittingMultipleParts(false);
-                        }
+                        // Go to multipart review page
+                        setShowMultipartReview(true);
                       }}
                       variant='default'
-                      disabled={
-                        isSubmittingMultipleParts || !multipartDisclaimer
-                      }
+                      disabled={!multipartDisclaimer}
                     >
-                      {isSubmittingMultipleParts ? 'Submitting...' : 'Submit'}
+                      Review & Submit
                     </Button>
                   </div>
                 </CardHeader>
