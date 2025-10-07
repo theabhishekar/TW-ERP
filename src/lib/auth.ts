@@ -157,21 +157,8 @@ export function hasRole(
   return userRole === requiredRole;
 }
 
-export function isAdmin(userRole: UserRole): boolean {
-  return userRole === 'ADMIN' || userRole === 'MANAGER';
-}
-
-export function isInternal(userRole: UserRole): boolean {
-  return (
-    userRole === 'ADMIN' ||
-    userRole === 'MANAGER' ||
-    userRole === 'INTERNAL_USER'
-  );
-}
-
-export function isClient(userRole: UserRole): boolean {
-  return userRole === 'CLIENT';
-}
+// Re-export utility functions from auth-utils for backward compatibility
+export { isAdmin, isInternal, isClient } from './auth-utils';
 
 export async function deleteSession(token: string): Promise<void> {
   await db.session.deleteMany({

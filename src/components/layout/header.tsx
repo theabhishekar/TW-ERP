@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import SearchInput from '../search-input';
 import { UserNav } from './user-nav';
@@ -8,8 +10,24 @@ import Link from 'next/link';
 import { Plus, Users, Settings, BarChart } from 'lucide-react';
 import Image from 'next/image';
 import { AdminSidebarButton } from './admin-sidebar-button';
+import { useCurrentUser } from '@/hooks/use-current-user';
+import { isClient } from '@/lib/auth-utils';
 
 export default function Header() {
+  const { user } = useCurrentUser();
+
+  // Determine dashboard text based on user role
+  const getDashboardText = () => {
+    if (!user) return 'Dashboard'; // Default fallback
+
+    if (isClient(user.role)) {
+      return 'Dashboard';
+    } else {
+      // For ADMIN, MANAGER, INTERNAL_USER
+      return 'Personal Dashboard';
+    }
+  };
+
   return (
     <header className='bg-background flex h-16 shrink-0 items-center justify-between gap-1 border-b px-2 md:h-20 md:gap-2 md:px-4'>
       <div className='flex min-w-0 flex-1 items-center gap-2 md:gap-6'>
@@ -33,8 +51,8 @@ export default function Header() {
           href='/dashboard/user-dashboard'
           className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
         >
-          <span className='hidden sm:inline'>Dashboard</span>
-          <span className='sm:hidden'>Dashboard</span>
+          <span className='hidden sm:inline'>{getDashboardText()}</span>
+          <span className='sm:hidden'>{getDashboardText()}</span>
         </Link>
         <Link
           href='/dashboard/product-development'
