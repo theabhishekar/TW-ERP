@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { cva } from 'class-variance-authority';
 import { IconGripVertical } from '@tabler/icons-react';
 import { Badge } from '@/components/ui/badge';
+import { useRouter } from 'next/navigation';
 
 // export interface Task {
 //   id: UniqueIdentifier;
@@ -31,6 +32,8 @@ export function TaskCard({
   isOverlay,
   isReadOnly = false
 }: TaskCardProps) {
+  const router = useRouter();
+
   const {
     setNodeRef,
     attributes,
@@ -48,6 +51,24 @@ export function TaskCard({
       roleDescription: 'Task'
     }
   });
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Don't trigger click when dragging
+    if (isDragging) return;
+
+    // Don't trigger click if clicking on the drag handle button
+    const target = e.target as HTMLElement;
+    if (target.closest('button[data-drag-handle="true"]')) return;
+
+    // Don't navigate if we don't have the required data
+    if (!task.projectId || !task.category) return;
+
+    // Determine the route type based on category
+    const routeType = task.category === 'PD' ? 'pd' : 'fab-pro';
+
+    // Navigate to form view
+    router.push(`/dashboard/form-view/${routeType}/${task.projectId}`);
+  };
 
   const style = {
     transition,
@@ -67,9 +88,10 @@ export function TaskCard({
     <Card
       ref={setNodeRef}
       style={style}
-      className={variants({
+      className={`${variants({
         dragging: isOverlay ? 'overlay' : isDragging ? 'over' : undefined
-      })}
+      })} ${task.projectId && task.category ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
+      onClick={handleCardClick}
     >
       <CardHeader className='space-between border-secondary relative flex flex-row border-b-2 px-3 py-3'>
         {!isReadOnly && (
@@ -77,6 +99,7 @@ export function TaskCard({
             variant={'ghost'}
             {...attributes}
             {...listeners}
+            data-drag-handle='true'
             className='text-secondary-foreground/50 -ml-2 h-auto cursor-grab p-1'
           >
             <span className='sr-only'>Move task</span>
