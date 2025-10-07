@@ -22,7 +22,7 @@ import {
   crmIntakeSchema,
   type CRMIntakeFormData
 } from '@/lib/validations/crm-intake';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { showToast } from '@/lib/toast';
 
 const userTypeOptions = [
@@ -168,11 +168,23 @@ export default function CRMIntakePage() {
       <div className='container mx-auto px-4 py-10'>
         <Card className='mx-auto max-w-3xl'>
           <CardHeader>
-            <CardTitle>CRM Intake Form</CardTitle>
-            <CardDescription>
-              Your responses will ensure we connect you with the right team and
-              make your experience at T-Works meaningful and productive.
-            </CardDescription>
+            <div className='mb-6 flex items-center space-x-4'>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => router.back()}
+                className='flex items-center justify-center p-2'
+              >
+                <ArrowLeft className='h-4 w-4' />
+              </Button>
+              <div>
+                <CardTitle>CRM Intake Form</CardTitle>
+                <CardDescription>
+                  Your responses will ensure we connect you with the right team
+                  and make your experience at T-Works meaningful and productive.
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
