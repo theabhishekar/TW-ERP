@@ -966,7 +966,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             <div className='flex justify-center gap-4'>
               <Button
                 type='button'
-                variant='outline'
+                variant='destructive'
                 size='lg'
                 disabled={!showTableView && !formData.agreeToDisclaimer}
                 className={
@@ -1056,7 +1056,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     Done
                   </>
                 ) : (
-                  'Add Part'
+                  'Add New Part'
                 )}
               </Button>
 
