@@ -1000,7 +1000,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 {/* Engineering Design File Drive Link */}
                 <MultipleDriveLinks
                   id='engineeringDesignLink'
-                  label='Add Engineering Design File Drive Link'
+                  label='Add Engineering Design File Drive Link *'
                   value={driveLinks.engineeringDesign}
                   onChange={(value) => {
                     setDriveLinks((prev) => ({
@@ -1446,28 +1446,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
             {showTableView && recordedForms.length > 0 && (
               <Card>
                 <CardHeader>
-                  <div className='flex items-center justify-between'>
-                    <CardTitle>Recorded Parts</CardTitle>
-                    <Button
-                      onClick={() => {
-                        // Validate multipart disclaimer
-                        if (!multipartDisclaimer) {
-                          showToast.warning(
-                            'Disclaimer required',
-                            'Please agree to the disclaimer before submitting the multipart order.'
-                          );
-                          return;
-                        }
-
-                        // Go to multipart review page
-                        setShowMultipartReview(true);
-                      }}
-                      variant='default'
-                      disabled={!multipartDisclaimer}
-                    >
-                      Review & Submit
-                    </Button>
-                  </div>
+                  <CardTitle>Recorded Parts</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className='overflow-x-auto'>
@@ -1608,17 +1587,41 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                         development.
                       </p>
                     </div>
-                    <div className='flex items-center space-x-2'>
-                      <Checkbox
-                        id='multipart-disclaimer'
-                        checked={multipartDisclaimer}
-                        onCheckedChange={(checked) =>
-                          setMultipartDisclaimer(!!checked)
-                        }
-                      />
-                      <Label htmlFor='multipart-disclaimer' className='text-sm'>
-                        I agree to the disclaimer above *
-                      </Label>
+                    <div className='flex items-center justify-between'>
+                      <div className='flex items-center space-x-2'>
+                        <Checkbox
+                          id='multipart-disclaimer'
+                          checked={multipartDisclaimer}
+                          onCheckedChange={(checked) =>
+                            setMultipartDisclaimer(!!checked)
+                          }
+                        />
+                        <Label
+                          htmlFor='multipart-disclaimer'
+                          className='text-sm'
+                        >
+                          I agree to the disclaimer above
+                        </Label>
+                      </div>
+                      <Button
+                        onClick={() => {
+                          // Validate multipart disclaimer
+                          if (!multipartDisclaimer) {
+                            showToast.warning(
+                              'Disclaimer required',
+                              'Please agree to the disclaimer before submitting the multipart order.'
+                            );
+                            return;
+                          }
+
+                          // Go to multipart review page
+                          setShowMultipartReview(true);
+                        }}
+                        variant='default'
+                        disabled={!multipartDisclaimer}
+                      >
+                        Review & Submit
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
