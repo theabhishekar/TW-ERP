@@ -31,6 +31,7 @@ export interface FabProPart {
   partName: string;
   quantity: string;
   materialType: string;
+  customMaterialType?: string;
   materialGrade?: string;
   requiresQC?: string;
   processFlow: string;

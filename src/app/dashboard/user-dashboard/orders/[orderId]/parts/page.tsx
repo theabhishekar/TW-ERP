@@ -296,8 +296,8 @@ export default function OrderPartsDetailsPage() {
                       <div>
                         <div className='text-sm font-medium'>Material Type</div>
                         <div>
-                          {part.materialType === 'other' && part.materialGrade
-                            ? `Other: ${part.materialGrade}`
+                          {part.materialType === 'other'
+                            ? `Other: ${part.customMaterialType || part.materialGrade || 'Not specified'}`
                             : part.materialType || 'Not specified'}
                         </div>
                       </div>
@@ -305,7 +305,12 @@ export default function OrderPartsDetailsPage() {
                         <div className='text-sm font-medium'>
                           Material Grade
                         </div>
-                        <div>{part.materialGrade || 'Not specified'}</div>
+                        <div>
+                          {part.materialType === 'other' &&
+                          !part.customMaterialType
+                            ? 'Not specified'
+                            : part.materialGrade || 'Not specified'}
+                        </div>
                       </div>
                     </div>
                   )}

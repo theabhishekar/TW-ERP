@@ -119,7 +119,8 @@ export async function GET() {
           // Include the parts array
           parts: orderData.parts.map((part: any, index: number) => ({
             id: `${order.id}-part-${index}`,
-            ...part
+            ...part,
+            customMaterialType: part.customMaterialType || ''
           })),
           // Include all form data from orderData JSON field
           ...orderData
@@ -148,6 +149,7 @@ export async function GET() {
             partName: orderData?.partName || orderData?.orderName || 'Part',
             quantity: orderData?.quantity || '',
             materialType: orderData?.materialType || '',
+            customMaterialType: orderData?.customMaterialType || '',
             materialGrade: orderData?.materialGrade || '',
             requiresQC: orderData?.requiresQC || '',
             processFlow: orderData?.processFlow || '',

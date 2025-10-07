@@ -37,6 +37,7 @@ interface FabProFormData {
   partName: string;
   quantity: string;
   materialType: string;
+  customMaterialType: string;
   materialGrade: string;
   requiresQC: string;
   processFlow: string;
@@ -78,6 +79,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     partName: '',
     quantity: '',
     materialType: '',
+    customMaterialType: '',
     materialGrade: '',
     requiresQC: '',
     processFlow: '',
@@ -303,6 +305,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       partName: '',
       quantity: '',
       materialType: '',
+      customMaterialType: '',
       materialGrade: '',
       requiresQC: '',
       processFlow: '',
@@ -483,8 +486,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   Material Type *
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {formData.materialType === 'other' && formData.materialGrade
-                    ? `Other: ${formData.materialGrade}`
+                  {formData.materialType === 'other' &&
+                  formData.customMaterialType
+                    ? `Other: ${formData.customMaterialType}`
                     : getMaterialTypeDisplay(formData.materialType) ||
                       'Not provided'}
                 </p>
@@ -902,6 +906,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
         partName: record.formData.partName,
         quantity: record.formData.quantity,
         materialType: record.formData.materialType,
+        customMaterialType: record.formData.customMaterialType,
         materialGrade: record.formData.materialGrade,
         requiresQC: record.formData.requiresQC,
         processFlow: record.formData.processFlow,
@@ -1069,9 +1074,12 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     <div className='mt-2'>
                       <Input
                         placeholder='Please specify the material type'
-                        value={formData.materialGrade}
+                        value={formData.customMaterialType}
                         onChange={(e) =>
-                          handleInputChange('materialGrade', e.target.value)
+                          handleInputChange(
+                            'customMaterialType',
+                            e.target.value
+                          )
                         }
                         className='placeholder:text-muted-foreground/50 placeholder:italic'
                       />
@@ -1382,6 +1390,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       partName: '',
                       quantity: '',
                       materialType: '',
+                      customMaterialType: '',
                       materialGrade: '',
                       requiresQC: '',
                       processFlow: '',
@@ -1430,6 +1439,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       partName: '',
                       quantity: '',
                       materialType: '',
+                      customMaterialType: '',
                       materialGrade: '',
                       requiresQC: '',
                       processFlow: '',
