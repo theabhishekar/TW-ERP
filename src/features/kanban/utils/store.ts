@@ -54,6 +54,9 @@ export type Task = {
   createdAt?: string;
   updatedAt?: string;
   serviceType?: string;
+  // Add parts information for FAB_PRO orders
+  parts?: any[];
+  isAssemblyOrder?: boolean;
 };
 
 export type State = {

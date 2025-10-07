@@ -63,13 +63,16 @@ export function TaskCard({
     // Don't navigate if we don't have the required data
     if (!task.projectId || !task.category) return;
 
-    // Determine the route type based on category
-    const routeType = task.category === 'PD' ? 'pd' : 'fab-pro';
-
-    // Navigate to form view
-    router.push(`/dashboard/form-view/${routeType}/${task.projectId}`);
+    // For FAB_PRO orders, check if it's a multipart order
+    if (task.category === 'FAB_PRO' && task.parts && task.parts.length > 0) {
+      // Navigate to parts details page for multipart orders
+      router.push(`/dashboard/user-dashboard/orders/${task.projectId}/parts`);
+    } else {
+      // Navigate to form view for single part orders and PD projects
+      const routeType = task.category === 'PD' ? 'pd' : 'fab-pro';
+      router.push(`/dashboard/form-view/${routeType}/${task.projectId}`);
+    }
   };
-
   const style = {
     transition,
     transform: CSS.Translate.toString(transform)

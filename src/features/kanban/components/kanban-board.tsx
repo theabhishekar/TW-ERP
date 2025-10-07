@@ -88,7 +88,10 @@ export function KanbanBoard({
       createdAt: order.createdAt,
       updatedAt: order.createdAt,
       recordType: 'order' as const,
-      serviceType: 'FAB_PRO'
+      serviceType: 'FAB_PRO',
+      // Add parts information to determine if multipart
+      parts: order.parts || [],
+      isAssemblyOrder: order.isAssemblyOrder
     }));
 
     return [...pdTasks, ...fabTasks];
