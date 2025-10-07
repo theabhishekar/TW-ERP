@@ -295,7 +295,11 @@ export default function OrderPartsDetailsPage() {
                       </div>
                       <div>
                         <div className='text-sm font-medium'>Material Type</div>
-                        <div>{part.materialType || 'Not specified'}</div>
+                        <div>
+                          {part.materialType === 'other' && part.materialGrade
+                            ? `Other: ${part.materialGrade}`
+                            : part.materialType || 'Not specified'}
+                        </div>
                       </div>
                       <div>
                         <div className='text-sm font-medium'>

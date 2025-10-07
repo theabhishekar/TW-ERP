@@ -330,7 +330,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   };
 
   // Helper functions for display formatting
-  const getMaterialTypeDisplay = (value: string) => {
+  const getMaterialTypeDisplay = (value: string, customValue?: string) => {
     const materials = {
       steel: 'Steel',
       aluminum: 'Aluminum',
@@ -344,6 +344,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       composite: 'Composite',
       other: 'Other'
     };
+
+    if (value === 'other' && customValue) {
+      return `Other: ${customValue}`;
+    }
+
     return materials[value as keyof typeof materials] || value;
   };
 
@@ -478,8 +483,10 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   Material Type *
                 </Label>
                 <p className='mt-1 text-sm'>
-                  {getMaterialTypeDisplay(formData.materialType) ||
-                    'Not provided'}
+                  {formData.materialType === 'other' && formData.materialGrade
+                    ? `Other: ${formData.materialGrade}`
+                    : getMaterialTypeDisplay(formData.materialType) ||
+                      'Not provided'}
                 </p>
               </div>
               <div>
@@ -1058,6 +1065,18 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       <SelectItem value='other'>Other</SelectItem>
                     </SelectContent>
                   </Select>
+                  {formData.materialType === 'other' && (
+                    <div className='mt-2'>
+                      <Input
+                        placeholder='Please specify the material type'
+                        value={formData.materialGrade}
+                        onChange={(e) =>
+                          handleInputChange('materialGrade', e.target.value)
+                        }
+                        className='placeholder:text-muted-foreground/50 placeholder:italic'
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* QC Verification */}
