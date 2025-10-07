@@ -19,7 +19,6 @@ import {
 import { SortableContext, arrayMove } from '@dnd-kit/sortable';
 import type { Column } from './board-column';
 import { BoardColumn, BoardContainer } from './board-column';
-import NewSectionDialog from './new-section-dialog';
 import { TaskCard } from './task-card';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 import { kanbanToDashboardStatus } from '@/lib/status-sync';
@@ -295,14 +294,8 @@ export function KanbanBoard({
                     tasks={tasks.filter((task) => task.status === col.id)}
                     isReadOnly={isReadOnly}
                   />
-                  {index === columns?.length - 1 && !isReadOnly && (
-                    <div className='w-[300px]'>
-                      <NewSectionDialog />
-                    </div>
-                  )}
                 </Fragment>
               ))}
-              {!columns.length && !isReadOnly && <NewSectionDialog />}
             </SortableContext>
           </BoardContainer>
 

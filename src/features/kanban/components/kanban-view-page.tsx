@@ -4,7 +4,6 @@ import PageContainer from '@/components/layout/page-container';
 import { Heading } from '@/components/ui/heading';
 import { Button } from '@/components/ui/button';
 import { KanbanBoard } from './kanban-board';
-import NewTaskDialog from './new-task-dialog';
 import { useState } from 'react';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import { RefreshCw } from 'lucide-react';
@@ -44,7 +43,6 @@ export default function KanbanViewPage() {
                 Refresh
               </Button>
             )}
-            {!isClient && <NewTaskDialog viewType={activeView} />}
           </div>
         </div>
 
