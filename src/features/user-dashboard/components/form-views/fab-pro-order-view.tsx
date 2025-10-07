@@ -492,9 +492,9 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
                   <Label className='text-muted-foreground text-sm font-medium'>
                     QC Notes & Remarks
                   </Label>
-                  <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  <div className='bg-muted/50 text-foreground mt-1 rounded-md border p-3 text-sm whitespace-pre-wrap'>
                     {orderData.qcNotes}
-                  </p>
+                  </div>
                 </div>
               )}
               {orderData.postProcessing && (

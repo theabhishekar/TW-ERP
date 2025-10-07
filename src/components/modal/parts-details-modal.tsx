@@ -144,10 +144,10 @@ export default function PartsDetailsModal({
                       </div>
                       {part.qcNotes && (
                         <div>
-                          <h5 className='font-medium text-gray-600'>
+                          <h5 className='text-muted-foreground font-medium'>
                             QC Notes
                           </h5>
-                          <p className='rounded bg-gray-50 p-2 text-sm text-gray-700'>
+                          <p className='bg-muted/50 text-foreground rounded border p-2 text-sm'>
                             {part.qcNotes}
                           </p>
                         </div>

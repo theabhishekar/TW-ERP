@@ -562,9 +562,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   <Label className='text-muted-foreground text-sm font-medium'>
                     QC Notes & Remarks *
                   </Label>
-                  <p className='mt-1 text-sm whitespace-pre-wrap'>
+                  <div className='bg-muted/50 text-foreground mt-1 rounded-md border p-3 text-sm whitespace-pre-wrap'>
                     {formData.qcNotes || 'Not provided'}
-                  </p>
+                  </div>
                 </div>
                 <div>
                   <Label className='text-muted-foreground text-sm font-medium'>

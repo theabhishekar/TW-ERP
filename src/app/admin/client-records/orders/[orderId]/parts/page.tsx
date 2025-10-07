@@ -433,7 +433,7 @@ export default function AdminOrderPartsDetailsPage() {
                         {part.qcNotes && (
                           <div className='md:col-span-2'>
                             <div className='text-sm font-medium'>QC Notes</div>
-                            <div className='mt-1 rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900'>
+                            <div className='bg-muted/50 text-foreground mt-1 rounded-md border p-3 text-sm'>
                               {part.qcNotes}
                             </div>
                           </div>
