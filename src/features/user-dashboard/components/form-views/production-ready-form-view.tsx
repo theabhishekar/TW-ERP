@@ -82,8 +82,8 @@ interface ProductionReadyFormData {
   otherFunding: string;
   agreeToDisclaimer: boolean;
   driveLinks?: {
-    bom?: string;
-    additional?: string;
+    bom?: string[];
+    additional?: string[];
   };
 
   // Internal submission information
@@ -339,9 +339,12 @@ export default function ProductionReadyFormView({
                 <Label className='text-muted-foreground text-sm font-medium'>
                   BOM Drive Link
                 </Label>
-                {formData.driveLinks?.bom ? (
-                  <div className='mt-1'>
-                    <DriveLinkDisplay link={formData.driveLinks.bom} />
+                {formData.driveLinks?.bom &&
+                formData.driveLinks.bom.length > 0 ? (
+                  <div className='mt-1 space-y-2'>
+                    {formData.driveLinks.bom.map((link, index) => (
+                      <DriveLinkDisplay key={index} link={link} />
+                    ))}
                   </div>
                 ) : (
                   <p className='mt-1 text-sm'>No drive link provided</p>
@@ -351,9 +354,12 @@ export default function ProductionReadyFormView({
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files Drive Link
                 </Label>
-                {formData.driveLinks?.additional ? (
-                  <div className='mt-1'>
-                    <DriveLinkDisplay link={formData.driveLinks.additional} />
+                {formData.driveLinks?.additional &&
+                formData.driveLinks.additional.length > 0 ? (
+                  <div className='mt-1 space-y-2'>
+                    {formData.driveLinks.additional.map((link, index) => (
+                      <DriveLinkDisplay key={index} link={link} />
+                    ))}
                   </div>
                 ) : (
                   <p className='mt-1 text-sm'>No additional files shared</p>

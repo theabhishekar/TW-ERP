@@ -13,11 +13,20 @@ export const validateDriveLink = (url: string): boolean => {
 };
 
 // Process drive links for email
-export const processDriveLinks = (driveLinks: { [key: string]: string }) => {
-  const processedLinks: { [key: string]: string } = {};
+export const processDriveLinks = (driveLinks: {
+  [key: string]: string | string[];
+}) => {
+  const processedLinks: { [key: string]: string | string[] } = {};
 
   for (const [key, link] of Object.entries(driveLinks)) {
-    if (link && validateDriveLink(link)) {
+    if (Array.isArray(link)) {
+      // Handle array of links (e.g., engineeringDesign)
+      const validLinks = link.filter((url) => url && validateDriveLink(url));
+      if (validLinks.length > 0) {
+        processedLinks[key] = validLinks;
+      }
+    } else if (link && validateDriveLink(link)) {
+      // Handle single links
       processedLinks[key] = link;
     }
   }
@@ -28,7 +37,7 @@ export const processDriveLinks = (driveLinks: { [key: string]: string }) => {
 // Send FAB & MFG form email via API with drive links
 export const sendFabProFormEmailViaAPI = async (
   formData: any,
-  driveLinks?: { [key: string]: string }
+  driveLinks?: { [key: string]: string | string[] }
 ) => {
   try {
     // Process drive links if present

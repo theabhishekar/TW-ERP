@@ -47,9 +47,9 @@ export interface FabProPart {
     engineeringDesign: File | null;
   };
   driveLinks?: {
-    advanced: string;
-    drawing2d: string;
-    engineeringDesign: string;
+    advanced: string[];
+    drawing2d: string[];
+    engineeringDesign: string[];
   };
   // Assembly component specific fields
   isAssemblyComponent?: boolean;

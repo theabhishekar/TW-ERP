@@ -26,7 +26,7 @@ const testIdeationData = {
   backgroundWork: 'Initial research and planning',
   fundingSource: 'self-funded',
   otherFunding: '',
-  driveLink: 'https://drive.google.com/file/d/test-file-id/view?usp=sharing',
+  driveLink: ['https://drive.google.com/file/d/test-file-id/view?usp=sharing'],
   agreeToDisclaimer: true
 };
 
@@ -57,7 +57,7 @@ export const testEmailTemplates = () => {
       featuresList: 'Test features list and supporting technologies',
       driveLinks: {
         pocReference: 'https://drive.google.com/file/d/test-poc-ref',
-        additional: 'https://drive.google.com/file/d/test-additional'
+        additional: ['https://drive.google.com/file/d/test-additional']
       }
     };
 

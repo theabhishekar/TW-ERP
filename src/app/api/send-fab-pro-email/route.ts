@@ -72,7 +72,21 @@ export async function POST(request: NextRequest) {
 
     if (linkData) {
       for (const [key, link] of Object.entries(linkData)) {
-        if (link && typeof link === 'string' && link.trim()) {
+        if (
+          (key === 'engineeringDesign' ||
+            key === 'advanced' ||
+            key === 'drawing2d') &&
+          Array.isArray(link)
+        ) {
+          // For arrays, we need to convert them to a single string for the email template
+          // We'll join them with line breaks for display
+          const validLinks = link.filter(
+            (url) => url && typeof url === 'string' && url.trim()
+          );
+          if (validLinks.length > 0) {
+            driveLinks[key as keyof typeof driveLinks] = validLinks.join('\n');
+          }
+        } else if (link && typeof link === 'string' && link.trim()) {
           driveLinks[key as keyof typeof driveLinks] = link;
         }
       }

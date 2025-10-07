@@ -23,9 +23,11 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
-  Edit
+  Edit,
+  ExternalLink
 } from 'lucide-react';
 import { SingleDriveLink } from '@/components/single-drive-link';
+import { MultipleDriveLinks } from '@/components/multiple-drive-links';
 import { useRouter } from 'next/navigation';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 import { FabProPart } from '@/types/dashboard';
@@ -53,9 +55,9 @@ interface RecordedForm {
   id: string;
   formData: FabProFormData;
   driveLinks: {
-    advanced: string;
-    drawing2d: string;
-    engineeringDesign: string;
+    advanced: string[];
+    drawing2d: string[];
+    engineeringDesign: string[];
   };
   processSteps: ProcessStep[];
 }
@@ -86,13 +88,13 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   });
 
   const [driveLinks, setDriveLinks] = useState<{
-    advanced: string;
-    drawing2d: string;
-    engineeringDesign: string;
+    advanced: string[];
+    drawing2d: string[];
+    engineeringDesign: string[];
   }>({
-    advanced: '',
-    drawing2d: '',
-    engineeringDesign: ''
+    advanced: [],
+    drawing2d: [],
+    engineeringDesign: []
   });
 
   const [processSteps, setProcessSteps] = useState<ProcessStep[]>([
@@ -110,6 +112,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
   const [isSubmittingMultipleParts, setIsSubmittingMultipleParts] =
     useState(false);
   const [multipartDisclaimer, setMultipartDisclaimer] = useState(false);
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
 
   const handleInputChange = (field: keyof FabProFormData, value: string) => {
     setFormData((prev) => ({
@@ -126,7 +129,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       !formData.partName ||
       !formData.quantity ||
       !formData.materialType ||
-      !formData.requiresQC
+      !formData.requiresQC ||
+      driveLinks.engineeringDesign.length === 0
     ) {
       showToast.warning(
         'Form incomplete',
@@ -146,7 +150,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
     // If QC is required, specific fields are mandatory
     if (formData.requiresQC === 'yes') {
-      if (!formData.qcNotes || !driveLinks.drawing2d) {
+      if (!formData.qcNotes || driveLinks.drawing2d.length === 0) {
+        setShowValidationErrors(true);
         alert(
           'When QC verification is "Yes", QC Notes & Remarks and 2D File drive link are required.'
         );
@@ -238,7 +243,28 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
     if (recordToEdit) {
       // Populate form with existing data
       setFormData(recordToEdit.formData);
-      setDriveLinks(recordToEdit.driveLinks);
+      // Handle backward compatibility for engineeringDesign field
+      const convertedDriveLinks = {
+        ...recordToEdit.driveLinks,
+        engineeringDesign: Array.isArray(
+          recordToEdit.driveLinks.engineeringDesign
+        )
+          ? recordToEdit.driveLinks.engineeringDesign
+          : recordToEdit.driveLinks.engineeringDesign
+            ? [recordToEdit.driveLinks.engineeringDesign]
+            : [],
+        advanced: Array.isArray(recordToEdit.driveLinks.advanced)
+          ? recordToEdit.driveLinks.advanced
+          : recordToEdit.driveLinks.advanced
+            ? [recordToEdit.driveLinks.advanced]
+            : [],
+        drawing2d: Array.isArray(recordToEdit.driveLinks.drawing2d)
+          ? recordToEdit.driveLinks.drawing2d
+          : recordToEdit.driveLinks.drawing2d
+            ? [recordToEdit.driveLinks.drawing2d]
+            : []
+      };
+      setDriveLinks(convertedDriveLinks);
       setProcessSteps(recordToEdit.processSteps);
       setEditingFormId(recordId);
 
@@ -283,9 +309,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       agreeToDisclaimer: false
     });
     setDriveLinks({
-      advanced: '',
-      drawing2d: '',
-      engineeringDesign: ''
+      advanced: [],
+      drawing2d: [],
+      engineeringDesign: []
     });
     setProcessSteps([
       { id: '1', step: '' },
@@ -457,11 +483,43 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Add Engineering Design File Drive Link *
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {driveLinks.engineeringDesign
-                    ? `Link provided: ${driveLinks.engineeringDesign.substring(0, 50)}${driveLinks.engineeringDesign.length > 50 ? '...' : ''}`
-                    : 'No drive link provided'}
-                </p>
+                <div className='mt-1 text-sm'>
+                  {driveLinks.engineeringDesign.length > 0 ? (
+                    <div className='space-y-2'>
+                      {driveLinks.engineeringDesign.map((link, index) => (
+                        <div key={index} className='rounded-md border p-3'>
+                          <div className='flex items-center justify-between'>
+                            <div>
+                              <p className='text-sm font-medium'>
+                                Engineering Design File {index + 1} *
+                              </p>
+                              <p className='text-muted-foreground text-sm'>
+                                Link provided: {link.substring(0, 50)}
+                                {link.length > 50 ? '...' : ''}
+                              </p>
+                            </div>
+                            <Button
+                              size='sm'
+                              variant='link'
+                              className='h-auto p-0 text-blue-600'
+                              onClick={() =>
+                                window.open(
+                                  link,
+                                  '_blank',
+                                  'noopener,noreferrer'
+                                )
+                              }
+                            >
+                              🔗 View shared files
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>No drive links provided</p>
+                  )}
+                </div>
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
@@ -502,11 +560,31 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   <Label className='text-muted-foreground text-sm font-medium'>
                     Attach 2D File Drive Link *
                   </Label>
-                  <p className='mt-1 text-sm'>
-                    {driveLinks.drawing2d
-                      ? `Link provided: ${driveLinks.drawing2d.substring(0, 50)}${driveLinks.drawing2d.length > 50 ? '...' : ''}`
-                      : 'No drive link provided'}
-                  </p>
+                  <div className='mt-1 space-y-1'>
+                    {driveLinks.drawing2d.length > 0 ? (
+                      driveLinks.drawing2d.map((link, index) => (
+                        <Button
+                          key={index}
+                          variant='outline'
+                          size='sm'
+                          className='h-auto justify-start p-2 text-left'
+                          onClick={() => window.open(link, '_blank')}
+                        >
+                          <ExternalLink className='mr-2 h-3 w-3 flex-shrink-0' />
+                          <span className='truncate text-xs'>
+                            2D File {index + 1}:{' '}
+                            {link.length > 40
+                              ? link.substring(0, 40) + '...'
+                              : link}
+                          </span>
+                        </Button>
+                      ))
+                    ) : (
+                      <p className='text-muted-foreground text-sm'>
+                        No drive links provided
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -545,11 +623,31 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                   <Label className='text-muted-foreground text-sm font-medium'>
                     Upload Advanced Documentation Drive Link
                   </Label>
-                  <p className='mt-1 text-sm'>
-                    {driveLinks.advanced
-                      ? `Link provided: ${driveLinks.advanced.substring(0, 50)}${driveLinks.advanced.length > 50 ? '...' : ''}`
-                      : 'No drive link provided'}
-                  </p>
+                  <div className='mt-1 space-y-1'>
+                    {driveLinks.advanced.length > 0 ? (
+                      driveLinks.advanced.map((link, index) => (
+                        <Button
+                          key={index}
+                          variant='outline'
+                          size='sm'
+                          className='h-auto justify-start p-2 text-left'
+                          onClick={() => window.open(link, '_blank')}
+                        >
+                          <ExternalLink className='mr-2 h-3 w-3 flex-shrink-0' />
+                          <span className='truncate text-xs'>
+                            Advanced Doc {index + 1}:{' '}
+                            {link.length > 40
+                              ? link.substring(0, 40) + '...'
+                              : link}
+                          </span>
+                        </Button>
+                      ))
+                    ) : (
+                      <p className='text-muted-foreground text-sm'>
+                        No drive links provided
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <Label className='text-muted-foreground text-sm font-medium'>
@@ -681,17 +779,22 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                 </div>
 
                 {/* Engineering Design File Drive Link */}
-                <SingleDriveLink
+                <MultipleDriveLinks
                   id='engineeringDesignLink'
-                  label='Add Engineering Design File Drive Link *'
+                  label='Add Engineering Design File Drive Link'
                   value={driveLinks.engineeringDesign}
-                  onChange={(value) =>
+                  onChange={(value) => {
                     setDriveLinks((prev) => ({
                       ...prev,
                       engineeringDesign: value
-                    }))
-                  }
+                    }));
+                    // Clear validation errors when user adds a link
+                    if (value.length > 0 && showValidationErrors) {
+                      setShowValidationErrors(false);
+                    }
+                  }}
                   required
+                  showError={showValidationErrors}
                 />
 
                 {/* Quantity Required */}
@@ -778,14 +881,24 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     </div>
 
                     {/* 2D File Drive Link */}
-                    <SingleDriveLink
+                    <MultipleDriveLinks
                       id='drawing2dLink'
                       label='Attach 2D File Drive Link *'
                       value={driveLinks.drawing2d}
-                      onChange={(value) =>
-                        setDriveLinks((prev) => ({ ...prev, drawing2d: value }))
-                      }
+                      onChange={(value) => {
+                        setDriveLinks((prev) => ({
+                          ...prev,
+                          drawing2d: value
+                        }));
+                        // Clear validation errors when user adds a link
+                        if (value.length > 0 && showValidationErrors) {
+                          setShowValidationErrors(false);
+                        }
+                      }}
                       required
+                      showError={
+                        showValidationErrors && formData.requiresQC === 'yes'
+                      }
                     />
                   </>
                 )}
@@ -846,7 +959,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     </div>
 
                     {/* Advanced Documentation Drive Link */}
-                    <SingleDriveLink
+                    <MultipleDriveLinks
                       id='advancedLink'
                       label='Upload Advanced Documentation Drive Link'
                       value={driveLinks.advanced}
@@ -984,7 +1097,7 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                     !formData.quantity ||
                     !formData.materialType ||
                     !formData.requiresQC ||
-                    !driveLinks.engineeringDesign
+                    driveLinks.engineeringDesign.length === 0
                   ) {
                     showToast.warning(
                       'Form incomplete',
@@ -1003,7 +1116,11 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
 
                   // If QC is required, specific fields are mandatory
                   if (formData.requiresQC === 'yes') {
-                    if (!formData.qcNotes || !driveLinks.drawing2d) {
+                    if (
+                      !formData.qcNotes ||
+                      driveLinks.drawing2d.length === 0
+                    ) {
+                      setShowValidationErrors(true);
                       alert(
                         'When QC verification is "Yes", QC Notes & Remarks and 2D File drive link are required.'
                       );
@@ -1038,9 +1155,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       agreeToDisclaimer: true // Keep true for subsequent forms since disclaimer is already agreed
                     });
                     setDriveLinks({
-                      advanced: '',
-                      drawing2d: '',
-                      engineeringDesign: ''
+                      advanced: [],
+                      drawing2d: [],
+                      engineeringDesign: []
                     });
                     setProcessSteps([
                       { id: '1', step: '' },
@@ -1086,9 +1203,9 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                       agreeToDisclaimer: true // Keep true when in table view mode
                     });
                     setDriveLinks({
-                      advanced: '',
-                      drawing2d: '',
-                      engineeringDesign: ''
+                      advanced: [],
+                      drawing2d: [],
+                      engineeringDesign: []
                     });
                     setProcessSteps([
                       { id: '1', step: '' },
@@ -1273,24 +1390,35 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
                             </td>
                             <td className='border-border border px-4 py-2'>
                               <div className='text-foreground space-y-1 text-xs'>
-                                {record.driveLinks.engineeringDesign && (
+                                {record.driveLinks.engineeringDesign.length >
+                                  0 && (
                                   <div className='text-green-600'>
-                                    Design: ✓
+                                    Design:{' '}
+                                    {record.driveLinks.engineeringDesign.length}{' '}
+                                    ✓
                                   </div>
                                 )}
-                                {record.driveLinks.advanced && (
-                                  <div className='text-green-600'>
-                                    Advanced: ✓
-                                  </div>
-                                )}
-                                {record.driveLinks.drawing2d && (
-                                  <div className='text-green-600'>
-                                    2D File: ✓
-                                  </div>
-                                )}
-                                {!record.driveLinks.engineeringDesign &&
-                                  !record.driveLinks.advanced &&
-                                  !record.driveLinks.drawing2d && (
+                                {record.driveLinks.advanced &&
+                                  record.driveLinks.advanced.length > 0 && (
+                                    <div className='text-green-600'>
+                                      Advanced: ✓ (
+                                      {record.driveLinks.advanced.length})
+                                    </div>
+                                  )}
+                                {record.driveLinks.drawing2d &&
+                                  record.driveLinks.drawing2d.length > 0 && (
+                                    <div className='text-green-600'>
+                                      2D File: ✓ (
+                                      {record.driveLinks.drawing2d.length})
+                                    </div>
+                                  )}
+                                {record.driveLinks.engineeringDesign.length ===
+                                  0 &&
+                                  (!record.driveLinks.advanced ||
+                                    record.driveLinks.advanced.length === 0) &&
+                                  (!record.driveLinks.drawing2d ||
+                                    record.driveLinks.drawing2d.length ===
+                                      0) && (
                                     <div className='text-muted-foreground'>
                                       No links
                                     </div>

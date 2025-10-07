@@ -194,8 +194,8 @@ export const createFabProFormEmail = (
   formData: FabProFormData,
   driveLinks?: {
     engineeringDesign?: LinkInfo;
-    drawing2d?: LinkInfo;
-    advanced?: LinkInfo;
+    drawing2d?: LinkInfo | LinkInfo[];
+    advanced?: LinkInfo[];
   }
 ) => {
   const sections = [
@@ -220,22 +220,50 @@ export const createFabProFormEmail = (
     // Drive Links
     createSection('Shared Drive Links', [
       {
-        label: 'Engineering Design File',
+        label: 'Engineering Design Files',
         value: driveLinks?.engineeringDesign
-          ? `<div class="file-info">� <a href="${driveLinks.engineeringDesign.url}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.engineeringDesign.name}</a></div>`
-          : 'No drive link provided'
+          ? (() => {
+              // Handle multiple links separated by newlines
+              const links = driveLinks.engineeringDesign.url
+                .split('\n')
+                .filter((link) => link.trim());
+              if (links.length === 1) {
+                return `<div class="file-info">📎 <a href="${links[0]}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.engineeringDesign.name}</a></div>`;
+              } else {
+                return links
+                  .map(
+                    (link, index) =>
+                      `<div class="file-info">📎 <a href="${link}" target="_blank" style="color: #0284c7; text-decoration: none;">Engineering Design File ${index + 1}</a></div>`
+                  )
+                  .join('');
+              }
+            })()
+          : 'No drive links provided'
       },
       {
         label: '2D Drawing File',
         value: driveLinks?.drawing2d
-          ? `<div class="file-info">� <a href="${driveLinks.drawing2d.url}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.drawing2d.name}</a></div>`
+          ? Array.isArray(driveLinks.drawing2d)
+            ? driveLinks.drawing2d
+                .map(
+                  (link, index) =>
+                    `<div class="file-info">� <a href="${link.url}" target="_blank" style="color: #0284c7; text-decoration: none;">2D File ${index + 1}: ${link.name}</a></div>`
+                )
+                .join('')
+            : `<div class="file-info">� <a href="${driveLinks.drawing2d.url}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.drawing2d.name}</a></div>`
           : 'No drive link provided'
       },
       {
         label: 'Advanced Documentation',
-        value: driveLinks?.advanced
-          ? `<div class="file-info">� <a href="${driveLinks.advanced.url}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.advanced.name}</a></div>`
-          : 'No drive link provided'
+        value:
+          driveLinks?.advanced && driveLinks.advanced.length > 0
+            ? driveLinks.advanced
+                .map(
+                  (link, index) =>
+                    `<div class="file-info">� <a href="${link.url}" target="_blank" style="color: #0284c7; text-decoration: none;">Advanced Doc ${index + 1}: ${link.name}</a></div>`
+                )
+                .join('')
+            : 'No drive links provided'
       }
     ]),
 

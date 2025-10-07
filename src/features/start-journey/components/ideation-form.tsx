@@ -24,6 +24,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { SingleDriveLink } from '@/components/single-drive-link';
+import { MultipleDriveLinks } from '@/components/multiple-drive-links';
 import { useRouter } from 'next/navigation';
 
 interface IdeationFormData {
@@ -45,7 +46,7 @@ interface IdeationFormData {
   otherFunding: string;
   projectDomain: string;
   agreeToDisclaimer: boolean;
-  driveLink?: string;
+  driveLink?: string[];
 }
 
 interface IdeationFormProps {
@@ -78,7 +79,7 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
     agreeToDisclaimer: false
   });
 
-  const [driveLink, setDriveLink] = useState<string>('');
+  const [driveLink, setDriveLink] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (
@@ -458,32 +459,29 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files (Drive Link)
                 </Label>
-                <div className='mt-1'>
-                  {driveLink ? (
-                    <div className='flex items-center gap-2'>
-                      <a
-                        href={driveLink}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className='flex items-center gap-1 text-sm text-blue-600 hover:underline'
-                      >
-                        <ExternalLink className='h-3 w-3' />
-                        View shared files
-                      </a>
+                <div className='mt-1 space-y-2'>
+                  {driveLink && driveLink.length > 0 ? (
+                    driveLink.map((link, index) => (
                       <Button
-                        type='button'
-                        variant='ghost'
+                        key={index}
+                        variant='outline'
                         size='sm'
-                        onClick={() => navigator.clipboard.writeText(driveLink)}
-                        className='h-6 w-6 p-0'
-                        title='Copy link'
+                        asChild
+                        className='h-auto justify-start p-2 text-left'
                       >
-                        <Copy className='h-3 w-3' />
+                        <a
+                          href={link}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          <ExternalLink className='mr-2 h-3 w-3' />
+                          <span className='truncate'>{link}</span>
+                        </a>
                       </Button>
-                    </div>
+                    ))
                   ) : (
                     <p className='text-muted-foreground text-sm'>
-                      No additional drive link shared
+                      No additional drive links shared
                     </p>
                   )}
                 </div>
@@ -950,10 +948,10 @@ export default function IdeationForm({ onBack, onSubmit }: IdeationFormProps) {
               </CardHeader>
               <CardContent className='space-y-4'>
                 {/* Drive Link */}
-                <SingleDriveLink
+                <MultipleDriveLinks
                   id='driveLink'
                   label='Do you wish to share any additional files? (Google Drive Link)'
-                  value={driveLink}
+                  value={driveLink || []}
                   onChange={setDriveLink}
                   placeholder='Enter Google Drive link for additional files (optional)'
                   className='placeholder:text-muted-foreground/50 placeholder:italic'

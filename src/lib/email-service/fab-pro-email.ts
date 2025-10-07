@@ -33,17 +33,40 @@ export const sendFabProFormEmail = async (
     // Prepare link info for email template
     const linkInfo: {
       engineeringDesign?: LinkInfo;
-      drawing2d?: LinkInfo;
-      advanced?: LinkInfo;
+      drawing2d?: LinkInfo | LinkInfo[];
+      advanced?: LinkInfo[];
     } = {};
 
     // Process each drive link
     for (const [key, url] of Object.entries(driveLinks)) {
       if (url && url.trim()) {
-        linkInfo[key as keyof typeof linkInfo] = {
-          name: getLinkDisplayName(key),
-          url: url
-        };
+        if (key === 'advanced') {
+          // Handle multiple advanced links (split by newlines from API)
+          const urls = url.split('\n').filter((u) => u.trim());
+          linkInfo.advanced = urls.map((singleUrl, index) => ({
+            name: `Advanced Doc ${index + 1}`,
+            url: singleUrl.trim()
+          }));
+        } else if (key === 'drawing2d') {
+          // Handle multiple drawing2d links (split by newlines from API)
+          const urls = url.split('\n').filter((u) => u.trim());
+          if (urls.length > 1) {
+            linkInfo.drawing2d = urls.map((singleUrl, index) => ({
+              name: `2D File ${index + 1}`,
+              url: singleUrl.trim()
+            }));
+          } else {
+            linkInfo.drawing2d = {
+              name: getLinkDisplayName(key),
+              url: url
+            };
+          }
+        } else if (key === 'engineeringDesign') {
+          linkInfo[key] = {
+            name: getLinkDisplayName(key),
+            url: url
+          };
+        }
       }
     }
 

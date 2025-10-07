@@ -23,6 +23,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { SingleDriveLink } from '@/components/single-drive-link';
+import { MultipleDriveLinks } from '@/components/multiple-drive-links';
 import { useRouter } from 'next/navigation';
 
 interface ProductionReadyFormData {
@@ -51,8 +52,8 @@ interface ProductionReadyFormData {
   otherFunding: string;
   agreeToDisclaimer: boolean;
   driveLinks?: {
-    bom?: string;
-    additional?: string;
+    bom?: string[];
+    additional?: string[];
   };
 }
 
@@ -96,11 +97,11 @@ export default function ProductionReadyForm({
   });
 
   const [driveLinks, setDriveLinks] = useState<{
-    bom: string;
-    additional: string;
+    bom: string[];
+    additional: string[];
   }>({
-    bom: '',
-    additional: ''
+    bom: [],
+    additional: []
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -122,7 +123,7 @@ export default function ProductionReadyForm({
       formData.productionType !== '' &&
       formData.manufacturingLimitations.trim() !== '' &&
       formData.materialLimitations.trim() !== '' &&
-      driveLinks.bom.trim() !== '' &&
+      driveLinks.bom.length > 0 &&
       formData.hasExistingSuppliers !== '' &&
       formData.needsQualityControl !== '' &&
       formData.certificationStandards.trim() !== '' &&
@@ -159,7 +160,7 @@ export default function ProductionReadyForm({
 
   const handleDriveLinkChange = (
     field: 'bom' | 'additional',
-    value: string
+    value: string[]
   ) => {
     setDriveLinks((prev) => ({ ...prev, [field]: value }));
   };
@@ -494,20 +495,32 @@ export default function ProductionReadyForm({
                 <Label className='text-muted-foreground text-sm font-medium'>
                   BOM Drive Link
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {driveLinks.bom ? (
-                    <a
-                      href={driveLinks.bom}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-blue-600 underline hover:text-blue-800'
-                    >
-                      {driveLinks.bom}
-                    </a>
+                <div className='mt-1 space-y-2'>
+                  {driveLinks.bom && driveLinks.bom.length > 0 ? (
+                    driveLinks.bom.map((link, index) => (
+                      <Button
+                        key={index}
+                        variant='outline'
+                        size='sm'
+                        asChild
+                        className='h-auto justify-start p-2 text-left'
+                      >
+                        <a
+                          href={link}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          <ExternalLink className='mr-2 h-3 w-3' />
+                          <span className='truncate'>{link}</span>
+                        </a>
+                      </Button>
+                    ))
                   ) : (
-                    'No drive link provided'
+                    <p className='text-muted-foreground text-sm'>
+                      No BOM drive links provided
+                    </p>
                   )}
-                </p>
+                </div>
               </div>
             </div>
           </CardContent>
@@ -614,20 +627,32 @@ export default function ProductionReadyForm({
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files Drive Link
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {driveLinks.additional ? (
-                    <a
-                      href={driveLinks.additional}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-blue-600 underline hover:text-blue-800'
-                    >
-                      {driveLinks.additional}
-                    </a>
+                <div className='mt-1 space-y-2'>
+                  {driveLinks.additional && driveLinks.additional.length > 0 ? (
+                    driveLinks.additional.map((link, index) => (
+                      <Button
+                        key={index}
+                        variant='outline'
+                        size='sm'
+                        asChild
+                        className='h-auto justify-start p-2 text-left'
+                      >
+                        <a
+                          href={link}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          <ExternalLink className='mr-2 h-3 w-3' />
+                          <span className='truncate'>{link}</span>
+                        </a>
+                      </Button>
+                    ))
                   ) : (
-                    'No additional drive links shared'
+                    <p className='text-muted-foreground text-sm'>
+                      No additional drive links shared
+                    </p>
                   )}
-                </p>
+                </div>
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
@@ -1088,13 +1113,13 @@ export default function ProductionReadyForm({
 
                 {/* BOM Upload */}
                 <div className='space-y-2'>
-                  <Label htmlFor='bom'>BOM Drive Link *</Label>
-                  <SingleDriveLink
+                  <MultipleDriveLinks
                     id='bom-drive-link'
-                    label=''
-                    value={driveLinks.bom}
+                    label='BOM Drive Link *'
+                    value={driveLinks.bom || []}
                     onChange={(value) => handleDriveLinkChange('bom', value)}
                     placeholder='Provide Google Drive link for Bill of Materials.'
+                    showError={true}
                   />
                 </div>
               </CardContent>
@@ -1260,13 +1285,10 @@ export default function ProductionReadyForm({
 
                 {/* Additional Files */}
                 <div className='space-y-2'>
-                  <Label htmlFor='additional'>
-                    Do you wish share any additional files
-                  </Label>
-                  <SingleDriveLink
+                  <MultipleDriveLinks
                     id='additional-drive-link'
-                    label=''
-                    value={driveLinks.additional}
+                    label='Do you wish share any additional files'
+                    value={driveLinks.additional || []}
                     onChange={(value) =>
                       handleDriveLinkChange('additional', value)
                     }

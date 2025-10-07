@@ -25,6 +25,7 @@ import {
   Upload
 } from 'lucide-react';
 import { SingleDriveLink } from '@/components/single-drive-link';
+import { MultipleDriveLinks } from '@/components/multiple-drive-links';
 import { useRouter } from 'next/navigation';
 
 interface POCFormData {
@@ -53,7 +54,7 @@ interface POCFormData {
   agreeToDisclaimer: boolean;
   driveLinks?: {
     pocReference?: string;
-    additional?: string;
+    additional?: string[];
   };
 }
 
@@ -94,10 +95,10 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
   const [driveLinks, setDriveLinks] = useState<{
     pocReference: string;
-    additional: string;
+    additional: string[];
   }>({
     pocReference: '',
-    additional: ''
+    additional: []
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -579,20 +580,32 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files
                 </Label>
-                <p className='mt-1 text-sm'>
-                  {driveLinks.additional ? (
-                    <a
-                      href={driveLinks.additional}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='text-blue-600 underline hover:text-blue-800'
-                    >
-                      {driveLinks.additional}
-                    </a>
+                <div className='mt-1 space-y-2'>
+                  {driveLinks.additional && driveLinks.additional.length > 0 ? (
+                    driveLinks.additional.map((link, index) => (
+                      <Button
+                        key={index}
+                        variant='outline'
+                        size='sm'
+                        asChild
+                        className='h-auto justify-start p-2 text-left'
+                      >
+                        <a
+                          href={link}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          <ExternalLink className='mr-2 h-3 w-3' />
+                          <span className='truncate'>{link}</span>
+                        </a>
+                      </Button>
+                    ))
                   ) : (
-                    'No drive link provided'
+                    <p className='text-muted-foreground text-sm'>
+                      No drive links provided
+                    </p>
                   )}
-                </p>
+                </div>
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>
@@ -1201,10 +1214,10 @@ export default function POCForm({ onBack, onSubmit }: POCFormProps) {
 
                 {/* Additional Files Drive Link */}
                 <div className='space-y-2'>
-                  <SingleDriveLink
+                  <MultipleDriveLinks
                     id='additionalFiles'
                     label='Do you wish to share any additional files via drive link?'
-                    value={driveLinks.additional}
+                    value={driveLinks.additional || []}
                     onChange={(value) =>
                       setDriveLinks((prev) => ({ ...prev, additional: value }))
                     }

@@ -75,7 +75,7 @@ interface IdeationFormData {
   otherFunding: string;
   projectDomain: string;
   agreeToDisclaimer: boolean;
-  driveLink?: string;
+  driveLink?: string[];
 
   // Internal submission information
   submittedByInternal?: boolean;
@@ -339,15 +339,17 @@ export default function IdeationFormView({ formData }: IdeationFormViewProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files (Drive Link)
                 </Label>
-                <div className='mt-1'>
-                  {formData.driveLink ? (
-                    <DriveLinkDisplay link={formData.driveLink} />
-                  ) : (
-                    <p className='text-muted-foreground text-sm'>
-                      No additional files shared
-                    </p>
-                  )}
-                </div>
+                {formData.driveLink && formData.driveLink.length > 0 ? (
+                  <div className='mt-1 space-y-2'>
+                    {formData.driveLink.map((link, index) => (
+                      <DriveLinkDisplay key={index} link={link} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className='text-muted-foreground mt-1 text-sm'>
+                    No additional files shared
+                  </p>
+                )}
               </div>
               <div>
                 <Label className='text-muted-foreground text-sm font-medium'>

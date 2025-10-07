@@ -89,7 +89,7 @@ interface POCFormData {
   agreeToDisclaimer: boolean;
   driveLinks?: {
     pocReference?: string;
-    additional?: string;
+    additional?: string[];
   };
 
   // Internal submission information
@@ -427,9 +427,12 @@ export default function POCFormView({ formData }: POCFormViewProps) {
                 <Label className='text-muted-foreground text-sm font-medium'>
                   Additional Files
                 </Label>
-                {formData.driveLinks?.additional ? (
-                  <div className='mt-1'>
-                    <DriveLinkDisplay link={formData.driveLinks.additional} />
+                {formData.driveLinks?.additional &&
+                formData.driveLinks.additional.length > 0 ? (
+                  <div className='mt-1 space-y-2'>
+                    {formData.driveLinks.additional.map((link, index) => (
+                      <DriveLinkDisplay key={index} link={link} />
+                    ))}
                   </div>
                 ) : (
                   <p className='mt-1 text-sm'>

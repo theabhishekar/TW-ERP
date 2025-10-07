@@ -15,7 +15,7 @@ interface BaseFormData {
   backgroundWork: string;
   fundingSource: string;
   otherFunding?: string;
-  driveLink?: string;
+  driveLink?: string[];
   agreeToDisclaimer: boolean;
 }
 
@@ -36,7 +36,7 @@ interface POCFormData extends BaseFormData {
   featuresList: string;
   driveLinks?: {
     pocReference?: string;
-    additional?: string;
+    additional?: string[];
   };
 }
 
@@ -55,8 +55,8 @@ interface ValidationFormData extends BaseFormData {
   requirePackaging: string;
   ongoingSupport: string;
   driveLinks?: {
-    mvpReference?: string;
-    additional?: string;
+    mvpReference?: string[];
+    additional?: string[];
   };
 }
 
@@ -71,8 +71,8 @@ interface ProductionReadyFormData extends BaseFormData {
   certificationStandards: string;
   requiresEnvironmentalTesting: string;
   driveLinks?: {
-    bom?: string;
-    additional?: string;
+    bom?: string[];
+    additional?: string[];
   };
 }
 
@@ -83,6 +83,38 @@ interface FileInfo {
 }
 
 // Helper functions for display formatting
+const formatMultipleDriveLinks = (
+  links: string[] | undefined,
+  fallbackText: string = 'No additional drive links provided'
+) => {
+  if (!links || links.length === 0) {
+    return fallbackText;
+  }
+
+  return links
+    .map(
+      (link, index) =>
+        `<div class="drive-link" style="margin-bottom: 8px;">🔗 <a href="${link}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${link}</a></div>`
+    )
+    .join('');
+};
+
+const formatMultipleDriveLinksPlain = (
+  links: string[] | undefined,
+  fallbackText: string = 'No additional drive links provided'
+) => {
+  if (!links || links.length === 0) {
+    return fallbackText;
+  }
+
+  return links
+    .map(
+      (link, index) =>
+        `<a href="${link}" target="_blank" style="color: #0066cc; text-decoration: none;">🔗 ${link}</a>`
+    )
+    .join('<br>');
+};
+
 const getExperienceDisplay = (value: string) => {
   const experienceMap: Record<string, string> = {
     beginner: 'Beginner / Hobbyist',
@@ -311,9 +343,10 @@ export const createIdeationFormEmail = (formData: IdeationFormData) => {
     createSection('Additional Information', [
       {
         label: 'Additional Files (Drive Link)',
-        value: formData.driveLink
-          ? `<div class="drive-link">� <a href="${formData.driveLink}" target="_blank" rel="noopener noreferrer">View shared files</a></div>`
-          : 'No additional files shared'
+        value: formatMultipleDriveLinks(
+          formData.driveLink,
+          'No additional files shared'
+        )
       },
       {
         label: 'Funding Source',
@@ -408,9 +441,10 @@ export const createPOCFormEmail = (formData: POCFormData) => {
       { label: 'Background Work', value: formData.backgroundWork },
       {
         label: 'Additional Files',
-        value: formData.driveLinks?.additional
-          ? `<div class="drive-link">� <a href="${formData.driveLinks.additional}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.additional}</a></div>`
-          : 'No additional drive link provided'
+        value: formatMultipleDriveLinks(
+          formData.driveLinks?.additional,
+          'No additional drive link provided'
+        )
       },
       {
         label: 'Funding Source',
@@ -480,9 +514,10 @@ export const createValidationFormEmail = (formData: ValidationFormData) => {
       },
       {
         label: 'MVP Reference Files',
-        value: formData.driveLinks?.mvpReference
-          ? `<div class="drive-link">� <a href="${formData.driveLinks.mvpReference}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.mvpReference}</a></div>`
-          : 'No drive link provided'
+        value: formatMultipleDriveLinks(
+          formData.driveLinks?.mvpReference,
+          'No drive link provided'
+        )
       }
     ]),
 
@@ -549,9 +584,10 @@ export const createValidationFormEmail = (formData: ValidationFormData) => {
       { label: 'Background Work *', value: formData.backgroundWork },
       {
         label: 'Additional Files',
-        value: formData.driveLinks?.additional
-          ? `<div class="drive-link">� <a href="${formData.driveLinks.additional}" target="_blank" rel="noopener noreferrer" style="color: #0066cc; text-decoration: underline;">${formData.driveLinks.additional}</a></div>`
-          : 'No additional drive link provided'
+        value: formatMultipleDriveLinks(
+          formData.driveLinks?.additional,
+          'No additional drive link provided'
+        )
       },
       {
         label: 'Funding Source *',
@@ -622,9 +658,10 @@ export const createProductionReadyFormEmail = (
       },
       {
         label: 'BOM Drive Link',
-        value: formData.driveLinks?.bom
-          ? `<a href="${formData.driveLinks.bom}" target="_blank" style="color: #0066cc; text-decoration: none;">🔗 ${formData.driveLinks.bom}</a>`
-          : 'No drive link provided'
+        value: formatMultipleDriveLinksPlain(
+          formData.driveLinks?.bom,
+          'No drive link provided'
+        )
       },
       {
         label: 'Manufacturing Process Limitations *',
@@ -667,9 +704,10 @@ export const createProductionReadyFormEmail = (
       { label: 'Background Work *', value: formData.backgroundWork },
       {
         label: 'Additional Files Drive Link',
-        value: formData.driveLinks?.additional
-          ? `<a href="${formData.driveLinks.additional}" target="_blank" style="color: #0066cc; text-decoration: none;">🔗 ${formData.driveLinks.additional}</a>`
-          : 'No additional files shared'
+        value: formatMultipleDriveLinksPlain(
+          formData.driveLinks?.additional,
+          'No additional files shared'
+        )
       },
       {
         label: 'Funding Source *',
