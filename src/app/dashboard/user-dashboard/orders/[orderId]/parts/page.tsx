@@ -348,15 +348,7 @@ export default function OrderPartsDetailsPage() {
                       )}
                     </div>
                   ) : (
-                    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-                      <div>
-                        <div className='text-sm font-medium'>Process Flow</div>
-                        <div>{part.processFlow || 'Not specified'}</div>
-                      </div>
-                      <div>
-                        <div className='text-sm font-medium'>Sub Process</div>
-                        <div>{part.subProcess || 'Not specified'}</div>
-                      </div>
+                    <div className='grid grid-cols-1 gap-4 md:grid-cols-1'>
                       <div>
                         <div className='text-sm font-medium'>
                           Post Processing
