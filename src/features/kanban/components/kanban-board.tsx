@@ -21,7 +21,10 @@ import type { Column } from './board-column';
 import { BoardColumn, BoardContainer } from './board-column';
 import { TaskCard } from './task-card';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
-import { kanbanToDashboardStatus } from '@/lib/status-sync';
+import {
+  kanbanToDashboardStatus,
+  dashboardToKanbanStatus
+} from '@/lib/status-sync';
 import { toast } from 'sonner';
 
 interface KanbanBoardProps {
@@ -38,23 +41,76 @@ export function KanbanBoard({
   // const [columns, setColumns] = useState<Column[]>(defaultCols);
   const columns = useTaskStore((state) => state.columns);
   const setColumns = useTaskStore((state) => state.setCols);
-  const { updatePDProjectStatus, updateFabProOrderStatus } =
-    useDashboardStore();
+  const {
+    updatePDProjectStatus,
+    updateFabProOrderStatus,
+    pdProjects,
+    fabProOrders
+  } = useDashboardStore();
 
   const pickedUpTaskColumn = useRef<ColumnId>('RFQ_SUBMITTED');
   const columnsId = useMemo(() => columns.map((col) => col.id), [columns]);
 
-  // const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const allTasks = useTaskStore((state) => state.tasks);
   const setTasks = useTaskStore((state) => state.setTasks);
+
+  // Convert dashboard data to kanban tasks for client users
+  const allTasks = useMemo(() => {
+    // For admin mode, use kanban store
+    if (isAdminMode || !isReadOnly) {
+      return useTaskStore.getState().tasks;
+    }
+
+    // For client users, convert dashboard data to kanban tasks
+    const pdTasks = pdProjects.map((project) => ({
+      id: project.id,
+      title: project.projectName,
+      description: `${project.customerName} - ${project.projectId}`,
+      status: dashboardToKanbanStatus(project.status) as Status,
+      category: 'PD' as const,
+      projectId: project.id,
+      customerName: project.customerName,
+      organizationName: project.organizationName || '',
+      createdAt: project.createdAt,
+      updatedAt: project.createdAt,
+      recordType: 'project' as const,
+      serviceType: 'PD'
+    }));
+
+    const fabTasks = fabProOrders.map((order) => ({
+      id: order.id,
+      title: order.orderName,
+      description: `${order.customerName} - ${order.orderId}`,
+      status: dashboardToKanbanStatus(order.status) as Status,
+      category: 'FAB_PRO' as const,
+      projectId: order.id,
+      customerName: order.customerName,
+      organizationName: '',
+      createdAt: order.createdAt,
+      updatedAt: order.createdAt,
+      recordType: 'order' as const,
+      serviceType: 'FAB_PRO'
+    }));
+
+    return [...pdTasks, ...fabTasks];
+  }, [pdProjects, fabProOrders, isAdminMode, isReadOnly]);
 
   // Filter tasks based on viewType
   const tasks = allTasks.filter((task) => {
     // For admin 'ALL' view, show all tasks
     if (viewType === 'ALL') return true;
     // For specific views, filter by category
-    return task.category === viewType || !task.category; // Show all if no category
+    return task.category === viewType;
   });
+
+  // Calculate counts for client users from dashboard store
+  const pdCount =
+    isReadOnly && !isAdminMode
+      ? pdProjects.length
+      : allTasks.filter((task) => task.category === 'PD').length;
+  const fabProCount =
+    isReadOnly && !isAdminMode
+      ? fabProOrders.length
+      : allTasks.filter((task) => task.category === 'FAB_PRO').length;
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
   const [isMounted, setIsMounted] = useState<Boolean>(false);
 
@@ -77,38 +133,6 @@ export function KanbanBoard({
   useEffect(() => {
     useTaskStore.persist.rehydrate();
   }, []);
-
-  // Load real user data when in client mode (isReadOnly=true)
-  useEffect(() => {
-    const loadUserKanbanData = async () => {
-      if (isReadOnly && !isAdminMode) {
-        try {
-          setIsLoadingUserData(true);
-          console.log('Loading user kanban data for client...');
-          const response = await fetch('/api/user/kanban');
-          if (response.ok) {
-            const data = await response.json();
-            console.log('Loaded user kanban data:', data.tasks.length, 'tasks');
-            setTasks(data.tasks);
-          } else {
-            console.error('Failed to load user kanban data');
-            // Clear tasks if API fails
-            setTasks([]);
-          }
-        } catch (error) {
-          console.error('Error loading user kanban data:', error);
-          // Clear tasks if error occurs
-          setTasks([]);
-        } finally {
-          setIsLoadingUserData(false);
-        }
-      }
-    };
-
-    if (isMounted) {
-      loadUserKanbanData();
-    }
-  }, [isMounted, isReadOnly, isAdminMode, setTasks]); // Removed dependency array so it reloads on every render for refresh
 
   // Helper function to sync kanban status changes back to dashboard or admin API
   const syncStatusToDashboard = async (task: Task, newStatus: Status) => {
