@@ -260,11 +260,6 @@ export default async function InternalDashboard() {
                   </Button>
                 </Link>
               )}
-
-              <Button variant='outline' className='w-full' disabled>
-                <Users className='mr-2 h-4 w-4' />
-                Manage Users (Coming Soon)
-              </Button>
             </div>
           </CardContent>
         </Card>
