@@ -896,7 +896,6 @@ export default function AssemblyFormWithPopup({
             className='flex items-center gap-2'
           >
             <ArrowLeft className='h-4 w-4' />
-            Back
           </Button>
           <h1 className='text-2xl font-bold'>Assembly BOM Table</h1>
           <div className='w-16' /> {/* Spacer for alignment */}

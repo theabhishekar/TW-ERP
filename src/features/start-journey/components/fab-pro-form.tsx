@@ -994,8 +994,8 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
       ))}
 
       <div className='flex justify-end space-x-4 pt-6'>
-        <Button variant='outline' onClick={() => setShowMultipartReview(false)}>
-          Back to Edit
+        <Button type='button' variant='outline' onClick={onBack}>
+          Cancel
         </Button>
         <Button
           onClick={handleMultipartFinalSubmit}
