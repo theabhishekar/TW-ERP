@@ -16,13 +16,14 @@ function mapDatabaseStatusToFrontend(status: string) {
 
 export async function GET(
   request: Request,
-  { params }: { params: { orderId: string } }
+  { params }: { params: Promise<{ orderId: string }> }
 ) {
   try {
     await requireInternalRole();
+    const { orderId } = await params;
 
     const order = await db.order.findUnique({
-      where: { id: params.orderId },
+      where: { id: orderId },
       include: {
         project: {
           select: {
@@ -101,7 +102,8 @@ export async function GET(
         processFlow: orderData.processFlows || '',
         parts: orderData.parts.map((part: any, index: number) => ({
           id: `${order.id}-part-${index}`,
-          ...part
+          ...part,
+          driveLinks: part.driveLinks || orderData.driveLinks
         })),
         ...orderData
       };
@@ -131,7 +133,8 @@ export async function GET(
             postProcessing: orderData?.postProcessing || '',
             qcNotes: orderData?.qcNotes || '',
             processSteps: orderData?.processSteps || [],
-            files: orderData?.files || orderData?.selectedFiles || null
+            files: orderData?.files || orderData?.selectedFiles || null,
+            driveLinks: orderData?.driveLinks
           }
         ],
         ...orderData

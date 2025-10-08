@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -20,9 +21,16 @@ interface FormViewPageProps {
 
 export function FormViewPage({ data, type }: FormViewPageProps) {
   const router = useRouter();
+  const [isNavigating, setIsNavigating] = useState(false);
 
   const handleBack = () => {
-    router.back();
+    setIsNavigating(true);
+    // If this is a fab-pro order view, assume it came from client records
+    if (type === 'FAB_PRO') {
+      router.push('/admin/client-records');
+    } else {
+      router.back();
+    }
   };
 
   // Determine form type based on available data properties or explicit form type
@@ -294,9 +302,14 @@ export function FormViewPage({ data, type }: FormViewPageProps) {
             variant='outline'
             size='sm'
             onClick={handleBack}
+            disabled={isNavigating}
             className='flex items-center justify-center p-2'
           >
-            <ArrowLeft className='h-4 w-4' />
+            {isNavigating ? (
+              <div className='h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600' />
+            ) : (
+              <ArrowLeft className='h-4 w-4' />
+            )}
           </Button>
           <div>
             <h1 className='text-2xl font-bold'>Form View</h1>

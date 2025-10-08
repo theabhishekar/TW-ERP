@@ -100,6 +100,21 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
   const [orderUpdates, setOrderUpdates] = useState<any[]>([]);
   const [loadingUpdates, setLoadingUpdates] = useState(true);
 
+  // Debug logging
+  console.log(
+    'FabProOrderView - FULL orderData:',
+    JSON.stringify(orderData, null, 2)
+  );
+  console.log('FabProOrderView - orderData.driveLinks:', orderData.driveLinks);
+  console.log('FabProOrderView - orderData.parts:', orderData.parts);
+  console.log('FabProOrderView - orderData keys:', Object.keys(orderData));
+  if (orderData.parts) {
+    orderData.parts.forEach((part, index) => {
+      console.log(`Part ${index + 1} driveLinks:`, part.driveLinks);
+      console.log(`Part ${index + 1} keys:`, Object.keys(part));
+    });
+  }
+
   useEffect(() => {
     fetchOrderUpdates();
   }, []);
@@ -588,23 +603,24 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
           )
         )}
 
-        {/* Documents and Files */}
-        {orderData.driveLinks && (
-          <Card>
-            <CardHeader>
-              <CardTitle className='flex items-center space-x-2'>
-                <CheckCircle className='h-5 w-5 text-green-500' />
-                <span>Documents and Files</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {renderDriveLinkSection(
-                orderData.driveLinks,
-                'Shared Drive Links'
-              )}
-            </CardContent>
-          </Card>
-        )}
+        {/* Documents and Files - Show for single part orders or when no parts array */}
+        {(!orderData.parts || orderData.parts.length === 0) &&
+          orderData.driveLinks && (
+            <Card>
+              <CardHeader>
+                <CardTitle className='flex items-center space-x-2'>
+                  <CheckCircle className='h-5 w-5 text-green-500' />
+                  <span>Documents and Files</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {renderDriveLinkSection(
+                  orderData.driveLinks,
+                  'Shared Drive Links'
+                )}
+              </CardContent>
+            </Card>
+          )}
 
         {/* New Updates Section */}
         <Card>

@@ -28,33 +28,10 @@ export default function AdminOrderPartsDetailsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchOrderDetails() {
-      try {
-        setLoading(true);
-        const response = await fetch(
-          `/api/admin/client-orders/${params.orderId}`
-        );
-        if (!response.ok) {
-          if (response.status === 404) {
-            throw new Error('Order not found');
-          }
-          throw new Error('Failed to fetch order details');
-        }
-
-        const data = await response.json();
-        setOrder(data.order);
-      } catch (err) {
-        console.error('Error fetching order details:', err);
-        setError(
-          err instanceof Error ? err.message : 'Failed to load order details'
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    if (params.orderId) {
-      fetchOrderDetails();
+    // Redirect to the working user management view details page
+    const orderId = params.orderId as string;
+    if (orderId) {
+      router.push(`/dashboard/form-view/fab-pro/${orderId}`);
     }
   }, [params.orderId]);
 
