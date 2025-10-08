@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Badge } from '@/components/ui/badge';
 import {
   ArrowLeft,
   Upload,
@@ -24,7 +25,8 @@ import {
   ChevronDown,
   ChevronUp,
   Edit,
-  ExternalLink
+  ExternalLink,
+  Package
 } from 'lucide-react';
 import { SingleDriveLink } from '@/components/single-drive-link';
 import { MultipleDriveLinks } from '@/components/multiple-drive-links';
@@ -783,40 +785,207 @@ export default function FabProForm({ onBack, onSubmit }: FabProFormProps) {
               Part {index + 1}: {record.formData.partName}
             </CardTitle>
           </CardHeader>
-          <CardContent className='space-y-4'>
-            <div className='grid grid-cols-2 gap-4 text-sm'>
-              <div>
-                <Label className='text-muted-foreground font-medium'>
-                  Quantity
-                </Label>
-                <p>{record.formData.quantity}</p>
+          <CardContent className='space-y-6'>
+            {/* Basic Information */}
+            <div>
+              <h4 className='text-muted-foreground mb-3 flex items-center gap-2 text-sm font-semibold'>
+                <Package className='h-4 w-4' />
+                Basic Information
+              </h4>
+              <div className='grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
+                <div>
+                  <Label className='text-muted-foreground font-medium'>
+                    Part Name
+                  </Label>
+                  <p className='font-medium'>{record.formData.partName}</p>
+                </div>
+                <div>
+                  <Label className='text-muted-foreground font-medium'>
+                    Quantity
+                  </Label>
+                  <p>{record.formData.quantity}</p>
+                </div>
               </div>
-              <div>
-                <Label className='text-muted-foreground font-medium'>
-                  Material
-                </Label>
-                <p>{getMaterialTypeDisplay(record.formData.materialType)}</p>
+            </div>
+
+            {/* Material Information */}
+            <div>
+              <h4 className='text-muted-foreground mb-3 text-sm font-semibold'>
+                Material Information
+              </h4>
+              <div className='grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
+                <div>
+                  <Label className='text-muted-foreground font-medium'>
+                    Material Type
+                  </Label>
+                  <p>{getMaterialTypeDisplay(record.formData.materialType)}</p>
+                </div>
+                {record.formData.materialGrade && (
+                  <div>
+                    <Label className='text-muted-foreground font-medium'>
+                      Material Grade
+                    </Label>
+                    <p>{record.formData.materialGrade}</p>
+                  </div>
+                )}
               </div>
-              <div>
-                <Label className='text-muted-foreground font-medium'>
-                  QC Required
-                </Label>
-                <p>{record.formData.requiresQC === 'yes' ? 'Yes' : 'No'}</p>
+            </div>
+
+            {/* Process Information */}
+            <div>
+              <h4 className='text-muted-foreground mb-3 text-sm font-semibold'>
+                Process Information
+              </h4>
+              <div className='space-y-4'>
+                {record.formData.processFlow && (
+                  <div>
+                    <Label className='text-muted-foreground font-medium'>
+                      Process Flow
+                    </Label>
+                    <p className='text-sm'>{record.formData.processFlow}</p>
+                  </div>
+                )}
+                {record.formData.subProcess && (
+                  <div>
+                    <Label className='text-muted-foreground font-medium'>
+                      Sub Process
+                    </Label>
+                    <p className='text-sm'>{record.formData.subProcess}</p>
+                  </div>
+                )}
+                {record.processSteps &&
+                  record.processSteps.some((step) => step.step.trim()) && (
+                    <div>
+                      <Label className='text-muted-foreground font-medium'>
+                        Process Steps
+                      </Label>
+                      <div className='mt-2 space-y-2'>
+                        {record.processSteps
+                          .filter((step) => step.step.trim())
+                          .map((step, stepIndex) => (
+                            <div
+                              key={`${record.id}-step-${stepIndex}`}
+                              className='flex items-center gap-3'
+                            >
+                              <Badge
+                                variant='outline'
+                                className='min-w-fit text-xs'
+                              >
+                                {stepIndex + 1}
+                              </Badge>
+                              <span className='text-sm'>{step.step}</span>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                {record.formData.postProcessing && (
+                  <div>
+                    <Label className='text-muted-foreground font-medium'>
+                      Post Processing Requirements
+                    </Label>
+                    <div className='bg-muted/50 text-foreground mt-1 rounded-md border p-3 text-sm whitespace-pre-wrap'>
+                      {record.formData.postProcessing}
+                    </div>
+                  </div>
+                )}
               </div>
-              <div>
-                <Label className='text-muted-foreground font-medium'>
-                  Files
-                </Label>
-                <div className='space-y-1 text-xs'>
-                  {record.driveLinks.engineeringDesign && (
-                    <div className='text-green-600'>Design: ✓</div>
-                  )}
-                  {record.driveLinks.drawing2d && (
-                    <div className='text-green-600'>2D File: ✓</div>
-                  )}
-                  {record.driveLinks.advanced && (
-                    <div className='text-green-600'>Advanced: ✓</div>
-                  )}
+            </div>
+
+            {/* Quality Control */}
+            <div>
+              <h4 className='text-muted-foreground mb-3 text-sm font-semibold'>
+                Quality Control
+              </h4>
+              <div className='space-y-4'>
+                <div>
+                  <Label className='text-muted-foreground font-medium'>
+                    QC Verification Required
+                  </Label>
+                  <Badge
+                    variant={
+                      record.formData.requiresQC === 'yes'
+                        ? 'default'
+                        : 'secondary'
+                    }
+                    className='ml-2'
+                  >
+                    {record.formData.requiresQC === 'yes' ? 'Yes' : 'No'}
+                  </Badge>
+                </div>
+                {record.formData.qcNotes && (
+                  <div>
+                    <Label className='text-muted-foreground font-medium'>
+                      QC Notes & Remarks
+                    </Label>
+                    <div className='bg-muted/50 text-foreground mt-1 rounded-md border p-3 text-sm whitespace-pre-wrap'>
+                      {record.formData.qcNotes}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Files */}
+            <div>
+              <h4 className='text-muted-foreground mb-3 text-sm font-semibold'>
+                File Attachments
+              </h4>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                <div>
+                  <Label className='text-muted-foreground text-xs font-medium'>
+                    Engineering Design
+                  </Label>
+                  <div className='mt-1'>
+                    {record.driveLinks.engineeringDesign &&
+                    record.driveLinks.engineeringDesign.length > 0 ? (
+                      <div className='flex items-center gap-1 text-sm text-green-600'>
+                        <CheckCircle className='h-4 w-4' />
+                        {record.driveLinks.engineeringDesign.length} file(s)
+                        uploaded
+                      </div>
+                    ) : (
+                      <div className='text-muted-foreground text-sm'>
+                        Not provided
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <Label className='text-muted-foreground text-xs font-medium'>
+                    2D File
+                  </Label>
+                  <div className='mt-1'>
+                    {record.driveLinks.drawing2d &&
+                    record.driveLinks.drawing2d.length > 0 ? (
+                      <div className='flex items-center gap-1 text-sm text-green-600'>
+                        <CheckCircle className='h-4 w-4' />
+                        {record.driveLinks.drawing2d.length} file(s) uploaded
+                      </div>
+                    ) : (
+                      <div className='text-muted-foreground text-sm'>
+                        Not provided
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <Label className='text-muted-foreground text-xs font-medium'>
+                    Advanced Files
+                  </Label>
+                  <div className='mt-1'>
+                    {record.driveLinks.advanced &&
+                    record.driveLinks.advanced.length > 0 ? (
+                      <div className='flex items-center gap-1 text-sm text-green-600'>
+                        <CheckCircle className='h-4 w-4' />
+                        {record.driveLinks.advanced.length} file(s) uploaded
+                      </div>
+                    ) : (
+                      <div className='text-muted-foreground text-sm'>
+                        Not provided
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
