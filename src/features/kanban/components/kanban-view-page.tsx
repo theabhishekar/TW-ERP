@@ -7,7 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { KanbanBoard } from './kanban-board';
 import { useState, useEffect } from 'react';
 import { useCurrentUser } from '@/hooks/use-current-user';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, ArrowLeft } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTaskStore } from '../utils/store';
 import { useDashboardStore } from '@/features/user-dashboard/store/dashboard-store';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ interface KanbanStats {
 }
 
 export default function KanbanViewPage() {
+  const router = useRouter();
   const [activeView, setActiveView] = useState<KanbanViewType>('PD');
   const [refreshKey, setRefreshKey] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -58,14 +60,27 @@ export default function KanbanViewPage() {
     <PageContainer scrollable={false}>
       <div className='w-full space-y-4'>
         <div className='flex items-start justify-between'>
-          <Heading
-            title={`Kanban`}
-            description={
-              isClient
-                ? 'View your project and order progress (Read Only)'
-                : 'Manage tasks by dnd'
-            }
-          />
+          <div className='flex items-center gap-3'>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              onClick={() => router.back()}
+              aria-label='Back'
+              title='Back'
+              className='h-8 w-8 p-0'
+            >
+              <ArrowLeft className='h-4 w-4' />
+            </Button>
+            <Heading
+              title={`Kanban`}
+              description={
+                isClient
+                  ? 'View your project and order progress (Read Only)'
+                  : 'Manage tasks by dnd'
+              }
+            />
+          </div>
           <div className='flex items-center gap-2'>
             {isAuthorizedUser && (
               <Button
