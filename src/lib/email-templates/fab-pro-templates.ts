@@ -4,6 +4,7 @@ interface FabProFormData {
   partName: string;
   quantity: string;
   materialType: string;
+  customMaterialType?: string;
   materialGrade?: string;
   requiresQC: string;
   processFlow?: string;
@@ -20,7 +21,7 @@ interface LinkInfo {
 }
 
 // Helper functions for display formatting
-const getMaterialTypeDisplay = (value: string) => {
+const getMaterialTypeDisplay = (value: string, customValue?: string) => {
   const materials: Record<string, string> = {
     steel: 'Steel',
     aluminum: 'Aluminum',
@@ -34,6 +35,11 @@ const getMaterialTypeDisplay = (value: string) => {
     composite: 'Composite',
     other: 'Other'
   };
+
+  if (value === 'other' && customValue) {
+    return `Other: ${customValue}`;
+  }
+
   return materials[value] || value;
 };
 
@@ -205,7 +211,10 @@ export const createFabProFormEmail = (
       { label: 'Quantity Required (units)', value: formData.quantity },
       {
         label: 'Material Type',
-        value: getMaterialTypeDisplay(formData.materialType)
+        value: getMaterialTypeDisplay(
+          formData.materialType,
+          formData.customMaterialType
+        )
       },
       {
         label: 'Material Grade/Specification',

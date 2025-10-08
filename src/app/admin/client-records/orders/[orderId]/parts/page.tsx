@@ -316,7 +316,11 @@ export default function AdminOrderPartsDetailsPage() {
                       </div>
                       <div>
                         <div className='text-sm font-medium'>Material Type</div>
-                        <div>{part.materialType || 'Not specified'}</div>
+                        <div>
+                          {part.materialType === 'other'
+                            ? `Other: ${part.customMaterialType || part.materialGrade || 'Not specified'}`
+                            : part.materialType || 'Not specified'}
+                        </div>
                       </div>
                       <div>
                         <div className='text-sm font-medium'>

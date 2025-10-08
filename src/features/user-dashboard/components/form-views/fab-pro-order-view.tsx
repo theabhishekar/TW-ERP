@@ -31,6 +31,7 @@ interface FabProOrderData {
   partName?: string;
   quantity?: string;
   materialType?: string;
+  customMaterialType?: string;
   materialGrade?: string;
   requiresQC?: string;
   processFlow?: string;
@@ -53,6 +54,7 @@ interface FabProOrderData {
     partName?: string;
     quantity?: string;
     materialType?: string;
+    customMaterialType?: string;
     materialGrade?: string;
     requiresQC?: string;
     processFlow?: string;
@@ -396,7 +398,11 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
                           <Label className='text-muted-foreground text-sm font-medium'>
                             Material Type
                           </Label>
-                          <p className='mt-1 text-sm'>{part.materialType}</p>
+                          <p className='mt-1 text-sm'>
+                            {part.materialType === 'other'
+                              ? `Other: ${part.customMaterialType || part.materialGrade || 'Not specified'}`
+                              : part.materialType}
+                          </p>
                         </div>
                       )}
                       {part.materialGrade && (
@@ -548,7 +554,11 @@ export default function FabProOrderView({ orderData }: FabProOrderViewProps) {
                       <Label className='text-muted-foreground text-sm font-medium'>
                         Material Type
                       </Label>
-                      <p className='mt-1 text-sm'>{orderData.materialType}</p>
+                      <p className='mt-1 text-sm'>
+                        {orderData.materialType === 'other'
+                          ? `Other: ${orderData.customMaterialType || orderData.materialGrade || 'Not specified'}`
+                          : orderData.materialType}
+                      </p>
                     </div>
                   )}
                   {orderData.materialGrade && (

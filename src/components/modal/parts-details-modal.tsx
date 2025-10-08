@@ -95,7 +95,11 @@ export default function PartsDetailsModal({
                         <h5 className='font-medium text-gray-600'>
                           Material Type
                         </h5>
-                        <p>{part.materialType || 'Not specified'}</p>
+                        <p>
+                          {part.materialType === 'other'
+                            ? `Other: ${part.customMaterialType || part.materialGrade || 'Not specified'}`
+                            : part.materialType || 'Not specified'}
+                        </p>
                       </div>
                       <div>
                         <h5 className='font-medium text-gray-600'>
