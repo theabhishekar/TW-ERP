@@ -253,7 +253,9 @@ export default function DashboardTables() {
         </div>
 
         <div className='flex items-center gap-2'>
-          {user?.role === 'CLIENT' && (
+          {['CLIENT', 'ADMIN', 'MANAGER', 'INTERNAL_USER'].includes(
+            user?.role
+          ) && (
             <Link href='/dashboard/kanban'>
               <Button variant='outline'>
                 <Kanban className='mr-2 h-4 w-4' />

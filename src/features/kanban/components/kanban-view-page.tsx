@@ -29,7 +29,9 @@ export default function KanbanViewPage() {
     fabProCount: 0,
     totalCount: 0
   });
-  const { user, isClient } = useCurrentUser();
+  const { user, isClient, isAdmin, isManager, isInternalUser } =
+    useCurrentUser();
+  const isAuthorizedUser = isClient || isAdmin || isManager || isInternalUser;
   const setTasks = useTaskStore((state) => state.setTasks);
 
   const handleRefresh = () => {
@@ -40,7 +42,7 @@ export default function KanbanViewPage() {
   const { pdProjects, fabProOrders } = useDashboardStore();
 
   useEffect(() => {
-    if (isClient) {
+    if (isAuthorizedUser) {
       setLoading(true);
       // Update stats from dashboard store
       setStats({
@@ -50,7 +52,7 @@ export default function KanbanViewPage() {
       });
       setLoading(false);
     }
-  }, [refreshKey, isClient, pdProjects.length, fabProOrders.length]);
+  }, [refreshKey, isAuthorizedUser, pdProjects.length, fabProOrders.length]);
 
   return (
     <PageContainer scrollable={false}>
@@ -65,7 +67,7 @@ export default function KanbanViewPage() {
             }
           />
           <div className='flex items-center gap-2'>
-            {isClient && (
+            {isAuthorizedUser && (
               <Button
                 variant='outline'
                 size='sm'

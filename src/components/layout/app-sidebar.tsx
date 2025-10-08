@@ -225,18 +225,7 @@ export default function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  tooltip='Kanban Board'
-                  isActive={pathname.startsWith('/dashboard/kanban')}
-                >
-                  <Link href='/dashboard/kanban'>
-                    <Icons.kanban />
-                    <span>Kanban</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
@@ -319,18 +308,7 @@ export default function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    tooltip='Kanban Board'
-                    isActive={pathname.startsWith('/dashboard/kanban')}
-                  >
-                    <Link href='/dashboard/kanban'>
-                      <Icons.kanban />
-                      <span>Kanban</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild
