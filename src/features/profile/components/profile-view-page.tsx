@@ -13,7 +13,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Mail, Calendar, Shield, FileText } from 'lucide-react';
+import {
+  User,
+  Mail,
+  Calendar,
+  Shield,
+  FileText,
+  ArrowLeft
+} from 'lucide-react';
 import CRMViewModal from '@/components/modal/crm-view-modal';
 import { showToast } from '@/lib/toast';
 
@@ -191,11 +198,26 @@ export default function ProfileViewPage() {
 
   return (
     <div className='flex w-full flex-col space-y-6 p-4'>
-      <div>
-        <h2 className='text-3xl font-bold tracking-tight'>Profile</h2>
-        <p className='text-muted-foreground'>
-          Manage your account settings and preferences.
-        </p>
+      <div className='flex items-center justify-between'>
+        <div className='flex items-center gap-3'>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={() => router.back()}
+            aria-label='Back'
+            title='Back'
+            className='h-8 w-8 p-0'
+          >
+            <ArrowLeft className='h-4 w-4' />
+          </Button>
+          <div>
+            <h2 className='text-3xl font-bold tracking-tight'>Profile</h2>
+            <p className='text-muted-foreground'>
+              Manage your account settings and preferences.
+            </p>
+          </div>
+        </div>
       </div>
 
       <Card>
