@@ -25,7 +25,4 @@ CREATE INDEX "Event_userId_idx" ON "public"."Event"("userId");
 CREATE INDEX "Event_date_idx" ON "public"."Event"("date");
 
 -- AddForeignKey
-ALTER TABLE "public"."OrderUpdate" ADD CONSTRAINT "OrderUpdate_userId_fkey" FOREIGN KEY ("userId") REFERENCES "public"."User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "public"."Event" ADD CONSTRAINT "Event_userId_fkey" FOREIGN KEY ("userId") REFERENCES "public"."User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
