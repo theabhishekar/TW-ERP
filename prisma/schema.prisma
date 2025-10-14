@@ -32,6 +32,7 @@ model User {
   supportRequestsCreated  SupportRequest[]        @relation("RequestedBy")
   supportComments         SupportRequestComment[] @relation("SupportCommentAuthor")
   orderUpdates            OrderUpdate[]
+  events                  Event[]
 }
 
 model OTPToken {
@@ -220,6 +221,27 @@ model OrderUpdate {
   @@index([orderId])
   @@index([orderType])
   @@index([userId])
+}
+
+model Event {
+  id                    String   @id @default(cuid())
+  eventName             String
+  testing               String?
+  date                  DateTime
+  time                  String
+  template              String?
+  tags                  String[]
+  limitRegistration     Boolean  @default(false)
+  registrationLimit     Int?
+  badgeDimension        String?
+  badgeBackgroundUrl    String?
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([userId])
+  @@index([date])
 }
 
 enum UserRole {

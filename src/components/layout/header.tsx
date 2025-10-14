@@ -30,7 +30,7 @@ export default function Header() {
 
   return (
     <header className='bg-background flex h-16 shrink-0 items-center justify-between gap-1 border-b px-2 md:h-20 md:gap-2 md:px-4'>
-      <div className='flex min-w-0 flex-1 items-center gap-2 md:gap-6'>
+      <div className='flex min-w-0 items-center gap-2 md:gap-4'>
         <div className='mr-2 flex flex-shrink-0 items-center gap-2 md:mr-4'>
           <Image
             src='/assets/t-works-logo.svg'
@@ -69,6 +69,20 @@ export default function Header() {
             New Fabrication & Manufacturing
           </span>
           <span className='sm:hidden'>Fab & Mfg</span>
+        </Link>
+        <Link
+          href='/dashboard/event'
+          className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
+        >
+          <span className='hidden sm:inline'>New Event</span>
+          <span className='sm:hidden'>Event</span>
+        </Link>
+        <Link
+          href='/dashboard/calendar'
+          className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
+        >
+          <span className='hidden sm:inline'>My Calendar</span>
+          <span className='sm:hidden'>Calendar</span>
         </Link>
       </div>
 
