@@ -6,8 +6,8 @@ CREATE TABLE "OrderUpdate" (
     "driveLink" TEXT NOT NULL,
     "comment" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
 
     CONSTRAINT "OrderUpdate_pkey" PRIMARY KEY ("id")
 );
