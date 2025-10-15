@@ -84,10 +84,24 @@ export interface FabProOrder {
   [key: string]: any;
 }
 
-export type DashboardDataType = 'pd' | 'fab-pro';
+export interface Event {
+  id: string;
+  eventName: string;
+  facilitySpace: string | null;
+  facilityItems: any | null;
+  testing: string | null;
+  numberOfAttendees: number | null;
+  date: string;
+  time: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DashboardDataType = 'pd' | 'fab-pro' | 'events';
 
 export interface DashboardState {
   pdProjects: PDProject[];
   fabProOrders: FabProOrder[];
+  events: Event[];
   currentView: DashboardDataType;
 }

@@ -10,6 +10,7 @@ import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
 import { createPDColumns } from './pd-columns';
 import { createFabProColumns } from './fab-pro-columns';
+import { createEventColumns } from './event-columns';
 // FormViewModal import removed - now using dedicated page
 import EnhancedStatusUpdateModal from '@/components/modal/enhanced-status-update-modal';
 import { SupportDialog } from './support-dialog';
@@ -71,6 +72,7 @@ export default function DashboardTables() {
   const {
     pdProjects,
     fabProOrders,
+    events,
     currentView,
     setCurrentView,
     clearPersistentData,
@@ -78,6 +80,7 @@ export default function DashboardTables() {
     updateFabProOrderStatus,
     loadProjectsFromAPI,
     loadOrdersFromAPI,
+    loadEventsFromAPI,
     isLoading
   } = useDashboardStore();
 
@@ -104,7 +107,8 @@ export default function DashboardTables() {
   useEffect(() => {
     loadProjectsFromAPI();
     loadOrdersFromAPI();
-  }, [loadProjectsFromAPI, loadOrdersFromAPI]);
+    loadEventsFromAPI();
+  }, [loadProjectsFromAPI, loadOrdersFromAPI, loadEventsFromAPI]);
 
   // Modal state removed - now using dedicated page
 
@@ -187,6 +191,8 @@ export default function DashboardTables() {
   // Removed parts modal handlers since we're using a dedicated page now
 
   const isPDView = currentView === 'pd';
+  const isFabProView = currentView === 'fab-pro';
+  const isEventsView = currentView === 'events';
 
   // Memoize columns with handlers
   const pdColumnsWithHandlers = useMemo(
@@ -212,6 +218,8 @@ export default function DashboardTables() {
     [user?.role]
   );
 
+  const eventColumnsWithHandlers = useMemo(() => createEventColumns(), []);
+
   // Calculate stats
   const pdStats = {
     total: pdProjects.length
@@ -221,7 +229,15 @@ export default function DashboardTables() {
     total: fabProOrders.length
   };
 
-  const currentStats = isPDView ? pdStats : fabProStats;
+  const eventsStats = {
+    total: events.length
+  };
+
+  const currentStats = isPDView
+    ? pdStats
+    : isFabProView
+      ? fabProStats
+      : eventsStats;
 
   return (
     <div className='w-full space-y-6'>
@@ -240,7 +256,7 @@ export default function DashboardTables() {
             </Badge>
           </Button>
           <Button
-            variant={!isPDView ? 'default' : 'outline'}
+            variant={isFabProView ? 'default' : 'outline'}
             onClick={() => handleViewChange('fab-pro')}
             className='flex items-center gap-2'
           >
@@ -248,6 +264,17 @@ export default function DashboardTables() {
             Fab & Mfg Orders
             <Badge variant='secondary' className='ml-2'>
               {fabProOrders.length}
+            </Badge>
+          </Button>
+          <Button
+            variant={isEventsView ? 'default' : 'outline'}
+            onClick={() => handleViewChange('events')}
+            className='flex items-center gap-2'
+          >
+            <Calendar className='h-4 w-4' />
+            Events
+            <Badge variant='secondary' className='ml-2'>
+              {events.length}
             </Badge>
           </Button>
         </div>
@@ -309,6 +336,7 @@ export default function DashboardTables() {
                   clearPersistentData();
                   loadProjectsFromAPI();
                   loadOrdersFromAPI();
+                  loadEventsFromAPI();
                 }
               }}
             >
@@ -326,10 +354,15 @@ export default function DashboardTables() {
                 <FileText className='h-5 w-5' />
                 PD Projects
               </>
-            ) : (
+            ) : isFabProView ? (
               <>
                 <Package className='h-5 w-5' />
                 Fab & Mfg Orders
+              </>
+            ) : (
+              <>
+                <Calendar className='h-5 w-5' />
+                Events
               </>
             )}
           </CardTitle>
@@ -342,12 +375,19 @@ export default function DashboardTables() {
               searchKey='projectName'
               searchPlaceholder='Search projects...'
             />
-          ) : (
+          ) : isFabProView ? (
             <DataTable
               columns={fabProColumnsWithHandlers}
               data={fabProOrders}
               searchKey='orderName'
               searchPlaceholder='Search orders...'
+            />
+          ) : (
+            <DataTable
+              columns={eventColumnsWithHandlers}
+              data={events}
+              searchKey='eventName'
+              searchPlaceholder='Search events...'
             />
           )}
         </CardContent>

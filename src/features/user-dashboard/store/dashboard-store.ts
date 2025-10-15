@@ -5,7 +5,8 @@ import {
   FabProOrder,
   FabProPart,
   DashboardDataType,
-  ProjectStatus
+  ProjectStatus,
+  Event
 } from '@/types/dashboard';
 import { useTaskStore } from '@/features/kanban/utils/store';
 import { dashboardToKanbanStatus } from '@/lib/status-sync';
@@ -13,6 +14,7 @@ import { dashboardToKanbanStatus } from '@/lib/status-sync';
 interface DashboardStore {
   pdProjects: PDProject[];
   fabProOrders: FabProOrder[];
+  events: Event[];
   currentView: DashboardDataType;
   isLoading: boolean;
   hasLocalUpdates: boolean;
@@ -22,8 +24,10 @@ interface DashboardStore {
   setCurrentView: (view: DashboardDataType) => void;
   loadProjectsFromAPI: () => Promise<void>;
   loadOrdersFromAPI: () => Promise<void>;
+  loadEventsFromAPI: () => Promise<void>;
   setPDProjects: (projects: PDProject[]) => void;
   setFabProOrders: (orders: FabProOrder[]) => void;
+  setEvents: (events: Event[]) => void;
   addPDProject: (
     project: Omit<PDProject, 'id' | 'createdAt' | 'status'>
   ) => void;
@@ -48,6 +52,7 @@ interface DashboardStore {
   // Helper methods
   getPDProjects: () => PDProject[];
   getFabProOrders: () => FabProOrder[];
+  getEvents: () => Event[];
 }
 
 // Helper functions to generate formatted IDs
@@ -70,6 +75,7 @@ export const useDashboardStore = create<DashboardStore>()(
     (set, get) => ({
       pdProjects: [],
       fabProOrders: [],
+      events: [],
       currentView: 'pd',
       isLoading: false,
       hasLocalUpdates: false,
@@ -130,8 +136,26 @@ export const useDashboardStore = create<DashboardStore>()(
         }
       },
 
+      loadEventsFromAPI: async () => {
+        set({ isLoading: true });
+        try {
+          const response = await fetch('/api/events');
+          if (response.ok) {
+            const data = await response.json();
+            set({ events: data, isLoading: false });
+          } else {
+            console.error('Failed to load events from API');
+            set({ isLoading: false });
+          }
+        } catch (error) {
+          console.error('Error loading events:', error);
+          set({ isLoading: false });
+        }
+      },
+
       setPDProjects: (projects) => set({ pdProjects: projects }),
       setFabProOrders: (orders) => set({ fabProOrders: orders }),
+      setEvents: (events) => set({ events: events }),
 
       addPDProject: (projectData) => {
         const state = get();
@@ -366,7 +390,8 @@ export const useDashboardStore = create<DashboardStore>()(
       clearAllData: () =>
         set({
           pdProjects: [],
-          fabProOrders: []
+          fabProOrders: [],
+          events: []
         }),
 
       // Force clear persistent storage
@@ -375,6 +400,7 @@ export const useDashboardStore = create<DashboardStore>()(
         set({
           pdProjects: [],
           fabProOrders: [],
+          events: [],
           currentView: 'pd',
           hasLocalUpdates: false,
           lastUpdateTimestamp: null
@@ -382,7 +408,8 @@ export const useDashboardStore = create<DashboardStore>()(
       },
 
       getPDProjects: () => get().pdProjects,
-      getFabProOrders: () => get().fabProOrders
+      getFabProOrders: () => get().fabProOrders,
+      getEvents: () => get().events
     }),
     {
       name: 'dashboard-storage',
@@ -390,6 +417,7 @@ export const useDashboardStore = create<DashboardStore>()(
         currentView: state.currentView,
         pdProjects: state.pdProjects,
         fabProOrders: state.fabProOrders,
+        events: state.events,
         hasLocalUpdates: state.hasLocalUpdates,
         lastUpdateTimestamp: state.lastUpdateTimestamp
       })
