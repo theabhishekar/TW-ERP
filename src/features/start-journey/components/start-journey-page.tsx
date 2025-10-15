@@ -584,230 +584,239 @@ export default function StartJourneyPage() {
 
   return (
     <PageContainer>
-      <div className='space-y-6'>
-        {/* Header with Back Button */}
-        <div className='flex items-start justify-between'>
-          <div className='flex items-center space-x-4'>
-            {(showPDStages || showFabProStages) && (
-              <Button
-                variant='outline'
-                size='sm'
-                onClick={handleBackToJourneys}
-                className='flex items-center justify-center p-2'
-              >
-                <ArrowLeft className='h-4 w-4' />
-              </Button>
-            )}
-            <Heading
-              title={
-                showPDStages
-                  ? 'Product Development Journey'
-                  : showFabProStages
-                    ? 'Fabrication & Manufacturing Journey'
-                    : 'Start Journey'
-              }
-              description={
-                showPDStages
-                  ? 'Select your Technology Readiness Level (TRL) stage'
-                  : showFabProStages
-                    ? 'Choose between Part or Assembly fabrication'
-                    : 'Choose your path to begin your journey'
-              }
-            />
+      <div className='mx-auto max-w-4xl'>
+        <div className='space-y-6'>
+          {/* Header with Back Button */}
+          <div className='flex items-start justify-between'>
+            <div className='flex items-center space-x-4'>
+              {(showPDStages || showFabProStages) && (
+                <Button
+                  variant='outline'
+                  size='sm'
+                  onClick={handleBackToJourneys}
+                  className='flex items-center justify-center p-2'
+                >
+                  <ArrowLeft className='h-4 w-4' />
+                </Button>
+              )}
+              <Heading
+                title={
+                  showPDStages
+                    ? 'Product Development Journey'
+                    : showFabProStages
+                      ? 'Fabrication & Manufacturing Journey'
+                      : 'Start Journey'
+                }
+                description={
+                  showPDStages
+                    ? 'Select your Technology Readiness Level (TRL) stage'
+                    : showFabProStages
+                      ? 'Choose between Part or Assembly fabrication'
+                      : 'Choose your path to begin your journey'
+                }
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Main Journey Selection */}
-        {!showPDStages && !showFabProStages && (
-          <div className='flex min-h-[60vh] w-full items-center justify-center'>
-            <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
-              {/* PD Box */}
+          {/* Main Journey Selection */}
+          {!showPDStages && !showFabProStages && (
+            <div className='flex min-h-[60vh] w-full items-center justify-center'>
+              <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
+                {/* PD Box */}
+                <Card
+                  className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                    selectedJourney === 'PD'
+                      ? 'shadow-lg ring-2 ring-blue-500'
+                      : ''
+                  }`}
+                  onClick={() => handleJourneySelect('PD')}
+                >
+                  <CardContent className='flex items-center justify-center p-16'>
+                    <div className='space-y-4 text-center'>
+                      <div className='text-6xl font-bold text-blue-600'>PD</div>
+                      <div className='text-muted-foreground text-lg'>
+                        Product Development
+                      </div>
+                      <Button
+                        variant={
+                          selectedJourney === 'PD' ? 'default' : 'outline'
+                        }
+                        size='lg'
+                        className='mt-4'
+                      >
+                        Start PD Journey
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* FAB and PRO Box */}
+                <Card
+                  className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                    selectedJourney === 'FAB_PRO'
+                      ? 'shadow-lg ring-2 ring-green-500'
+                      : ''
+                  }`}
+                  onClick={() => handleJourneySelect('FAB_PRO')}
+                >
+                  <CardContent className='flex items-center justify-center p-16'>
+                    <div className='space-y-4 text-center'>
+                      <div className='text-4xl font-bold text-green-600'>
+                        FAB & MFG
+                      </div>
+                      <div className='text-muted-foreground text-lg'>
+                        Fabrication & Manufacturing
+                      </div>
+                      <Button
+                        variant={
+                          selectedJourney === 'FAB_PRO' ? 'default' : 'outline'
+                        }
+                        size='lg'
+                        className='mt-4'
+                      >
+                        Start FAB & MFG Journey
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {/* PD Stages Selection */}
+          {showPDStages && (
+            <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2'>
+              {pdStages.map((stage) => (
+                <Card
+                  key={stage.id}
+                  className={getColorClasses(
+                    stage.color,
+                    selectedPDStage === stage.id
+                  )}
+                  onClick={() => handlePDStageSelect(stage.id)}
+                >
+                  <CardContent className='p-8'>
+                    <div className='space-y-4 text-center'>
+                      <div
+                        className={`text-2xl font-bold ${getTextColorClasses(stage.color)}`}
+                      >
+                        {stage.title}
+                      </div>
+                      <div className='text-muted-foreground text-lg font-semibold'>
+                        {stage.subtitle}
+                      </div>
+                      <div className='text-muted-foreground text-sm'>
+                        {stage.description}
+                      </div>
+                      <Button
+                        variant={
+                          selectedPDStage === stage.id ? 'default' : 'outline'
+                        }
+                        size='lg'
+                        className='mt-4'
+                      >
+                        Select Stage
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {/* FAB & MFG Stages Selection */}
+          {showFabProStages && (
+            <div className='mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2'>
+              {/* Part Box */}
               <Card
                 className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                  selectedJourney === 'PD'
+                  selectedFabProStage === 'part'
                     ? 'shadow-lg ring-2 ring-blue-500'
                     : ''
                 }`}
-                onClick={() => handleJourneySelect('PD')}
+                onClick={() => handleFabProStageSelect('part')}
               >
-                <CardContent className='flex items-center justify-center p-16'>
-                  <div className='space-y-4 text-center'>
-                    <div className='text-6xl font-bold text-blue-600'>PD</div>
-                    <div className='text-muted-foreground text-lg'>
-                      Product Development
+                <CardContent className='flex items-center justify-center p-12'>
+                  <div className='space-y-3 text-center'>
+                    <div className='text-4xl font-bold text-blue-600'>PART</div>
+                    <div className='text-muted-foreground text-base'>
+                      Individual Component Fabrication
                     </div>
                     <Button
-                      variant={selectedJourney === 'PD' ? 'default' : 'outline'}
-                      size='lg'
-                      className='mt-4'
+                      variant={
+                        selectedFabProStage === 'part' ? 'default' : 'outline'
+                      }
+                      size='default'
+                      className='mt-3'
                     >
-                      Start PD Journey
+                      Select Part
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* FAB and PRO Box */}
+              {/* Assembly Box */}
               <Card
                 className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                  selectedJourney === 'FAB_PRO'
+                  selectedFabProStage === 'assembly'
                     ? 'shadow-lg ring-2 ring-green-500'
                     : ''
                 }`}
-                onClick={() => handleJourneySelect('FAB_PRO')}
+                onClick={() => handleFabProStageSelect('assembly')}
               >
-                <CardContent className='flex items-center justify-center p-16'>
-                  <div className='space-y-4 text-center'>
+                <CardContent className='flex items-center justify-center p-12'>
+                  <div className='space-y-3 text-center'>
                     <div className='text-4xl font-bold text-green-600'>
-                      FAB & MFG
+                      ASSEMBLY
                     </div>
-                    <div className='text-muted-foreground text-lg'>
-                      Fabrication & Manufacturing
+                    <div className='text-muted-foreground text-base'>
+                      Multi-Component Assembly
                     </div>
                     <Button
                       variant={
-                        selectedJourney === 'FAB_PRO' ? 'default' : 'outline'
+                        selectedFabProStage === 'assembly'
+                          ? 'default'
+                          : 'outline'
                       }
-                      size='lg'
-                      className='mt-4'
+                      size='default'
+                      className='mt-3'
                     >
-                      Start FAB & MFG Journey
+                      Select Assembly
                     </Button>
                   </div>
                 </CardContent>
               </Card>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* PD Stages Selection */}
-        {showPDStages && (
-          <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2'>
-            {pdStages.map((stage) => (
-              <Card
-                key={stage.id}
-                className={getColorClasses(
-                  stage.color,
-                  selectedPDStage === stage.id
-                )}
-                onClick={() => handlePDStageSelect(stage.id)}
-              >
-                <CardContent className='p-8'>
-                  <div className='space-y-4 text-center'>
-                    <div
-                      className={`text-2xl font-bold ${getTextColorClasses(stage.color)}`}
-                    >
-                      {stage.title}
-                    </div>
-                    <div className='text-muted-foreground text-lg font-semibold'>
-                      {stage.subtitle}
-                    </div>
-                    <div className='text-muted-foreground text-sm'>
-                      {stage.description}
-                    </div>
-                    <Button
-                      variant={
-                        selectedPDStage === stage.id ? 'default' : 'outline'
-                      }
-                      size='lg'
-                      className='mt-4'
-                    >
-                      Select Stage
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
+          {/* Selection Feedback */}
+          {selectedJourney && !showPDStages && !showFabProStages && (
+            <div className='mt-8 text-center'>
+              <p className='text-muted-foreground text-lg'>
+                You selected:{' '}
+                <span className='text-foreground font-semibold'>
+                  {selectedJourney === 'PD'
+                    ? 'Product Development'
+                    : 'Fabrication & Manufacturing'}
+                </span>
+              </p>
+            </div>
+          )}
 
-        {/* FAB & MFG Stages Selection */}
-        {showFabProStages && (
-          <div className='mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2'>
-            {/* Part Box */}
-            <Card
-              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                selectedFabProStage === 'part'
-                  ? 'shadow-lg ring-2 ring-blue-500'
-                  : ''
-              }`}
-              onClick={() => handleFabProStageSelect('part')}
-            >
-              <CardContent className='flex items-center justify-center p-12'>
-                <div className='space-y-3 text-center'>
-                  <div className='text-4xl font-bold text-blue-600'>PART</div>
-                  <div className='text-muted-foreground text-base'>
-                    Individual Component Fabrication
-                  </div>
-                  <Button
-                    variant={
-                      selectedFabProStage === 'part' ? 'default' : 'outline'
-                    }
-                    size='default'
-                    className='mt-3'
-                  >
-                    Select Part
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Assembly Box */}
-            <Card
-              className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${
-                selectedFabProStage === 'assembly'
-                  ? 'shadow-lg ring-2 ring-green-500'
-                  : ''
-              }`}
-              onClick={() => handleFabProStageSelect('assembly')}
-            >
-              <CardContent className='flex items-center justify-center p-12'>
-                <div className='space-y-3 text-center'>
-                  <div className='text-4xl font-bold text-green-600'>
-                    ASSEMBLY
-                  </div>
-                  <div className='text-muted-foreground text-base'>
-                    Multi-Component Assembly
-                  </div>
-                  <Button
-                    variant={
-                      selectedFabProStage === 'assembly' ? 'default' : 'outline'
-                    }
-                    size='default'
-                    className='mt-3'
-                  >
-                    Select Assembly
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Selection Feedback */}
-        {selectedJourney && !showPDStages && !showFabProStages && (
-          <div className='mt-8 text-center'>
-            <p className='text-muted-foreground text-lg'>
-              You selected:{' '}
-              <span className='text-foreground font-semibold'>
-                {selectedJourney === 'PD'
-                  ? 'Product Development'
-                  : 'Fabrication & Manufacturing'}
-              </span>
-            </p>
-          </div>
-        )}
-
-        {selectedPDStage && showPDStages && (
-          <div className='mt-8 text-center'>
-            <p className='text-muted-foreground text-lg'>
-              Selected TRL Stage:{' '}
-              <span className='text-foreground font-semibold'>
-                {pdStages.find((stage) => stage.id === selectedPDStage)?.title}
-              </span>
-            </p>
-          </div>
-        )}
+          {selectedPDStage && showPDStages && (
+            <div className='mt-8 text-center'>
+              <p className='text-muted-foreground text-lg'>
+                Selected TRL Stage:{' '}
+                <span className='text-foreground font-semibold'>
+                  {
+                    pdStages.find((stage) => stage.id === selectedPDStage)
+                      ?.title
+                  }
+                </span>
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* CRM Intake Completion Modal - Only for CLIENT users */}
