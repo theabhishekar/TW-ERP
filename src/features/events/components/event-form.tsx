@@ -27,7 +27,7 @@ import {
   PopoverTrigger
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Loader2, X } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 
 const eventFormSchema = z.object({
@@ -36,11 +36,8 @@ const eventFormSchema = z.object({
   date: z.date(),
   time: z.string().min(1, 'Time is required'),
   template: z.string().optional(),
-  tags: z.array(z.string()),
   limitRegistration: z.boolean(),
-  registrationLimit: z.number().optional(),
-  badgeDimension: z.string().optional(),
-  badgeBackground: z.any().optional()
+  registrationLimit: z.number().optional()
 });
 
 type EventFormValues = z.infer<typeof eventFormSchema>;
@@ -48,8 +45,6 @@ type EventFormValues = z.infer<typeof eventFormSchema>;
 export default function EventForm() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [tagInput, setTagInput] = useState('');
-  const [badgeFile, setBadgeFile] = useState<File | null>(null);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
 
   const form = useForm<EventFormValues>({
@@ -60,11 +55,8 @@ export default function EventForm() {
       date: undefined,
       time: '',
       template: '',
-      tags: [],
       limitRegistration: false,
-      registrationLimit: undefined,
-      badgeDimension: '',
-      badgeBackground: undefined
+      registrationLimit: undefined
     }
   });
 
@@ -85,53 +77,13 @@ export default function EventForm() {
     }
   }, [form]);
 
-  const tags = form.watch('tags');
   const limitRegistration = form.watch('limitRegistration');
-
-  const handleAddTag = () => {
-    if (tagInput.trim()) {
-      const currentTags = form.getValues('tags');
-      if (!currentTags.includes(tagInput.trim())) {
-        form.setValue('tags', [...currentTags, tagInput.trim()]);
-      }
-      setTagInput('');
-    }
-  };
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    const currentTags = form.getValues('tags');
-    form.setValue(
-      'tags',
-      currentTags.filter((tag) => tag !== tagToRemove)
-    );
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setBadgeFile(e.target.files[0]);
-    }
-  };
-
-  const convertFileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = (error) => reject(error);
-    });
-  };
 
   const onSubmit = async (values: EventFormValues) => {
     setIsSubmitting(true);
     try {
-      let badgeBackgroundBase64 = null;
-      if (badgeFile) {
-        badgeBackgroundBase64 = await convertFileToBase64(badgeFile);
-      }
-
       const eventData = {
         ...values,
-        badgeBackground: badgeBackgroundBase64,
         date: values.date.toISOString()
       };
 
@@ -181,24 +133,6 @@ export default function EventForm() {
                 <FormLabel>Event Name *</FormLabel>
                 <FormControl>
                   <Input placeholder='Enter event name' {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Testing */}
-          <FormField
-            control={form.control}
-            name='testing'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Testing</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Enter testing information'
-                    {...field}
-                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -287,55 +221,18 @@ export default function EventForm() {
             )}
           />
 
-          {/* Tags */}
+          {/* Testing */}
           <FormField
             control={form.control}
-            name='tags'
+            name='testing'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Tags</FormLabel>
+                <FormLabel>Additional Requirements(optional)</FormLabel>
                 <FormControl>
-                  <div className='space-y-2'>
-                    <div className='flex gap-2'>
-                      <Input
-                        placeholder='Add a tag'
-                        value={tagInput}
-                        onChange={(e) => setTagInput(e.target.value)}
-                        onKeyPress={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleAddTag();
-                          }
-                        }}
-                      />
-                      <Button
-                        type='button'
-                        onClick={handleAddTag}
-                        variant='outline'
-                      >
-                        Add
-                      </Button>
-                    </div>
-                    {tags.length > 0 && (
-                      <div className='flex flex-wrap gap-2'>
-                        {tags.map((tag, index) => (
-                          <div
-                            key={index}
-                            className='bg-primary text-primary-foreground flex items-center gap-1 rounded-md px-2 py-1 text-sm'
-                          >
-                            {tag}
-                            <button
-                              type='button'
-                              onClick={() => handleRemoveTag(tag)}
-                              className='hover:text-primary-foreground/80'
-                            >
-                              <X className='h-3 w-3' />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <Textarea
+                    placeholder='Enter additional requirements'
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -390,56 +287,6 @@ export default function EventForm() {
               )}
             />
           )}
-
-          {/* Badge Dimension */}
-          <FormField
-            control={form.control}
-            name='badgeDimension'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Badge Dimension</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder='e.g., 4x6 inches or 10x15 cm'
-                    {...field}
-                  />
-                </FormControl>
-                <FormDescription>
-                  Specify the dimensions for event badges
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Badge Background */}
-          <FormField
-            control={form.control}
-            name='badgeBackground'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Badge Background</FormLabel>
-                <FormControl>
-                  <div className='space-y-2'>
-                    <Input
-                      type='file'
-                      accept='image/*'
-                      onChange={handleFileChange}
-                    />
-                    {badgeFile && (
-                      <p className='text-muted-foreground text-sm'>
-                        Selected: {badgeFile.name}
-                      </p>
-                    )}
-                  </div>
-                </FormControl>
-                <FormDescription>
-                  Upload a background image for event badges
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
           {/* Submit Button */}
           <div className='flex justify-end gap-4'>
