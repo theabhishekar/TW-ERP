@@ -17,7 +17,8 @@ import {
 import {
   ChevronLeft,
   ChevronRight,
-  Calendar as CalendarIcon
+  Calendar as CalendarIcon,
+  ArrowLeft
 } from 'lucide-react';
 import {
   format,
@@ -140,13 +141,13 @@ export default function CalendarView() {
     }
 
     return (
-      <div className='grid grid-cols-7 gap-px bg-gray-200'>
+      <div className='bg-border grid grid-cols-7 gap-px'>
         {/* Header row */}
         {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map(
           (dayName, index) => (
             <div
               key={dayName}
-              className='bg-background p-2 text-center text-sm font-semibold'
+              className='bg-card text-card-foreground p-2 text-center text-sm font-semibold'
             >
               {dayName}
             </div>
@@ -166,16 +167,17 @@ export default function CalendarView() {
               key={day.toString()}
               onClick={() => isClickable && handleDateClick(day)}
               className={cn(
-                'bg-background min-h-[150px] p-2',
-                isCurrentDay && 'bg-blue-50',
+                'bg-card text-card-foreground border-border min-h-[150px] border p-2',
+                isCurrentDay && 'bg-accent text-accent-foreground',
                 isClickable &&
-                  'cursor-pointer transition-colors hover:bg-gray-50'
+                  'hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors'
               )}
             >
               <div
                 className={cn(
                   'mb-2 flex h-8 w-8 items-center justify-center rounded-full text-sm',
-                  isCurrentDay && 'bg-red-500 font-semibold text-white'
+                  isCurrentDay &&
+                    'bg-primary text-primary-foreground font-semibold'
                 )}
               >
                 {format(day, 'd')}
@@ -220,12 +222,12 @@ export default function CalendarView() {
     }
 
     return (
-      <div className='grid grid-cols-7 gap-px bg-gray-200'>
+      <div className='bg-border grid grid-cols-7 gap-px'>
         {/* Header row */}
         {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((dayName) => (
           <div
             key={dayName}
-            className='bg-background p-2 text-center text-sm font-semibold'
+            className='bg-card text-card-foreground p-2 text-center text-sm font-semibold'
           >
             {dayName}
           </div>
@@ -245,17 +247,18 @@ export default function CalendarView() {
               key={day.toString()}
               onClick={() => isClickable && handleDateClick(day)}
               className={cn(
-                'bg-background min-h-[120px] p-2',
-                !isCurrentMonth && 'bg-gray-50 text-gray-400',
-                isCurrentDay && 'bg-blue-50',
+                'bg-card text-card-foreground min-h-[120px] p-2',
+                !isCurrentMonth && 'bg-muted text-muted-foreground',
+                isCurrentDay && 'bg-accent text-accent-foreground',
                 isClickable &&
-                  'cursor-pointer transition-colors hover:bg-gray-50'
+                  'hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors'
               )}
             >
               <div
                 className={cn(
                   'mb-2 flex h-8 w-8 items-center justify-center rounded-full text-sm',
-                  isCurrentDay && 'bg-red-500 font-semibold text-white'
+                  isCurrentDay &&
+                    'bg-primary text-primary-foreground font-semibold'
                 )}
               >
                 {format(day, 'd')}
@@ -277,7 +280,7 @@ export default function CalendarView() {
                     </div>
                   ))}
                   {dayEvents.length > 3 && (
-                    <div className='text-center text-xs text-gray-600'>
+                    <div className='text-muted-foreground text-center text-xs'>
                       +{dayEvents.length - 3} more
                     </div>
                   )}
@@ -292,6 +295,27 @@ export default function CalendarView() {
 
   return (
     <div className='w-full space-y-4'>
+      {/* Page Header with Back Button */}
+      <div className='flex items-center gap-3'>
+        <Button
+          type='button'
+          variant='outline'
+          size='sm'
+          onClick={() => router.back()}
+          aria-label='Back'
+          title='Back'
+          className='h-8 w-8 p-0'
+        >
+          <ArrowLeft className='h-4 w-4' />
+        </Button>
+        <div>
+          <h1 className='text-3xl font-bold'>My Calendar</h1>
+          <p className='text-muted-foreground'>
+            View and manage your events in calendar view
+          </p>
+        </div>
+      </div>
+
       {/* Header Controls */}
       <Card className='w-full p-4'>
         <div className='flex items-center justify-between'>
