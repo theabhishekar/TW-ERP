@@ -8,7 +8,7 @@ export const metadata = {
 export default function EventPage() {
   return (
     <PageContainer scrollable={true}>
-      <div className='space-y-4'>
+      <div className='mx-auto max-w-4xl'>
         <EventForm />
       </div>
     </PageContainer>
