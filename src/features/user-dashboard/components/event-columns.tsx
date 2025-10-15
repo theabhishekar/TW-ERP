@@ -108,6 +108,41 @@ export const createEventColumns = (): ColumnDef<Event>[] => {
       )
     },
     {
+      accessorKey: 'date',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Date' />
+      ),
+      cell: ({ row }) => {
+        const date = row.getValue('date') as string;
+        try {
+          return <div>{format(new Date(date), 'MMM dd, yyyy')}</div>;
+        } catch (error) {
+          return <div>{date}</div>;
+        }
+      }
+    },
+    {
+      accessorKey: 'time',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Time' />
+      ),
+      cell: ({ row }) => <div>{row.getValue('time')}</div>
+    },
+    {
+      accessorKey: 'numberOfAttendees',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Attendees' />
+      ),
+      cell: ({ row }) => {
+        const attendees = row.getValue('numberOfAttendees') as number | null;
+        return (
+          <div className='text-center'>
+            {attendees !== null ? attendees : '-'}
+          </div>
+        );
+      }
+    },
+    {
       accessorKey: 'facilitySpace',
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Facility Space' />
@@ -141,41 +176,6 @@ export const createEventColumns = (): ColumnDef<Event>[] => {
         const testing = row.getValue('testing') as string | null;
         return <div className='max-w-[150px] truncate'>{testing || '-'}</div>;
       }
-    },
-    {
-      accessorKey: 'numberOfAttendees',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Attendees' />
-      ),
-      cell: ({ row }) => {
-        const attendees = row.getValue('numberOfAttendees') as number | null;
-        return (
-          <div className='text-center'>
-            {attendees !== null ? attendees : '-'}
-          </div>
-        );
-      }
-    },
-    {
-      accessorKey: 'date',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Date' />
-      ),
-      cell: ({ row }) => {
-        const date = row.getValue('date') as string;
-        try {
-          return <div>{format(new Date(date), 'MMM dd, yyyy')}</div>;
-        } catch (error) {
-          return <div>{date}</div>;
-        }
-      }
-    },
-    {
-      accessorKey: 'time',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Time' />
-      ),
-      cell: ({ row }) => <div>{row.getValue('time')}</div>
     }
   ];
 

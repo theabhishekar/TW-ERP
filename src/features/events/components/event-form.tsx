@@ -38,18 +38,20 @@ import { format } from 'date-fns';
 
 const eventFormSchema = z.object({
   eventName: z.string().min(1, 'Event name is required'),
-  facilitySpace: z.string().optional(),
+  facilitySpace: z.string().min(1, 'Facility space is required'),
   facilityItems: z
     .array(
       z.object({
-        item: z.string(),
-        quantity: z.number().min(1)
+        item: z.string().min(1, 'Item is required'),
+        quantity: z.number().min(1, 'Quantity must be at least 1')
       })
     )
-    .optional(),
+    .min(1, 'At least one facility item is required'),
   testing: z.string().optional(),
-  numberOfAttendees: z.number().optional(),
-  date: z.date(),
+  numberOfAttendees: z.number().min(1, 'Number of attendees is required'),
+  date: z.date({
+    message: 'Date is required'
+  }),
   time: z.string().min(1, 'Time is required')
 });
 
@@ -123,6 +125,23 @@ export default function EventForm() {
   };
 
   const onSubmit = async (values: EventFormValues) => {
+    // Validate facility items
+    if (!facilityItems || facilityItems.length === 0) {
+      form.setError('facilityItems', {
+        type: 'manual',
+        message: 'At least one facility item is required'
+      });
+      return;
+    }
+
+    // Validate each facility item has an item selected
+    for (let i = 0; i < facilityItems.length; i++) {
+      if (!facilityItems[i].item || facilityItems[i].item.trim() === '') {
+        showToast.error(`Please select an item for facility item #${i + 1}`);
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const eventData = {
@@ -257,7 +276,7 @@ export default function EventForm() {
               name='facilitySpace'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Facility Space</FormLabel>
+                  <FormLabel>Facility Space *</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -283,7 +302,7 @@ export default function EventForm() {
             {/* Facility Items */}
             <div className='space-y-4'>
               <div className='flex items-center justify-between'>
-                <FormLabel>Facility Items</FormLabel>
+                <FormLabel>Facility Items *</FormLabel>
                 <Button
                   type='button'
                   variant='outline'
@@ -346,6 +365,12 @@ export default function EventForm() {
                   No facility items added yet
                 </p>
               )}
+
+              {form.formState.errors.facilityItems && (
+                <p className='text-destructive text-sm font-medium'>
+                  {form.formState.errors.facilityItems.message}
+                </p>
+              )}
             </div>
 
             {/* Additional Requirements */}
@@ -372,7 +397,7 @@ export default function EventForm() {
               name='numberOfAttendees'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>No. of Attendees</FormLabel>
+                  <FormLabel>No. of Attendees *</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
