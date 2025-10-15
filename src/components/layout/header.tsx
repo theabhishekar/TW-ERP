@@ -77,13 +77,6 @@ export default function Header() {
           <span className='hidden sm:inline'>New Event</span>
           <span className='sm:hidden'>Event</span>
         </Link>
-        <Link
-          href='/dashboard/calendar'
-          className='text-foreground hover:text-muted-foreground flex-shrink-0 text-xs md:text-sm'
-        >
-          <span className='hidden sm:inline'>My Calendar</span>
-          <span className='sm:hidden'>Calendar</span>
-        </Link>
       </div>
 
       <div className='flex flex-shrink-0 items-center gap-1 md:gap-2'>

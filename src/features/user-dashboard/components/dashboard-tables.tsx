@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileText, Package, BarChart3, Kanban } from 'lucide-react';
+import { FileText, Package, BarChart3, Kanban, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { useDashboardStore } from '../store/dashboard-store';
 import { DataTable } from './data-table';
@@ -256,12 +256,20 @@ export default function DashboardTables() {
           {['CLIENT', 'ADMIN', 'MANAGER', 'INTERNAL_USER'].includes(
             user?.role
           ) && (
-            <Link href='/dashboard/kanban'>
-              <Button variant='outline'>
-                <Kanban className='mr-2 h-4 w-4' />
-                Stages
-              </Button>
-            </Link>
+            <>
+              <Link href='/dashboard/kanban'>
+                <Button variant='outline'>
+                  <Kanban className='mr-2 h-4 w-4' />
+                  Stages
+                </Button>
+              </Link>
+              <Link href='/dashboard/calendar'>
+                <Button variant='outline'>
+                  <Calendar className='mr-2 h-4 w-4' />
+                  My Calendar
+                </Button>
+              </Link>
+            </>
           )}
         </div>
 

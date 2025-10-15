@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { showToast } from '@/lib/toast';
 import { Calendar } from '@/components/ui/calendar';
@@ -26,37 +25,57 @@ import {
   PopoverContent,
   PopoverTrigger
 } from '@/components/ui/popover';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Loader2 } from 'lucide-react';
+import { CalendarIcon, Loader2, Plus, X } from 'lucide-react';
 import { format } from 'date-fns';
 
 const eventFormSchema = z.object({
   eventName: z.string().min(1, 'Event name is required'),
+  facilitySpace: z.string().optional(),
+  facilityItems: z
+    .array(
+      z.object({
+        item: z.string(),
+        quantity: z.number().min(1)
+      })
+    )
+    .optional(),
   testing: z.string().optional(),
+  numberOfAttendees: z.number().optional(),
   date: z.date(),
-  time: z.string().min(1, 'Time is required'),
-  template: z.string().optional(),
-  limitRegistration: z.boolean(),
-  registrationLimit: z.number().optional()
+  time: z.string().min(1, 'Time is required')
 });
 
 type EventFormValues = z.infer<typeof eventFormSchema>;
+
+const FACILITY_SPACES = ['Events Room', 'BMGF'];
+const FACILITY_ITEM_OPTIONS = ['Chair', 'Table', 'Projector', 'Microphone'];
 
 export default function EventForm() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [facilityItems, setFacilityItems] = useState<
+    Array<{ item: string; quantity: number }>
+  >([]);
 
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: {
       eventName: '',
+      facilitySpace: '',
+      facilityItems: [],
       testing: '',
+      numberOfAttendees: undefined,
       date: undefined,
-      time: '',
-      template: '',
-      limitRegistration: false,
-      registrationLimit: undefined
+      time: ''
     }
   });
 
@@ -77,13 +96,38 @@ export default function EventForm() {
     }
   }, [form]);
 
-  const limitRegistration = form.watch('limitRegistration');
+  const addFacilityItem = () => {
+    const newItem = { item: '', quantity: 1 };
+    setFacilityItems([...facilityItems, newItem]);
+  };
+
+  const removeFacilityItem = (index: number) => {
+    const updated = facilityItems.filter((_, i) => i !== index);
+    setFacilityItems(updated);
+    form.setValue('facilityItems', updated);
+  };
+
+  const updateFacilityItem = (
+    index: number,
+    field: 'item' | 'quantity',
+    value: string | number
+  ) => {
+    const updated = [...facilityItems];
+    if (field === 'item') {
+      updated[index].item = value as string;
+    } else {
+      updated[index].quantity = value as number;
+    }
+    setFacilityItems(updated);
+    form.setValue('facilityItems', updated);
+  };
 
   const onSubmit = async (values: EventFormValues) => {
     setIsSubmitting(true);
     try {
       const eventData = {
         ...values,
+        facilityItems: facilityItems.length > 0 ? facilityItems : undefined,
         date: values.date.toISOString()
       };
 
@@ -207,28 +251,110 @@ export default function EventForm() {
               />
             </div>
 
-            {/* Template */}
+            {/* Facility Space */}
             <FormField
               control={form.control}
-              name='template'
+              name='facilitySpace'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Template</FormLabel>
-                  <FormControl>
-                    <Input placeholder='Enter template name' {...field} />
-                  </FormControl>
+                  <FormLabel>Facility Space</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder='Select facility space' />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {FACILITY_SPACES.map((space) => (
+                        <SelectItem key={space} value={space}>
+                          {space}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Testing */}
+            {/* Facility Items */}
+            <div className='space-y-4'>
+              <div className='flex items-center justify-between'>
+                <FormLabel>Facility Items</FormLabel>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  onClick={addFacilityItem}
+                >
+                  <Plus className='mr-2 h-4 w-4' />
+                  Add Item
+                </Button>
+              </div>
+
+              {facilityItems.map((item, index) => (
+                <div key={index} className='flex gap-2'>
+                  <Select
+                    value={item.item}
+                    onValueChange={(value) =>
+                      updateFacilityItem(index, 'item', value)
+                    }
+                  >
+                    <SelectTrigger className='flex-1'>
+                      <SelectValue placeholder='Select item' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {FACILITY_ITEM_OPTIONS.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Input
+                    type='number'
+                    min='1'
+                    placeholder='Qty'
+                    className='w-24'
+                    value={item.quantity}
+                    onChange={(e) =>
+                      updateFacilityItem(
+                        index,
+                        'quantity',
+                        parseInt(e.target.value) || 1
+                      )
+                    }
+                  />
+
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() => removeFacilityItem(index)}
+                  >
+                    <X className='h-4 w-4' />
+                  </Button>
+                </div>
+              ))}
+
+              {facilityItems.length === 0 && (
+                <p className='text-muted-foreground text-sm'>
+                  No facility items added yet
+                </p>
+              )}
+            </div>
+
+            {/* Additional Requirements */}
             <FormField
               control={form.control}
               name='testing'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Additional Requirements(optional)</FormLabel>
+                  <FormLabel>Additional Requirements (optional)</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder='Enter additional requirements'
@@ -240,57 +366,30 @@ export default function EventForm() {
               )}
             />
 
-            {/* Limit Registration */}
+            {/* Number of Attendees */}
             <FormField
               control={form.control}
-              name='limitRegistration'
+              name='numberOfAttendees'
               render={({ field }) => (
-                <FormItem className='flex flex-row items-start space-y-0 space-x-3 rounded-md border p-4'>
+                <FormItem>
+                  <FormLabel>No. of Attendees</FormLabel>
                   <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
+                    <Input
+                      type='number'
+                      min='1'
+                      placeholder='Enter number of attendees'
+                      {...field}
+                      value={field.value ?? ''}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        field.onChange(value ? parseInt(value, 10) : undefined);
+                      }}
                     />
                   </FormControl>
-                  <div className='space-y-1 leading-none'>
-                    <FormLabel>Limit Registration</FormLabel>
-                    <FormDescription>
-                      Check this if you want to limit the number of
-                      registrations
-                    </FormDescription>
-                  </div>
+                  <FormMessage />
                 </FormItem>
               )}
             />
-
-            {/* Registration Limit (Conditional) */}
-            {limitRegistration && (
-              <FormField
-                control={form.control}
-                name='registrationLimit'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Registration Limit *</FormLabel>
-                    <FormControl>
-                      <Input
-                        type='number'
-                        min='1'
-                        placeholder='Enter maximum registrations'
-                        {...field}
-                        value={field.value ?? ''}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          field.onChange(
-                            value ? parseInt(value, 10) : undefined
-                          );
-                        }}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
 
             {/* Submit Button */}
             <div className='flex justify-end gap-4'>

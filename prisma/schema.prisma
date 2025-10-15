@@ -226,15 +226,12 @@ model OrderUpdate {
 model Event {
   id                    String   @id @default(cuid())
   eventName             String
+  facilitySpace         String?
+  facilityItems         Json?
   testing               String?
+  numberOfAttendees     Int?
   date                  DateTime
   time                  String
-  template              String?
-  tags                  String[]
-  limitRegistration     Boolean  @default(false)
-  registrationLimit     Int?
-  badgeDimension        String?
-  badgeBackgroundUrl    String?
   userId                String
   user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt             DateTime @default(now())

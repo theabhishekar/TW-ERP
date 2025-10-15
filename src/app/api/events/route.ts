@@ -17,29 +17,16 @@ export async function POST(req: Request) {
       );
     }
 
-    // Validate registration limit if limitRegistration is true
-    if (body.limitRegistration && !body.registrationLimit) {
-      return NextResponse.json(
-        { error: 'Registration limit is required when limiting registrations' },
-        { status: 400 }
-      );
-    }
-
     // Create event
     const event = await db.event.create({
       data: {
         eventName: body.eventName,
+        facilitySpace: body.facilitySpace || null,
+        facilityItems: body.facilityItems || null,
         testing: body.testing || null,
+        numberOfAttendees: body.numberOfAttendees || null,
         date: new Date(body.date),
         time: body.time,
-        template: body.template || null,
-        tags: body.tags || [],
-        limitRegistration: body.limitRegistration || false,
-        registrationLimit: body.limitRegistration
-          ? body.registrationLimit
-          : null,
-        badgeDimension: body.badgeDimension || null,
-        badgeBackgroundUrl: body.badgeBackground || null,
         userId: user.id
       }
     });
