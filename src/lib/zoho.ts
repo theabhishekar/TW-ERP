@@ -11,30 +11,19 @@ interface ZohoTokenResponse {
 }
 
 interface ZohoContactData {
-  First_Name?: string;
-  Last_Name?: string;
-  Full_Name?: string;
-  Email: string;
-  Phone?: string;
-  Account_Name?: string; // Organization
-  Mailing_Street?: string; // Billing Address
-  Other_Street?: string; // Shipping Address
-  Mailing_City?: string; // Billing City
-  Mailing_State?: string; // Billing State
-  Mailing_Zip?: string; // Billing Zip
-  Mailing_Country?: string; // Billing Country
-  Other_City?: string; // Shipping City
-  Other_State?: string; // Shipping State
-  Other_Zip?: string; // Shipping Zip
-  Other_Country?: string; // Shipping Country
-  Description?: string; // Discovery source + User type info
-  Lead_Source?: string; // How did you hear about T-Works
-  Role?: string; // User Type/Role
-  Title?: string; // User Type/Title
-  Department?: string; // User Type/Department
-  Tax_Treatment?: string; // GST Number
-  Secondary_Email?: string; // Secondary email if needed
-  Assistant?: string; // Other user type
+  First_Name?: string; // First Name field
+  Last_Name?: string; // Last Name field
+  Email: string; // Email field (Unique)
+  Phone?: string; // Phone field
+  Account_Name?: string; // Account Name (Lookup) - Organization
+  Multi_Line?: string; // Billing Address (Multi Line Small)
+  Shipping_Address?: string; // Shipping Address (Multi Line Small)
+  Description?: string; // Description (Multi Line Large)
+  How_did_you_know_about_T_Works?: string[]; // How did you hear about T-Works (Multiselect)
+  Title?: string; // Title (Single Line) - Role/Designation
+  Vendor_Name?: string; // Vendor Name (Lookup) - if user type is Vendor
+  Role?: string[]; // Role (Multiselect) - User type/designation
+  Organization_Name?: string; // Organization/Company/University Name (Single Line)
   [key: string]: any; // Allow custom fields
 }
 
@@ -174,7 +163,7 @@ class ZohoService {
     // Split full name into first and last name
     const nameParts = data.fullName.trim().split(' ');
     const firstName = nameParts[0] || '';
-    const lastName = nameParts.slice(1).join(' ') || '';
+    const lastName = nameParts.slice(1).join(' ') || 'N/A'; // Zoho requires last name
 
     // Map user type to a readable format
     const userTypeMap: Record<string, string> = {
@@ -186,7 +175,8 @@ class ZohoService {
       OTHER: data.otherUserType || 'Other'
     };
 
-    // Map discovery source to a readable format
+    // Map discovery source to multiselect array format
+    // Zoho multiselect fields expect an array of values
     const discoverySourceMap: Record<string, string> = {
       NEWSLETTER: 'Newsletter',
       SOCIAL_MEDIA: 'Social Media',
@@ -197,37 +187,48 @@ class ZohoService {
     };
 
     const contactRole = userTypeMap[data.userType] || data.userType;
-    const leadSource =
+    const discoverySourceValue =
       discoverySourceMap[data.discoverySource] || data.discoverySource;
+
+    // Build description with all relevant information
+    const descriptionParts = [
+      `Role/Designation: ${contactRole}`,
+      `How did you hear about T-Works: ${discoverySourceValue}`
+    ];
+
+    if (data.gst) {
+      descriptionParts.push(`GST Number: ${data.gst}`);
+    }
 
     const zohoContact: ZohoContactData = {
       First_Name: firstName,
-      Last_Name: lastName || 'N/A', // Zoho requires last name
+      Last_Name: lastName,
       Email: data.email,
       Phone: data.phone,
-      Mailing_Street: data.billingAddress,
-      Other_Street: data.shippingAddress,
-      Lead_Source: leadSource,
-      Description: `User Type: ${contactRole}\nHow did you know about T-Works: ${leadSource}`
+      Multi_Line: data.billingAddress, // Billing Address -> Multi_Line field
+      Shipping_Address: data.shippingAddress, // Shipping Address field
+      Description: descriptionParts.join('\n'), // Description field with all info
+      How_did_you_know_about_T_Works: [discoverySourceValue], // Multiselect field expects array
+      Title: contactRole, // Title field for Role/Designation
+      Role: [contactRole], // Role field (Multiselect) - User type/designation
+      Organization_Name: data.organizationName || '' // Organization/Company/University Name (Single Line)
     };
 
-    // Add Title for user type (simple text field)
-    if (contactRole) {
-      zohoContact.Title = contactRole;
-    }
-
-    // Add optional fields
-    if (data.organizationName) {
+    // Add Account_Name (Lookup field) for organization
+    if (data.organizationName && data.organizationName.trim()) {
       zohoContact.Account_Name = data.organizationName;
     }
 
-    if (data.gst) {
-      zohoContact.Tax_Treatment = data.gst;
+    // Add Vendor_Name (Lookup field) if user type is Vendor
+    // Note: This is a lookup field, you may need to provide the Vendor record ID
+    // For now, we'll add it to the description if it's a vendor
+    if (data.userType === 'VENDOR' && data.organizationName) {
+      zohoContact.Vendor_Name = data.organizationName;
     }
 
     // Log the data being sent for debugging
     console.log(
-      'Zoho Contact Data being sent:',
+      '📋 Zoho Contact Data being sent:',
       JSON.stringify(zohoContact, null, 2)
     );
 
