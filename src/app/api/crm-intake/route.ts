@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { crmIntakeSchema } from '@/lib/validations/crm-intake';
+import { zohoService } from '@/lib/zoho';
 
 export async function POST(request: Request) {
   try {
@@ -19,35 +20,68 @@ export async function POST(request: Request) {
       where: { userId: user.id }
     });
 
+    let intake;
     if (existingIntake) {
       // Update existing intake
-      const updatedIntake = await db.cRMIntake.update({
+      intake = await db.cRMIntake.update({
         where: { id: existingIntake.id },
         data: {
           ...validatedData,
           agreedAt: new Date()
         }
       });
-
-      return NextResponse.json({
-        success: true,
-        data: updatedIntake
+    } else {
+      // Create new CRM intake
+      intake = await db.cRMIntake.create({
+        data: {
+          userId: user.id,
+          ...validatedData,
+          projectDescription: validatedData.projectDescription || '',
+          agreedAt: new Date()
+        }
       });
     }
 
-    // Create new CRM intake
-    const newIntake = await db.cRMIntake.create({
-      data: {
-        userId: user.id,
-        ...validatedData,
-        projectDescription: validatedData.projectDescription || '',
-        agreedAt: new Date()
-      }
-    });
+    // Sync to Zoho CRM
+    let zohoResult = null;
+    let zohoError = null;
+    try {
+      console.log('🔄 Starting Zoho CRM sync...');
+      zohoResult = await zohoService.syncCRMIntakeToZoho({
+        fullName: validatedData.fullName,
+        email: validatedData.email,
+        phone: validatedData.phone,
+        organizationName: validatedData.organizationName,
+        userType: validatedData.userType,
+        otherUserType: validatedData.otherUserType,
+        billingAddress: validatedData.billingAddress,
+        shippingAddress: validatedData.shippingAddress,
+        gst: validatedData.gst,
+        discoverySource: validatedData.discoverySource,
+        otherSource: validatedData.otherSource
+      });
+
+      console.log('✅ Zoho CRM sync successful:', zohoResult);
+    } catch (error) {
+      // Log Zoho error but don't fail the request
+      console.error('❌ Zoho CRM sync failed:', error);
+      zohoError = error instanceof Error ? error.message : 'Unknown error';
+      // Continue with the response - don't block user flow if Zoho fails
+    }
 
     return NextResponse.json({
       success: true,
-      data: newIntake
+      data: intake,
+      zoho: zohoResult
+        ? {
+            synced: true,
+            contactId: zohoResult.contactId,
+            isNew: zohoResult.isNew
+          }
+        : {
+            synced: false,
+            error: zohoError || 'Failed to sync with Zoho CRM'
+          }
     });
   } catch (error) {
     console.error('CRM Intake submission error:', error);
