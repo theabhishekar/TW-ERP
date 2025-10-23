@@ -62,6 +62,20 @@ export async function POST(request: Request) {
       });
 
       console.log('✅ Zoho CRM sync successful:', zohoResult);
+
+      // Update the CRM intake with Zoho Contact ID
+      if (zohoResult && zohoResult.contactId) {
+        intake = await db.cRMIntake.update({
+          where: { id: intake.id },
+          data: {
+            zohoContactId: zohoResult.contactId
+          }
+        });
+        console.log(
+          '✅ Zoho Contact ID saved to database:',
+          zohoResult.contactId
+        );
+      }
     } catch (error) {
       // Log Zoho error but don't fail the request
       console.error('❌ Zoho CRM sync failed:', error);

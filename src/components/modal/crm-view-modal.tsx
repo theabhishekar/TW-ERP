@@ -21,6 +21,7 @@ interface CRMIntakeData {
   organizationName?: string;
   shippingAddress?: string;
   billingAddress?: string;
+  gst?: string;
   userType: string;
   otherUserType?: string;
   projectDescription: string;
@@ -30,6 +31,7 @@ interface CRMIntakeData {
   agreedAt?: string;
   createdAt: string;
   updatedAt: string;
+  zohoContactId?: string;
 }
 
 interface CRMViewModalProps {
@@ -170,7 +172,9 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
           </Card>
 
           {/* Address Information */}
-          {(crmData.shippingAddress || crmData.billingAddress) && (
+          {(crmData.shippingAddress ||
+            crmData.billingAddress ||
+            crmData.gst) && (
             <Card>
               <CardHeader>
                 <CardTitle className='text-lg'>Address Information</CardTitle>
@@ -194,6 +198,14 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
                     <p className='text-sm leading-relaxed whitespace-pre-line text-gray-700'>
                       {crmData.billingAddress}
                     </p>
+                  </div>
+                )}
+                {crmData.gst && (
+                  <div>
+                    <p className='mb-1 text-sm font-medium text-gray-600'>
+                      GST Number
+                    </p>
+                    <p className='text-sm text-gray-700'>{crmData.gst}</p>
                   </div>
                 )}
               </CardContent>
@@ -294,6 +306,35 @@ export default function CRMViewModal({ isOpen, onClose }: CRMViewModalProps) {
               </div>
             </CardContent>
           </Card>
+
+          {/* Zoho CRM Contact ID */}
+          {crmData.zohoContactId && (
+            <Card>
+              <CardHeader>
+                <CardTitle className='text-lg'>Zoho CRM Contact</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div>
+                  <p className='mb-2 text-sm font-medium text-gray-600'>
+                    Contact ID
+                  </p>
+                  <div className='flex items-center gap-2'>
+                    <code className='rounded bg-gray-100 px-2 py-1 text-sm dark:bg-gray-800'>
+                      {crmData.zohoContactId}
+                    </code>
+                    <a
+                      href={`https://one.zoho.in/zohoone/tworksfoundation/home/cxapp/crm/org600388135841/tab/Contacts/${crmData.zohoContactId}`}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-sm text-blue-600 underline hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
+                    >
+                      View in Zoho CRM
+                    </a>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <div className='flex justify-end border-t pt-4'>

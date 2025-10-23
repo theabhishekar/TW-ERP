@@ -81,6 +81,7 @@ model CRMIntake {
   shippingAddress    String
   gst                String?
   canUpdate          Boolean         @default(false)
+  zohoContactId      String?
   user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   projects           Project[]
 }
