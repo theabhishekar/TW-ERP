@@ -286,6 +286,18 @@ export default function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip='Daily Stand-Up Meet'
+                  isActive={pathname.startsWith('/admin/daily-standup')}
+                >
+                  <Link href='/admin/daily-standup'>
+                    <Icons.users />
+                    <span>Daily Stand-Up Meet</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         )}
