@@ -29,6 +29,7 @@ interface Task {
   title: string;
   priority: 'low' | 'medium' | 'high';
   status: 'yet-to-start' | 'on-going' | 'completed';
+  createdDate?: string;
 }
 
 interface Column {
@@ -365,6 +366,8 @@ export default function EmployeeKanbanPage() {
   const handleAddTask = (columnId: string) => {
     if (!newTaskText.trim()) return;
 
+    const today = new Date().toISOString().split('T')[0];
+
     setColumns((prev) =>
       prev.map((col) =>
         col.id === columnId
@@ -376,7 +379,8 @@ export default function EmployeeKanbanPage() {
                   id: `task-${Date.now()}`,
                   title: newTaskText,
                   priority: newTaskPriority,
-                  status: 'yet-to-start' as const
+                  status: 'yet-to-start' as const,
+                  createdDate: today
                 }
               ]
             }
@@ -704,6 +708,20 @@ export default function EmployeeKanbanPage() {
                               {getPriorityLabel(task.priority)}
                             </span>
                           </div>
+                          {task.createdDate && (
+                            <div className='mt-2'>
+                              <span className='inline-flex h-7 items-center rounded border border-gray-300 bg-gray-100 px-2 text-xs text-gray-700'>
+                                {new Date(task.createdDate).toLocaleDateString(
+                                  'en-GB',
+                                  {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric'
+                                  }
+                                )}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       ))}
 

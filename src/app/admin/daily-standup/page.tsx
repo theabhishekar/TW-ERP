@@ -364,6 +364,17 @@ export default function DailyStandupPage() {
                                       ? 'On-going'
                                       : 'Completed'}
                                 </span>
+                                {task.createdDate && (
+                                  <span className='rounded bg-gray-100 px-1.5 py-0.5 text-gray-700'>
+                                    {new Date(
+                                      task.createdDate
+                                    ).toLocaleDateString('en-GB', {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      year: 'numeric'
+                                    })}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           ))}
