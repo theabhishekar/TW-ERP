@@ -66,6 +66,26 @@ export default function DailyStandupPage() {
   );
   const [departments, setDepartments] = useState<Department[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [allStandups, setAllStandups] = useState<any[]>([]);
+
+  // Fetch current logged-in user
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (response.ok) {
+          const data = await response.json();
+          const userData = data.user || data;
+          setCurrentUser(userData);
+        }
+      } catch (error) {
+        console.error('Failed to fetch current user:', error);
+      }
+    };
+    fetchCurrentUser();
+  }, []);
 
   // Fetch internal users from database
   useEffect(() => {
@@ -117,6 +137,28 @@ export default function DailyStandupPage() {
 
     fetchUsers();
   }, []);
+
+  // Fetch all standups for selected date (for Manager/Admin consolidated view)
+  useEffect(() => {
+    const fetchAllStandups = async () => {
+      if (!selectedDate) return;
+
+      const dateStr = selectedDate.toISOString().split('T')[0];
+      try {
+        const response = await fetch(`/api/daily-standup?date=${dateStr}`);
+        if (response.ok) {
+          const data = await response.json();
+          setAllStandups(data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch standups:', error);
+      }
+    };
+
+    if (currentUser?.role === 'MANAGER' || currentUser?.role === 'ADMIN') {
+      fetchAllStandups();
+    }
+  }, [selectedDate, currentUser]);
 
   const toggleDepartment = (deptId: string) => {
     setExpandedDepartments((prev) =>
@@ -174,13 +216,179 @@ export default function DailyStandupPage() {
       <div className='flex-1 overflow-auto px-8 py-6'>
         <div className='grid grid-cols-[300px_1fr] gap-6'>
           {/* Calendar Section - Left */}
-          <div className='bg-card rounded-lg border p-4'>
-            <Calendar
-              mode='single'
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-              className='rounded-md'
-            />
+          <div className='space-y-4'>
+            <div className='bg-card rounded-lg border p-4'>
+              <Calendar
+                mode='single'
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+                className='rounded-md'
+              />
+            </div>
+
+            {/* Consolidated View for Manager/Admin */}
+            {(currentUser?.role === 'MANAGER' ||
+              currentUser?.role === 'ADMIN') && (
+              <div className='bg-card rounded-lg border p-4'>
+                <h3 className='mb-3 text-sm font-semibold'>All Tasks</h3>
+                <div className='grid grid-cols-2 gap-2'>
+                  <button
+                    onClick={() =>
+                      setSelectedCategory(
+                        selectedCategory === 'todo' ? null : 'todo'
+                      )
+                    }
+                    className={`rounded px-3 py-2 text-xs font-medium transition-colors ${
+                      selectedCategory === 'todo'
+                        ? 'bg-yellow-400 text-white'
+                        : 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200'
+                    }`}
+                  >
+                    Enquiries
+                  </button>
+                  <button
+                    onClick={() =>
+                      setSelectedCategory(
+                        selectedCategory === 'active' ? null : 'active'
+                      )
+                    }
+                    className={`rounded px-3 py-2 text-xs font-medium transition-colors ${
+                      selectedCategory === 'active'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                    }`}
+                  >
+                    Active
+                  </button>
+                  <button
+                    onClick={() =>
+                      setSelectedCategory(
+                        selectedCategory === 'blocker' ? null : 'blocker'
+                      )
+                    }
+                    className={`rounded px-3 py-2 text-xs font-medium transition-colors ${
+                      selectedCategory === 'blocker'
+                        ? 'bg-red-500 text-white'
+                        : 'bg-red-100 text-red-700 hover:bg-red-200'
+                    }`}
+                  >
+                    Blocker
+                  </button>
+                  <button
+                    onClick={() =>
+                      setSelectedCategory(
+                        selectedCategory === 'done' ? null : 'done'
+                      )
+                    }
+                    className={`rounded px-3 py-2 text-xs font-medium transition-colors ${
+                      selectedCategory === 'done'
+                        ? 'bg-green-500 text-white'
+                        : 'bg-green-100 text-green-700 hover:bg-green-200'
+                    }`}
+                  >
+                    Done
+                  </button>
+                </div>
+
+                {/* Display consolidated tasks */}
+                {selectedCategory && (
+                  <div className='mt-4 max-h-[300px] space-y-2 overflow-auto'>
+                    {allStandups.map((standup) => {
+                      let tasks: any[] = [];
+                      switch (selectedCategory) {
+                        case 'todo':
+                          tasks = Array.isArray(standup.toDo)
+                            ? standup.toDo
+                            : [];
+                          break;
+                        case 'active':
+                          tasks = Array.isArray(standup.active)
+                            ? standup.active
+                            : [];
+                          break;
+                        case 'blocker':
+                          tasks = Array.isArray(standup.blocker)
+                            ? standup.blocker
+                            : [];
+                          break;
+                        case 'done':
+                          tasks = Array.isArray(standup.done)
+                            ? standup.done
+                            : [];
+                          break;
+                      }
+
+                      if (tasks.length === 0) return null;
+
+                      return (
+                        <div
+                          key={standup.id}
+                          className='border-b pb-2 last:border-b-0'
+                        >
+                          <div className='text-muted-foreground mb-1 text-xs font-semibold'>
+                            {standup.employeeName || 'Unknown'} (
+                            {standup.department})
+                          </div>
+                          {tasks.map((task: any) => (
+                            <div
+                              key={task.id}
+                              className='bg-muted/50 mb-1 rounded px-2 py-1.5 text-xs'
+                            >
+                              <div className='mb-1 font-medium'>
+                                {task.title}
+                              </div>
+                              <div className='flex gap-2 text-[10px]'>
+                                <span
+                                  className={`rounded px-1.5 py-0.5 ${
+                                    task.priority === 'high'
+                                      ? 'bg-red-100 text-red-700'
+                                      : task.priority === 'medium'
+                                        ? 'bg-yellow-100 text-yellow-700'
+                                        : 'bg-green-100 text-green-700'
+                                  }`}
+                                >
+                                  {task.priority}
+                                </span>
+                                <span
+                                  className={`rounded px-1.5 py-0.5 ${
+                                    task.status === 'completed'
+                                      ? 'bg-green-100 text-green-700'
+                                      : task.status === 'on-going'
+                                        ? 'bg-blue-100 text-blue-700'
+                                        : 'bg-gray-100 text-gray-700'
+                                  }`}
+                                >
+                                  {task.status === 'yet-to-start'
+                                    ? 'Yet to start'
+                                    : task.status === 'on-going'
+                                      ? 'On-going'
+                                      : 'Completed'}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
+                    {allStandups.every((standup) => {
+                      const tasks =
+                        selectedCategory === 'todo'
+                          ? standup.toDo
+                          : selectedCategory === 'active'
+                            ? standup.active
+                            : selectedCategory === 'blocker'
+                              ? standup.blocker
+                              : standup.done;
+                      return !Array.isArray(tasks) || tasks.length === 0;
+                    }) && (
+                      <div className='text-muted-foreground py-4 text-center text-xs'>
+                        No tasks in this category
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Departments Section - Right */}
