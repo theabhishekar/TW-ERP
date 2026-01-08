@@ -16,7 +16,8 @@ export const createUserSchema = z.object({
     .max(100, 'Password must be under 100 characters'),
   role: z.enum(['CLIENT', 'INTERNAL_USER', 'MANAGER'], {
     message: 'Please select a valid user role'
-  })
+  }),
+  department: z.string().optional()
 });
 
 export type CreateUserFormData = z.infer<typeof createUserSchema>;

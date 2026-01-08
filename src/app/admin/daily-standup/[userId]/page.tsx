@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useState, useMemo, useEffect } from 'react';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import {
   IconArrowLeft,
   IconCalendar,
@@ -9,7 +9,8 @@ import {
   IconChevronDown,
   IconChevronRight,
   IconUserCircle,
-  IconSearch
+  IconSearch,
+  IconRefresh
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import { toast } from 'sonner';
 
 interface Task {
   id: string;
@@ -51,227 +53,144 @@ interface Department {
   employees: Employee[];
 }
 
-// Mock employee data
-const employees = [
-  { id: '1', name: 'Pranav', role: 'ARP' },
-  { id: '2', name: 'Chenniah', role: 'Laser' },
-  { id: '3', name: 'Madhu', role: 'Metal' },
-  { id: '4', name: 'Prasad (Welder)', role: 'Metal' },
-  { id: '5', name: 'Mahesh', role: 'Metal' },
-  { id: '6', name: 'Prasad', role: 'Metal' },
-  { id: '7', name: 'Pratima', role: 'Metal' },
-  { id: '8', name: 'Raj', role: 'Wood' },
-  { id: '9', name: 'Naveen', role: 'Wood' },
-  { id: '10', name: 'Madhuri', role: 'Textile' },
-  { id: '11', name: 'Adlin Minz', role: 'Ceramics' },
-  { id: '12', name: 'Sai Charan', role: '3DP' },
-  { id: '13', name: 'Karthikeyan', role: 'PCB' },
-  { id: '14', name: 'Zeenath', role: 'PCB' },
-  { id: '15', name: 'Lokesh', role: 'Sensor Lab' },
-  { id: '16', name: 'Syed', role: 'Electronics Lab' },
-  { id: '17', name: 'Sravani', role: 'Electronics Lab' }
-];
-
-const departments: Department[] = [
-  {
-    id: 'arp',
-    name: 'ARP',
-    count: 1,
-    employees: [
-      {
-        id: '1',
-        name: 'Pranav',
-        role: 'ARP',
-        initials: 'P',
-        color: 'bg-blue-500'
-      }
-    ]
-  },
-  {
-    id: 'laser',
-    name: 'Laser',
-    count: 1,
-    employees: [
-      {
-        id: '2',
-        name: 'Chenniah',
-        role: 'Laser',
-        initials: 'C',
-        color: 'bg-purple-500'
-      }
-    ]
-  },
-  {
-    id: 'metal',
-    name: 'Metal',
-    count: 5,
-    employees: [
-      {
-        id: '3',
-        name: 'Madhu',
-        role: 'Metal',
-        initials: 'M',
-        color: 'bg-violet-500'
-      },
-      {
-        id: '4',
-        name: 'Prasad (Welder)',
-        role: 'Metal',
-        initials: 'PW',
-        color: 'bg-indigo-500'
-      },
-      {
-        id: '5',
-        name: 'Mahesh',
-        role: 'Metal',
-        initials: 'MA',
-        color: 'bg-blue-600'
-      },
-      {
-        id: '6',
-        name: 'Prasad',
-        role: 'Metal',
-        initials: 'P',
-        color: 'bg-sky-500'
-      },
-      {
-        id: '7',
-        name: 'Pratima',
-        role: 'Metal',
-        initials: 'PR',
-        color: 'bg-cyan-500'
-      }
-    ]
-  },
-  {
-    id: 'wood',
-    name: 'Wood',
-    count: 2,
-    employees: [
-      {
-        id: '8',
-        name: 'Raj',
-        role: 'Wood',
-        initials: 'R',
-        color: 'bg-amber-600'
-      },
-      {
-        id: '9',
-        name: 'Naveen',
-        role: 'Wood',
-        initials: 'N',
-        color: 'bg-yellow-600'
-      }
-    ]
-  },
-  {
-    id: 'textile',
-    name: 'Textile',
-    count: 1,
-    employees: [
-      {
-        id: '10',
-        name: 'Madhuri',
-        role: 'Textile',
-        initials: 'M',
-        color: 'bg-pink-500'
-      }
-    ]
-  },
-  {
-    id: 'ceramics',
-    name: 'Ceramics',
-    count: 1,
-    employees: [
-      {
-        id: '11',
-        name: 'Adlin Minz',
-        role: 'Ceramics',
-        initials: 'AM',
-        color: 'bg-rose-500'
-      }
-    ]
-  },
-  {
-    id: '3dp',
-    name: '3DP',
-    count: 1,
-    employees: [
-      {
-        id: '12',
-        name: 'Sai Charan',
-        role: '3DP',
-        initials: 'SC',
-        color: 'bg-fuchsia-500'
-      }
-    ]
-  },
-  {
-    id: 'pcb',
-    name: 'PCB',
-    count: 2,
-    employees: [
-      {
-        id: '13',
-        name: 'Karthikeyan',
-        role: 'PCB',
-        initials: 'K',
-        color: 'bg-green-500'
-      },
-      {
-        id: '14',
-        name: 'Zeenath',
-        role: 'PCB',
-        initials: 'Z',
-        color: 'bg-emerald-500'
-      }
-    ]
-  },
-  {
-    id: 'sensor-lab',
-    name: 'Sensor Lab',
-    count: 1,
-    employees: [
-      {
-        id: '15',
-        name: 'Lokesh',
-        role: 'Sensor Lab',
-        initials: 'L',
-        color: 'bg-teal-500'
-      }
-    ]
-  },
-  {
-    id: 'electronics-lab',
-    name: 'Electronics Lab',
-    count: 2,
-    employees: [
-      {
-        id: '16',
-        name: 'Syed',
-        role: 'Electronics Lab',
-        initials: 'S',
-        color: 'bg-orange-500'
-      },
-      {
-        id: '17',
-        name: 'Sravani',
-        role: 'Electronics Lab',
-        initials: 'SR',
-        color: 'bg-red-500'
-      }
-    ]
-  }
-];
-
 export default function EmployeeKanbanPage() {
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
   const employeeId = params.userId as string;
 
-  const employee = employees.find((e) => e.id === employeeId) || employees[0];
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [employee, setEmployee] = useState<any>(null);
+  const [employeeDepartment, setEmployeeDepartment] = useState<
+    Department | undefined
+  >(undefined);
   const [expandedDepartments, setExpandedDepartments] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [canEdit, setCanEdit] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    // Get date from URL or default to today
+    const dateParam = searchParams.get('date');
+    if (dateParam) {
+      return dateParam;
+    }
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  });
+
+  // Fetch current logged-in user
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (response.ok) {
+          const data = await response.json();
+          const userData = data.user || data; // Handle both response formats
+          setCurrentUser(userData);
+
+          // Determine if user can edit this kanban
+          // Managers and Admins can edit everyone's kanban
+          // Internal Users can only edit their own kanban
+          const isManagerOrAdmin =
+            userData.role === 'MANAGER' || userData.role === 'ADMIN';
+          const isOwnKanban = userData.id === employeeId;
+          setCanEdit(isManagerOrAdmin || isOwnKanban);
+        }
+      } catch (error) {
+        console.error('Failed to fetch current user:', error);
+      }
+    };
+
+    fetchCurrentUser();
+  }, [employeeId]);
+
+  // Fetch users from database
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await fetch('/api/admin/users/internal');
+        if (response.ok) {
+          const users = await response.json();
+
+          // Group users by department
+          const departmentMap: Record<string, any[]> = {};
+          const colors = [
+            'bg-blue-500',
+            'bg-purple-500',
+            'bg-violet-500',
+            'bg-indigo-500',
+            'bg-blue-600',
+            'bg-sky-500',
+            'bg-cyan-500',
+            'bg-amber-600',
+            'bg-yellow-600',
+            'bg-pink-500',
+            'bg-rose-500',
+            'bg-fuchsia-500',
+            'bg-green-500',
+            'bg-emerald-500',
+            'bg-teal-500',
+            'bg-orange-500',
+            'bg-red-500'
+          ];
+
+          let globalIndex = 0;
+
+          users.forEach((user: any) => {
+            const dept = user.department || 'Unassigned';
+            if (!departmentMap[dept]) {
+              departmentMap[dept] = [];
+            }
+
+            const empData = {
+              id: user.id,
+              name:
+                `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
+                'Unknown',
+              role: dept,
+              initials:
+                (
+                  (user.firstName?.charAt(0) || '') +
+                  (user.lastName?.charAt(0) || '')
+                ).toUpperCase() || 'U',
+              color: colors[globalIndex++ % colors.length]
+            };
+
+            departmentMap[dept].push(empData);
+
+            // Set current employee if this is the one we're viewing
+            if (user.id === employeeId) {
+              setEmployee(empData);
+            }
+          });
+
+          // Convert to departments array
+          const deptArray = Object.entries(departmentMap).map(
+            ([name, employees]) => ({
+              id: name.toLowerCase().replace(/\s+/g, '-'),
+              name,
+              count: employees.length,
+              employees
+            })
+          );
+
+          setDepartments(deptArray);
+
+          // Find employee's department
+          const empDept = deptArray.find((d) =>
+            d.employees.some((e: any) => e.id === employeeId)
+          );
+          setEmployeeDepartment(empDept);
+        }
+      } catch (error) {
+        console.error('Failed to fetch users:', error);
+      }
+    };
+
+    fetchUsers();
+  }, [employeeId]);
 
   const toggleDepartment = (deptId: string) => {
     setExpandedDepartments((prev) =>
@@ -282,7 +201,8 @@ export default function EmployeeKanbanPage() {
   };
 
   const handleEmployeeClick = (empId: string) => {
-    router.push(`/admin/daily-standup/${empId}`);
+    // Pass the current selected date when navigating to another employee
+    router.push(`/admin/daily-standup/${empId}?date=${selectedDate}`);
   };
 
   // Filter employees based on search query
@@ -308,7 +228,7 @@ export default function EmployeeKanbanPage() {
   const [columns, setColumns] = useState<Column[]>([
     {
       id: 'todo',
-      title: 'To do',
+      title: 'Enquiries',
       color: 'bg-yellow-400',
       tasks: []
     },
@@ -332,7 +252,110 @@ export default function EmployeeKanbanPage() {
     }
   ]);
 
-  const [selectedDate] = useState('Mon, Jan 5');
+  // Load standup data from database
+  const loadStandupData = async () => {
+    if (!employeeId || !selectedDate) return;
+
+    setIsLoading(true);
+    try {
+      const response = await fetch(
+        `/api/daily-standup?employeeIdentifier=${employeeId}&date=${selectedDate}`
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.length > 0) {
+          const standup = data[0];
+
+          // Load tasks from database
+          setColumns((prev) =>
+            prev.map((col) => {
+              let tasks: Task[] = [];
+
+              switch (col.id) {
+                case 'todo':
+                  tasks = Array.isArray(standup.toDo) ? standup.toDo : [];
+                  break;
+                case 'active':
+                  tasks = Array.isArray(standup.active) ? standup.active : [];
+                  break;
+                case 'blocker':
+                  tasks = Array.isArray(standup.blocker) ? standup.blocker : [];
+                  break;
+                case 'done':
+                  tasks = Array.isArray(standup.done) ? standup.done : [];
+                  break;
+              }
+
+              return { ...col, tasks };
+            })
+          );
+        } else {
+          // Reset columns if no data
+          setColumns((prev) => prev.map((col) => ({ ...col, tasks: [] })));
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load standup data:', error);
+      toast.error('Failed to load standup data');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadStandupData();
+  }, [employeeId, selectedDate]);
+
+  // Save standup data to database
+  const saveStandupData = async () => {
+    if (!employeeDepartment || !employee) {
+      toast.error('Employee or department not found');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const standupData = {
+        date: selectedDate,
+        department: employeeDepartment.name,
+        employeeIdentifier: employeeId, // This is the key field that separates employees
+        employeeName: employee.name,
+        toDo: columns.find((c) => c.id === 'todo')?.tasks || [],
+        active: columns.find((c) => c.id === 'active')?.tasks || [],
+        blocker: columns.find((c) => c.id === 'blocker')?.tasks || [],
+        done: columns.find((c) => c.id === 'done')?.tasks || []
+      };
+
+      console.log('Saving standup data:', standupData);
+
+      const response = await fetch('/api/daily-standup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(standupData)
+      });
+
+      if (response.ok) {
+        toast.success('Standup data saved successfully');
+      } else {
+        const errorData = await response
+          .json()
+          .catch(() => ({ error: 'Unknown error' }));
+        console.error('API Error:', errorData);
+        throw new Error(
+          errorData.error || errorData.details || 'Failed to save'
+        );
+      }
+    } catch (error: any) {
+      console.error('Failed to save standup data:', error);
+      toast.error(error.message || 'Failed to save standup data');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const [addingTaskTo, setAddingTaskTo] = useState<string | null>(null);
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskPriority, setNewTaskPriority] = useState<
@@ -449,24 +472,47 @@ export default function EmployeeKanbanPage() {
         <div className='flex items-center justify-between'>
           <div>
             <h1 className='text-2xl font-semibold tracking-tight'>
-              {employee.name}
+              {employee?.name || 'Loading...'}
             </h1>
-            <p className='text-muted-foreground text-sm'>{employee.role}</p>
+            <p className='text-muted-foreground text-sm'>
+              {employee?.role || ''}
+              {!canEdit && currentUser && (
+                <span className='ml-2 font-medium text-amber-600'>
+                  (View Only)
+                </span>
+              )}
+            </p>
           </div>
 
           <div className='flex items-center gap-3'>
+            <Input
+              type='date'
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className='w-auto'
+            />
             <Button
-              variant='outline'
               size='sm'
+              variant='outline'
+              onClick={loadStandupData}
+              disabled={isLoading}
               className='flex items-center gap-2'
             >
-              <IconCalendar className='h-4 w-4' />
-              {selectedDate}
-              <IconArrowLeft className='h-3 w-3 rotate-90' />
+              <IconRefresh
+                className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
+              />
+              Refresh
             </Button>
-            <Button size='sm' className='bg-green-600 hover:bg-green-700'>
-              Done
-            </Button>
+            {canEdit && (
+              <Button
+                size='sm'
+                className='bg-green-600 hover:bg-green-700'
+                onClick={saveStandupData}
+                disabled={isSaving || isLoading}
+              >
+                {isSaving ? 'Saving...' : 'Save'}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -630,6 +676,7 @@ export default function EmployeeKanbanPage() {
                                 ) =>
                                   handleStatusChange(task.id, column.id, value)
                                 }
+                                disabled={!canEdit}
                               >
                                 <SelectTrigger
                                   className={`h-7 text-xs ${getStatusColor(task.status)}`}
@@ -661,71 +708,74 @@ export default function EmployeeKanbanPage() {
                       ))}
 
                       {/* Add Task Button or Input */}
-                      {addingTaskTo === column.id ? (
-                        <div className='space-y-2'>
-                          <Textarea
-                            value={newTaskText}
-                            onChange={(e) => setNewTaskText(e.target.value)}
-                            placeholder='Enter task description...'
-                            className='min-h-[80px] resize-none'
-                            autoFocus
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                handleAddTask(column.id);
-                              } else if (e.key === 'Escape') {
-                                handleCancelAddTask();
-                              }
-                            }}
-                          />
+                      {canEdit &&
+                        (addingTaskTo === column.id ? (
                           <div className='space-y-2'>
-                            <div>
-                              <label className='text-muted-foreground mb-1 block text-xs'>
-                                Priority
-                              </label>
-                              <Select
-                                value={newTaskPriority}
-                                onValueChange={(
-                                  value: 'low' | 'medium' | 'high'
-                                ) => setNewTaskPriority(value)}
-                              >
-                                <SelectTrigger className='h-8'>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value='low'>Low</SelectItem>
-                                  <SelectItem value='medium'>Medium</SelectItem>
-                                  <SelectItem value='high'>High</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div className='flex gap-2'>
-                              <Button
-                                size='sm'
-                                onClick={() => handleAddTask(column.id)}
-                                className='flex-1'
-                              >
-                                Add
-                              </Button>
-                              <Button
-                                size='sm'
-                                variant='outline'
-                                onClick={handleCancelAddTask}
-                                className='flex-1'
-                              >
-                                Cancel
-                              </Button>
+                            <Textarea
+                              value={newTaskText}
+                              onChange={(e) => setNewTaskText(e.target.value)}
+                              placeholder='Enter task description...'
+                              className='min-h-[80px] resize-none'
+                              autoFocus
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                  e.preventDefault();
+                                  handleAddTask(column.id);
+                                } else if (e.key === 'Escape') {
+                                  handleCancelAddTask();
+                                }
+                              }}
+                            />
+                            <div className='space-y-2'>
+                              <div>
+                                <label className='text-muted-foreground mb-1 block text-xs'>
+                                  Priority
+                                </label>
+                                <Select
+                                  value={newTaskPriority}
+                                  onValueChange={(
+                                    value: 'low' | 'medium' | 'high'
+                                  ) => setNewTaskPriority(value)}
+                                >
+                                  <SelectTrigger className='h-8'>
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value='low'>Low</SelectItem>
+                                    <SelectItem value='medium'>
+                                      Medium
+                                    </SelectItem>
+                                    <SelectItem value='high'>High</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div className='flex gap-2'>
+                                <Button
+                                  size='sm'
+                                  onClick={() => handleAddTask(column.id)}
+                                  className='flex-1'
+                                >
+                                  Add
+                                </Button>
+                                <Button
+                                  size='sm'
+                                  variant='outline'
+                                  onClick={handleCancelAddTask}
+                                  className='flex-1'
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setAddingTaskTo(column.id)}
-                          className='hover:bg-accent text-muted-foreground hover:text-foreground flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors'
-                        >
-                          <IconPlus className='h-4 w-4' />
-                        </button>
-                      )}
+                        ) : (
+                          <button
+                            onClick={() => setAddingTaskTo(column.id)}
+                            className='hover:bg-accent text-muted-foreground hover:text-foreground flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors'
+                          >
+                            <IconPlus className='h-4 w-4' />
+                          </button>
+                        ))}
                     </div>
                   </div>
                 </div>

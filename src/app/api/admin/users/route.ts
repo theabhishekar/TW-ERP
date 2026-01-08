@@ -43,6 +43,7 @@ export async function POST(request: Request) {
         password: hashedPassword,
         role: validatedData.role,
         clientId,
+        department: validatedData.department || null,
         isVerified: true // Admin-created users are automatically verified
       },
       select: {
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
         lastName: true,
         email: true,
         role: true,
+        department: true,
         createdAt: true
       }
     });

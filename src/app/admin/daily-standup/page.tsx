@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   IconChevronDown,
@@ -26,203 +26,97 @@ interface Department {
   employees: Employee[];
 }
 
-const departments: Department[] = [
-  {
-    id: 'arp',
-    name: 'ARP',
-    count: 1,
-    employees: [
-      {
-        id: '1',
-        name: 'Pranav',
-        role: 'ARP',
-        initials: 'P',
-        color: 'bg-blue-500'
-      }
-    ]
-  },
-  {
-    id: 'laser',
-    name: 'Laser',
-    count: 1,
-    employees: [
-      {
-        id: '2',
-        name: 'Chenniah',
-        role: 'Laser',
-        initials: 'C',
-        color: 'bg-purple-500'
-      }
-    ]
-  },
-  {
-    id: 'metal',
-    name: 'Metal',
-    count: 5,
-    employees: [
-      {
-        id: '3',
-        name: 'Madhu',
-        role: 'Metal',
-        initials: 'M',
-        color: 'bg-violet-500'
-      },
-      {
-        id: '4',
-        name: 'Prasad (Welder)',
-        role: 'Metal',
-        initials: 'PW',
-        color: 'bg-indigo-500'
-      },
-      {
-        id: '5',
-        name: 'Mahesh',
-        role: 'Metal',
-        initials: 'MA',
-        color: 'bg-blue-600'
-      },
-      {
-        id: '6',
-        name: 'Prasad',
-        role: 'Metal',
-        initials: 'P',
-        color: 'bg-sky-500'
-      },
-      {
-        id: '7',
-        name: 'Pratima',
-        role: 'Metal',
-        initials: 'PR',
-        color: 'bg-cyan-500'
-      }
-    ]
-  },
-  {
-    id: 'wood',
-    name: 'Wood',
-    count: 2,
-    employees: [
-      {
-        id: '8',
-        name: 'Raj',
-        role: 'Wood',
-        initials: 'R',
-        color: 'bg-amber-600'
-      },
-      {
-        id: '9',
-        name: 'Naveen',
-        role: 'Wood',
-        initials: 'N',
-        color: 'bg-yellow-600'
-      }
-    ]
-  },
-  {
-    id: 'textile',
-    name: 'Textile',
-    count: 1,
-    employees: [
-      {
-        id: '10',
-        name: 'Madhuri',
-        role: 'Textile',
-        initials: 'M',
-        color: 'bg-pink-500'
-      }
-    ]
-  },
-  {
-    id: 'ceramics',
-    name: 'Ceramics',
-    count: 1,
-    employees: [
-      {
-        id: '11',
-        name: 'Adlin Minz',
-        role: 'Ceramics',
-        initials: 'AM',
-        color: 'bg-rose-500'
-      }
-    ]
-  },
-  {
-    id: '3dp',
-    name: '3DP',
-    count: 1,
-    employees: [
-      {
-        id: '12',
-        name: 'Sai Charan',
-        role: '3DP',
-        initials: 'SC',
-        color: 'bg-fuchsia-500'
-      }
-    ]
-  },
-  {
-    id: 'pcb',
-    name: 'PCB',
-    count: 2,
-    employees: [
-      {
-        id: '13',
-        name: 'Karthikeyan',
-        role: 'PCB',
-        initials: 'K',
-        color: 'bg-green-500'
-      },
-      {
-        id: '14',
-        name: 'Zeenath',
-        role: 'PCB',
-        initials: 'Z',
-        color: 'bg-emerald-500'
-      }
-    ]
-  },
-  {
-    id: 'sensor-lab',
-    name: 'Sensor Lab',
-    count: 1,
-    employees: [
-      {
-        id: '15',
-        name: 'Lokesh',
-        role: 'Sensor Lab',
-        initials: 'L',
-        color: 'bg-teal-500'
-      }
-    ]
-  },
-  {
-    id: 'electronics-lab',
-    name: 'Electronics Lab',
-    count: 2,
-    employees: [
-      {
-        id: '16',
-        name: 'Syed',
-        role: 'Electronics Lab',
-        initials: 'S',
-        color: 'bg-orange-500'
-      },
-      {
-        id: '17',
-        name: 'Sravani',
-        role: 'Electronics Lab',
-        initials: 'SR',
-        color: 'bg-red-500'
-      }
-    ]
-  }
+// Color palette for avatars
+const colors = [
+  'bg-blue-500',
+  'bg-purple-500',
+  'bg-violet-500',
+  'bg-indigo-500',
+  'bg-blue-600',
+  'bg-sky-500',
+  'bg-cyan-500',
+  'bg-amber-600',
+  'bg-yellow-600',
+  'bg-pink-500',
+  'bg-rose-500',
+  'bg-fuchsia-500',
+  'bg-green-500',
+  'bg-emerald-500',
+  'bg-teal-500',
+  'bg-orange-500',
+  'bg-red-500'
 ];
 
+const getInitials = (firstName: string | null, lastName: string | null) => {
+  const first = firstName?.charAt(0) || '';
+  const last = lastName?.charAt(0) || '';
+  return (first + last).toUpperCase() || 'U';
+};
+
+const getColorForIndex = (index: number) => {
+  return colors[index % colors.length];
+};
+
 export default function DailyStandupPage() {
-  const [expandedDepartments, setExpandedDepartments] = useState<string[]>([]);
-  const [date, setDate] = useState<Date | undefined>(new Date());
-  const [searchQuery, setSearchQuery] = useState('');
   const router = useRouter();
+  const [expandedDepartments, setExpandedDepartments] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
+    new Date()
+  );
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch internal users from database
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await fetch('/api/admin/users/internal');
+        if (response.ok) {
+          const users = await response.json();
+
+          // Group users by department
+          const departmentMap: Record<string, Employee[]> = {};
+          let globalIndex = 0;
+
+          users.forEach((user: any) => {
+            const dept = user.department || 'Unassigned';
+            if (!departmentMap[dept]) {
+              departmentMap[dept] = [];
+            }
+
+            departmentMap[dept].push({
+              id: user.id,
+              name:
+                `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
+                'Unknown',
+              role: dept,
+              initials: getInitials(user.firstName, user.lastName),
+              color: getColorForIndex(globalIndex++)
+            });
+          });
+
+          // Convert to departments array
+          const deptArray = Object.entries(departmentMap).map(
+            ([name, employees]) => ({
+              id: name.toLowerCase().replace(/\s+/g, '-'),
+              name,
+              count: employees.length,
+              employees
+            })
+          );
+
+          setDepartments(deptArray);
+        }
+      } catch (error) {
+        console.error('Failed to fetch users:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   const toggleDepartment = (deptId: string) => {
     setExpandedDepartments((prev) =>
@@ -233,7 +127,11 @@ export default function DailyStandupPage() {
   };
 
   const handleEmployeeClick = (employee: Employee, department: Department) => {
-    router.push(`/admin/daily-standup/${employee.id}`);
+    // Pass selected date to employee page
+    const dateStr = selectedDate
+      ? selectedDate.toISOString().split('T')[0]
+      : new Date().toISOString().split('T')[0];
+    router.push(`/admin/daily-standup/${employee.id}?date=${dateStr}`);
   };
 
   // Filter employees based on search query
@@ -279,8 +177,8 @@ export default function DailyStandupPage() {
           <div className='bg-card rounded-lg border p-4'>
             <Calendar
               mode='single'
-              selected={date}
-              onSelect={setDate}
+              selected={selectedDate}
+              onSelect={setSelectedDate}
               className='rounded-md'
             />
           </div>

@@ -320,7 +320,6 @@ export default function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild
@@ -368,7 +367,19 @@ export default function AppSidebar() {
                       <span>Super Kanban</span>
                     </Link>
                   </SidebarMenuButton>
-                </SidebarMenuItem>
+                </SidebarMenuItem>{' '}
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip='Daily Stand-Up Meet'
+                    isActive={pathname.startsWith('/admin/daily-standup')}
+                  >
+                    <Link href='/admin/daily-standup'>
+                      <Icons.users />
+                      <span>Daily Stand-Up Meet</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>{' '}
               </SidebarMenu>
             </SidebarGroup>
           )}

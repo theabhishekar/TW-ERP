@@ -19,6 +19,7 @@ model User {
   password                String?
   status                  UserStatus              @default(ACTIVE)
   clientId                String?                 @unique
+  department              String?                 // Department for Internal Users
   crmIntake               CRMIntake?
   otpTokens               OTPToken[]
   createdOrders           Order[]                 @relation("CreatedBy")
@@ -33,6 +34,7 @@ model User {
   supportComments         SupportRequestComment[] @relation("SupportCommentAuthor")
   orderUpdates            OrderUpdate[]
   events                  Event[]
+  dailyStandups           DailyStandup[]
 }
 
 model OTPToken {
@@ -240,6 +242,28 @@ model Event {
 
   @@index([userId])
   @@index([date])
+}
+
+model DailyStandup {
+  id                 String   @id @default(cuid())
+  date               DateTime
+  department         String
+  userId             String
+  employeeIdentifier String   // Mock employee ID like '15', '8', etc.
+  employeeName       String?  // Employee display name
+  toDo               Json?
+  active             Json?
+  blocker            Json?
+  done               Json?
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([date, employeeIdentifier])
+  @@index([userId])
+  @@index([date])
+  @@index([department])
+  @@index([employeeIdentifier])
 }
 
 enum UserRole {

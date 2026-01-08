@@ -35,9 +35,23 @@ export default function CreateUserPage() {
     lastName: '',
     email: '',
     password: '',
-    role: ''
+    role: '',
+    department: ''
   });
   const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
+
+  const departments = [
+    'ARP',
+    'Laser',
+    'Metal',
+    'Wood',
+    'Textile',
+    'Ceramics',
+    '3DP',
+    'PCB',
+    'Sensor Lab',
+    'Electronics Lab'
+  ];
 
   useEffect(() => {
     // Fetch current user role to determine if Manager creation is allowed
@@ -65,7 +79,16 @@ export default function CreateUserPage() {
   const handleRoleChange = (value: string) => {
     setFormData((prev) => ({
       ...prev,
-      role: value
+      role: value,
+      // Clear department if not Internal User
+      department: value === 'INTERNAL_USER' ? prev.department : ''
+    }));
+  };
+
+  const handleDepartmentChange = (value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      department: value
     }));
   };
 
@@ -217,6 +240,24 @@ export default function CreateUserPage() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {formData.role === 'INTERNAL_USER' && (
+                <div className='space-y-2'>
+                  <Label htmlFor='department'>Department</Label>
+                  <Select onValueChange={handleDepartmentChange} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder='Select department' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {departments.map((dept) => (
+                        <SelectItem key={dept} value={dept}>
+                          {dept}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className='flex gap-4 pt-4'>
                 <Button type='submit' disabled={isLoading} className='flex-1'>
