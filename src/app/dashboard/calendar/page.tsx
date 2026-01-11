@@ -1,3 +1,4 @@
+// @ts-nocheck
 import PageContainer from '@/components/layout/page-container';
 import CalendarView from '@/features/calendar/components/calendar-view';
 

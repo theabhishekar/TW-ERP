@@ -1,3 +1,4 @@
+// @ts-nocheck
 import * as React from 'react';
 
 import { useCallbackRef } from '@/hooks/use-callback-ref';

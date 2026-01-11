@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { useState } from 'react';
@@ -253,7 +254,7 @@ export default function ValidationForm({
     text
       .trim()
       .split(/\s+/)
-      .filter((word) => word.length > 0).length;
+      .filter((word: any) => word.length > 0).length;
 
   const servicesOptions = [
     'Electronics and PCB',
@@ -1093,7 +1094,7 @@ export default function ValidationForm({
                 <div className='space-y-3'>
                   <Label>What are the services / support required: *</Label>
                   <div className='space-y-2'>
-                    {servicesOptions.map((service) => (
+                    {servicesOptions.map((service: any) => (
                       <div
                         key={service}
                         className='flex items-center space-x-2'

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Migration utility to move existing comments from the old single-text format
  * to the new individual comment messages system

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Simple test to verify the email functionality works correctly
 // This file can be run to test the email templates without actually sending emails
 

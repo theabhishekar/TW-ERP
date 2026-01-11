@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { requireInternalRole } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';

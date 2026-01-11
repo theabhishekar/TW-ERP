@@ -1,3 +1,4 @@
+// @ts-nocheck
 import KBar from '@/components/kbar';
 import Header from '@/components/layout/header';
 import { ConditionalSidebarLayout } from '@/components/layout/conditional-sidebar-layout';

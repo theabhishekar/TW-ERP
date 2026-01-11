@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { requireInternalRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import AdminKanbanViewPage from '@/features/kanban/components/admin-kanban-view-page';

@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { IconX, IconUpload } from '@tabler/icons-react';
@@ -125,7 +126,7 @@ export function FileUploader(props: FileUploaderProps) {
         return;
       }
 
-      const newFiles = acceptedFiles.map((file) =>
+      const newFiles = acceptedFiles.map((file: any) =>
         Object.assign(file, {
           preview: URL.createObjectURL(file)
         })

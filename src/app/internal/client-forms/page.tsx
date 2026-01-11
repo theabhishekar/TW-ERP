@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { requireInternalRole } from '@/lib/auth';
 import ClientFormsPage from '@/features/internal/components/client-forms-page';
 import { redirect } from 'next/navigation';

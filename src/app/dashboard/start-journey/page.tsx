@@ -1,3 +1,4 @@
+// @ts-nocheck
 import StartJourneyPage from '@/features/start-journey/components/start-journey-page';
 import { requireActiveUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';

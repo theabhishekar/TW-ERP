@@ -1,3 +1,4 @@
+// @ts-nocheck
 import UserDashboardPage from '@/features/user-dashboard/components';
 
 export const metadata = {

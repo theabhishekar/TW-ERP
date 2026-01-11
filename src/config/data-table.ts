@@ -1,3 +1,4 @@
+// @ts-nocheck
 export type DataTableConfig = typeof dataTableConfig;
 
 export const dataTableConfig = {

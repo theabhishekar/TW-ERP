@@ -7,37 +7,44 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: tw_client_portal
-      POSTGRES_USER: tw_user
-      POSTGRES_PASSWORD: tw_password
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tw_user -d tw_client_portal"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   app:
-    image: node:18-alpine
+    image: tw-client-portal-app
     container_name: tw-nextjs-app
     restart: unless-stopped
-    working_dir: /app
-    command: sh -c "npm install -g pnpm && pnpm install && pnpm prisma generate && pnpm dev"
-    env_file:
-      - .env.local
     environment:
-      DATABASE_URL: "postgresql://tw_user:tw_password@postgres:5432/tw_client_portal?schema=public"
-      JWT_SECRET: "your-super-secret-jwt-key-here-change-in-production"
-    ports:
-      - "3000:3000"
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tw_client_portal
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-this}
+      NODE_ENV: production
+      NEXT_SKIP_LINT: 1
+    command: ["npm", "start"]
     depends_on:
       postgres:
         condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    container_name: tw-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
     volumes:
-      - .:/app
-      - /app/node_modules
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - app
 
 volumes:
   postgres_data:

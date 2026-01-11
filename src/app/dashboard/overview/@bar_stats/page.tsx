@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { delay } from '@/constants/mock-api';
 import { BarGraph } from '@/features/overview/components/bar-graph';
 

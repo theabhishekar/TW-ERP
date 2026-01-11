@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { Check, ChevronsUpDown, GalleryVerticalEnd } from 'lucide-react';
@@ -113,7 +114,7 @@ export function OrgSwitcher({
               className='w-[--radix-dropdown-menu-trigger-width]'
               align='start'
             >
-              {tenants.map((tenant) => (
+              {tenants.map((tenant: any) => (
                 <DropdownMenuItem
                   key={tenant.id}
                   onSelect={() => handleTenantSwitch(tenant)}

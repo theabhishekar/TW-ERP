@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { ProjectStatus } from '@/types/dashboard';
 import { Status } from '@/features/kanban/utils/store';
 

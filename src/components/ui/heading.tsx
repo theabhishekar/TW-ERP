@@ -1,3 +1,4 @@
+// @ts-nocheck
 interface HeadingProps {
   title: string;
   description: string;

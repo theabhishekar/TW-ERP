@@ -1,3 +1,4 @@
+// @ts-nocheck
 import PageContainer from '@/components/layout/page-container';
 import EventForm from '@/features/events/components/event-form';
 

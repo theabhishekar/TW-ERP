@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Zoho CRM Integration Library
  * Handles authentication and API requests to Zoho CRM

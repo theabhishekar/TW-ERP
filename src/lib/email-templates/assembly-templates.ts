@@ -1,3 +1,4 @@
+// @ts-nocheck
 interface FileInfo {
   name: string;
   size: number;

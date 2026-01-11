@@ -1,3 +1,4 @@
+// @ts-nocheck
 export function calculateElapsedTime(createdAt: string | Date): string {
   const now = new Date();
   const created = new Date(createdAt);

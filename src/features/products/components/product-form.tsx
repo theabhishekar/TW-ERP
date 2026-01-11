@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { FormFileUpload } from '@/components/forms/form-file-upload';

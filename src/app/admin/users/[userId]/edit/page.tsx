@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { requireRole } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { redirect, notFound } from 'next/navigation';

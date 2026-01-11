@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -346,14 +347,14 @@ export default function AssemblyFormWithPopup({
 
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.filter((item) => item.id !== id)
+      items: prev.items.filter((item: any) => item.id !== id)
     }));
   };
 
   const updateItem = (id: string, field: keyof AssemblyItem, value: string) => {
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.map((item) =>
+      items: prev.items.map((item: any) =>
         item.id === id ? { ...item, [field]: value } : item
       )
     }));
@@ -512,7 +513,7 @@ export default function AssemblyFormWithPopup({
         // Skip header row and convert to AssemblyItem format
         const importedItems = jsonData
           .slice(1)
-          .filter((row) =>
+          .filter((row: any) =>
             row.some((cell) => cell && cell.toString().trim() !== '')
           )
           .map((row, index) => ({

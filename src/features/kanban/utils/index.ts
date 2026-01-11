@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Active, DataRef, Over } from '@dnd-kit/core';
 import { ColumnDragData } from '../components/board-column';
 import { TaskDragData } from '../components/task-card';

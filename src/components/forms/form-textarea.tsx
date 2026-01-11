@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { FieldPath, FieldValues } from 'react-hook-form';

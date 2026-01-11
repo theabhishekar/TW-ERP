@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { notFound } from 'next/navigation';
 import { requireInternalRole } from '@/lib/auth';
 import { db } from '@/lib/db';

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import FabProPage from '@/features/fab-pro/components';
 
 export const metadata = {

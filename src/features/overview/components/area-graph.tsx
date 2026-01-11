@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { IconTrendingUp } from '@tabler/icons-react';

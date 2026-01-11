@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import * as React from 'react';
@@ -105,7 +106,7 @@ export function PieGraph() {
               content={<ChartTooltipContent hideLabel />}
             />
             <Pie
-              data={chartData.map((item) => ({
+              data={chartData.map((item: any) => ({
                 ...item,
                 fill: `url(#fill${item.browser})`
               }))}

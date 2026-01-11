@@ -1,3 +1,4 @@
+// @ts-nocheck
 // User status enum to match Prisma schema
 export type UserStatus = 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
 

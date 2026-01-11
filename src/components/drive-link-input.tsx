@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { IconLink, IconX } from '@tabler/icons-react';

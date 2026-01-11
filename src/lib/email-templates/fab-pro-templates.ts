@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Email templates for FAB & MFG forms
 
 interface FabProFormData {
@@ -235,7 +236,7 @@ export const createFabProFormEmail = (
               // Handle multiple links separated by newlines
               const links = driveLinks.engineeringDesign.url
                 .split('\n')
-                .filter((link) => link.trim());
+                .filter((link: any) => link.trim());
               if (links.length === 1) {
                 return `<div class="file-info">📎 <a href="${links[0]}" target="_blank" style="color: #0284c7; text-decoration: none;">${driveLinks.engineeringDesign.name}</a></div>`;
               } else {

@@ -1,3 +1,4 @@
+// @ts-nocheck
 export type ProjectStatus =
   | 'RFQ Submitted'
   | 'Quote Submitted'

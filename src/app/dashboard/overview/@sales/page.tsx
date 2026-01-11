@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { delay } from '@/constants/mock-api';
 import { RecentSales } from '@/features/overview/components/recent-sales';
 

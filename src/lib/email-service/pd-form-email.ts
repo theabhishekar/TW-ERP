@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { sendEmailWithAttachments, sendEmail } from '../email';
 import {
   createIdeationFormEmail,

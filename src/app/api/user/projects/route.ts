@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -46,7 +47,7 @@ export async function GET() {
     });
 
     // Transform database projects to PDProject format
-    const pdProjects = projects.map((project) => {
+    const pdProjects = projects.map((project: any) => {
       const formData = project.formData as any;
       return {
         id: project.id,

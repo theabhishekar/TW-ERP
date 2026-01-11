@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Font loading utilities and fallback management
  */

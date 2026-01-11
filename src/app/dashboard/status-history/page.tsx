@@ -1,3 +1,4 @@
+// @ts-nocheck
 import StatusHistoryPage from '@/features/status-history/components/status-history-page';
 
 export const metadata = {

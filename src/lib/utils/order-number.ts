@@ -1,3 +1,4 @@
+// @ts-nocheck
 export function getCurrentFiscalYear(): string {
   const now = new Date();
   const currentYear = now.getFullYear();

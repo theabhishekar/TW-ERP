@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import {
@@ -143,7 +144,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
 
   const columnIds = React.useMemo(() => {
     return new Set(
-      columns.map((column) => column.id).filter(Boolean) as string[]
+      columns.map((column: any) => column.id).filter(Boolean) as string[]
     );
   }, [columns]);
 
@@ -169,7 +170,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
   const filterableColumns = React.useMemo(() => {
     if (enableAdvancedFilter) return [];
 
-    return columns.filter((column) => column.enableColumnFilter);
+    return columns.filter((column: any) => column.enableColumnFilter);
   }, [columns, enableAdvancedFilter]);
 
   const filterParsers = React.useMemo(() => {

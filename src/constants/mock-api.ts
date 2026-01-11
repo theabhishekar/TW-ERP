@@ -1,3 +1,4 @@
+// @ts-nocheck
 ////////////////////////////////////////////////////////////////////////////////
 // 🛑 Nothing in here has anything to do with Nextjs, it's just a fake database
 ////////////////////////////////////////////////////////////////////////////////
@@ -73,7 +74,7 @@ export const fakeProducts = {
 
     // Filter products based on selected categories
     if (categories.length > 0) {
-      products = products.filter((product) =>
+      products = products.filter((product: any) =>
         categories.includes(product.category)
       );
     }

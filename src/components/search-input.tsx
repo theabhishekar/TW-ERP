@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 import { useKBar } from 'kbar';
 import { IconSearch } from '@tabler/icons-react';

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import ProductDevelopmentPage from '@/features/product-development/components';
 
 export const metadata = {

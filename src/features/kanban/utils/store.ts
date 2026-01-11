@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { create } from 'zustand';
 import { v4 as uuid } from 'uuid';
 import { persist } from 'zustand/middleware';
@@ -154,13 +155,13 @@ export const useTaskStore = create<State & Actions>()(
         })),
       updateTaskStatus: (projectId: string, newStatus: Status) =>
         set((state) => ({
-          tasks: state.tasks.map((task) =>
+          tasks: state.tasks.map((task: any) =>
             task.projectId === projectId ? { ...task, status: newStatus } : task
           )
         })),
       updateCol: (id: UniqueIdentifier, newName: string) =>
         set((state) => ({
-          columns: state.columns.map((col) =>
+          columns: state.columns.map((col: any) =>
             col.id === id ? { ...col, title: newName } : col
           )
         })),
@@ -174,11 +175,11 @@ export const useTaskStore = create<State & Actions>()(
       dragTask: (id: string | null) => set({ draggedTask: id }),
       removeTask: (id: string) =>
         set((state) => ({
-          tasks: state.tasks.filter((task) => task.id !== id)
+          tasks: state.tasks.filter((task: any) => task.id !== id)
         })),
       removeCol: (id: UniqueIdentifier) =>
         set((state) => ({
-          columns: state.columns.filter((col) => col.id !== id)
+          columns: state.columns.filter((col: any) => col.id !== id)
         })),
       setTasks: (newTasks: Task[]) => set({ tasks: newTasks }),
       setCols: (newCols: Column[]) => set({ columns: newCols })

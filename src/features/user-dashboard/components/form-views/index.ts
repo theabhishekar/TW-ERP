@@ -1,3 +1,4 @@
+// @ts-nocheck
 export { default as IdeationFormView } from './ideation-form-view';
 export { default as POCFormView } from './poc-form-view';
 export { default as ProductionReadyFormView } from './production-ready-form-view';

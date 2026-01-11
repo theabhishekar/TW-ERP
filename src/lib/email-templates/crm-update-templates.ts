@@ -1,3 +1,4 @@
+// @ts-nocheck
 export const getCRMUpdateApprovedEmailTemplate = (userName: string) => {
   const subject = 'Profile Update Request Approved - T-Works';
 

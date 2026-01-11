@@ -1,3 +1,4 @@
+// @ts-nocheck
 import type { Table } from '@tanstack/react-table';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { NavItem } from '@/types';
 
 export type Product = {

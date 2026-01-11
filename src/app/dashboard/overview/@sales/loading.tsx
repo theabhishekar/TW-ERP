@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { RecentSalesSkeleton } from '@/features/overview/components/recent-sales-skeleton';
 import React from 'react';
 

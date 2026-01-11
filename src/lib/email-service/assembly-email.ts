@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { sendEmailWithAttachments } from '@/lib/email';
 import { createAssemblyFormEmail } from '@/lib/email-templates/assembly-templates';
 

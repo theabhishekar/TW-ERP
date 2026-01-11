@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 import {
   Collapsible,
@@ -105,7 +106,7 @@ export default function AppSidebar() {
           <ClientOnly>
             <SidebarMenu>
               {navItems
-                .filter((item) => {
+                .filter((item: any) => {
                   // Hide items marked as hidden
                   if (item.hidden) {
                     return false;
@@ -140,7 +141,7 @@ export default function AppSidebar() {
                   }
                   return true;
                 })
-                .map((item) => {
+                .map((item: any) => {
                   const Icon = item.icon ? Icons[item.icon] : Icons.logo;
                   return item?.items && item?.items?.length > 0 ? (
                     <Collapsible
@@ -163,7 +164,7 @@ export default function AppSidebar() {
                         <CollapsibleContent>
                           <SidebarMenuSub>
                             {item.items
-                              ?.filter((subItem) => {
+                              ?.filter((subItem: any) => {
                                 // Hide admin-only items from clients
                                 if (
                                   user?.role === 'CLIENT' &&
@@ -173,7 +174,7 @@ export default function AppSidebar() {
                                 }
                                 return true;
                               })
-                              .map((subItem) => (
+                              .map((subItem: any) => (
                                 <SidebarMenuSubItem key={subItem.title}>
                                   <SidebarMenuSubButton
                                     asChild

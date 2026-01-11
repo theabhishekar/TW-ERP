@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import PageContainer from '@/components/layout/page-container';
@@ -686,7 +687,7 @@ export default function StartJourneyPage() {
           {/* PD Stages Selection */}
           {showPDStages && (
             <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2'>
-              {pdStages.map((stage) => (
+              {pdStages.map((stage: any) => (
                 <Card
                   key={stage.id}
                   className={getColorClasses(

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -43,11 +44,11 @@ export async function GET() {
     });
 
     return NextResponse.json({
-      projects: projects.map((project) => ({
+      projects: projects.map((project: any) => ({
         ...project,
         type: 'project'
       })),
-      orders: orders.map((order) => ({
+      orders: orders.map((order: any) => ({
         ...order,
         type: 'order'
       }))

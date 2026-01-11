@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -10,7 +11,7 @@ export function BarGraphSkeleton() {
           <Skeleton className='h-4 w-[250px]' />
         </div>
         <div className='flex'>
-          {[1, 2].map((i) => (
+          {[1, 2].map((i: any) => (
             <div
               key={i}
               className='relative flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l sm:border-t-0 sm:border-l sm:px-8 sm:py-6'

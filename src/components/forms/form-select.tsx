@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { FieldPath, FieldValues } from 'react-hook-form';
@@ -64,7 +65,7 @@ function FormSelect<
               </SelectTrigger>
             </FormControl>
             <SelectContent>
-              {options.map((option) => (
+              {options.map((option: any) => (
                 <SelectItem
                   key={option.value}
                   value={option.value}

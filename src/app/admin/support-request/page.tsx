@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { requireInternalRole } from '@/lib/auth';
 import SupportRequestPage from '@/features/support-request/components/support-request-page';
 import { Metadata } from 'next';

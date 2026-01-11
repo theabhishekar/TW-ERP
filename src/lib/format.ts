@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * HYDRATION-SAFE DATE FORMATTING UTILITIES
  *

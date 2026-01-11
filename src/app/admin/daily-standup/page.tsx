@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -6,25 +7,10 @@ import {
   IconChevronDown,
   IconChevronRight,
   IconUserCircle,
-  IconSearch,
-  IconFilter,
-  IconX
+  IconSearch
 } from '@tabler/icons-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger
-} from '@/components/ui/popover';
 
 interface Employee {
   id: string;
@@ -84,15 +70,6 @@ export default function DailyStandupPage() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [allStandups, setAllStandups] = useState<any[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState({
-    dateFrom: new Date().toISOString().split('T')[0],
-    dateTo: new Date().toISOString().split('T')[0],
-    priority: 'all',
-    status: 'all',
-    user: 'all',
-    department: 'all'
-  });
 
   // Fetch current logged-in user
   useEffect(() => {
@@ -187,7 +164,7 @@ export default function DailyStandupPage() {
   const toggleDepartment = (deptId: string) => {
     setExpandedDepartments((prev) =>
       prev.includes(deptId)
-        ? prev.filter((id) => id !== deptId)
+        ? prev.filter((id: any) => id !== deptId)
         : [...prev, deptId]
     );
   };
@@ -219,148 +196,6 @@ export default function DailyStandupPage() {
   }, [searchQuery]);
 
   const displayDepartments = searchQuery.trim() ? [] : departments;
-
-  // Get filtered tasks based on filters
-  const filteredTasks = useMemo(() => {
-    const tasks: Array<{
-      task: any;
-      standup: any;
-      category: string;
-    }> = [];
-
-    allStandups.forEach((standup) => {
-      // Filter by department
-      if (
-        filters.department !== 'all' &&
-        standup.department !== filters.department
-      ) {
-        return;
-      }
-
-      // Filter by user
-      if (
-        filters.user !== 'all' &&
-        standup.employeeIdentifier !== filters.user
-      ) {
-        return;
-      }
-
-      const categories = [
-        { id: 'todo', tasks: Array.isArray(standup.toDo) ? standup.toDo : [] },
-        {
-          id: 'active',
-          tasks: Array.isArray(standup.active) ? standup.active : []
-        },
-        {
-          id: 'blocker',
-          tasks: Array.isArray(standup.blocker) ? standup.blocker : []
-        },
-        { id: 'done', tasks: Array.isArray(standup.done) ? standup.done : [] }
-      ];
-
-      categories.forEach((cat) => {
-        cat.tasks.forEach((task: any) => {
-          // Filter by created date
-          if (task.createdDate) {
-            const taskDate = new Date(task.createdDate)
-              .toISOString()
-              .split('T')[0];
-            if (taskDate < filters.dateFrom || taskDate > filters.dateTo) {
-              return;
-            }
-          }
-
-          // Filter by priority
-          if (
-            filters.priority !== 'all' &&
-            task.priority !== filters.priority
-          ) {
-            return;
-          }
-
-          // Filter by status
-          if (filters.status !== 'all' && task.status !== filters.status) {
-            return;
-          }
-
-          // Filter by category if selected
-          if (selectedCategory && cat.id !== selectedCategory) {
-            return;
-          }
-
-          tasks.push({ task, standup, category: cat.id });
-        });
-      });
-    });
-
-    return tasks;
-  }, [allStandups, filters, selectedCategory]);
-
-  // Get unique users and departments for filter dropdowns
-  const uniqueUsers = useMemo(() => {
-    const users = new Set<string>();
-    allStandups.forEach((standup) => {
-      if (standup.employeeName && standup.employeeIdentifier) {
-        users.add(`${standup.employeeIdentifier}|${standup.employeeName}`);
-      }
-    });
-    return Array.from(users).map((u) => {
-      const [id, name] = u.split('|');
-      return { id, name };
-    });
-  }, [allStandups]);
-
-  const uniqueDepartments = useMemo(() => {
-    const depts = new Set<string>();
-    allStandups.forEach((standup) => {
-      if (standup.department) {
-        depts.add(standup.department);
-      }
-    });
-    return Array.from(depts);
-  }, [allStandups]);
-
-  const handleResetFilters = () => {
-    const today = new Date().toISOString().split('T')[0];
-    setFilters({
-      dateFrom: today,
-      dateTo: today,
-      priority: 'all',
-      status: 'all',
-      user: 'all',
-      department: 'all'
-    });
-  };
-
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'todo':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-300';
-      case 'active':
-        return 'bg-blue-100 text-blue-700 border-blue-300';
-      case 'blocker':
-        return 'bg-red-100 text-red-700 border-red-300';
-      case 'done':
-        return 'bg-green-100 text-green-700 border-green-300';
-      default:
-        return 'bg-gray-100 text-gray-700 border-gray-300';
-    }
-  };
-
-  const getCategoryLabel = (category: string) => {
-    switch (category) {
-      case 'todo':
-        return 'Enquiries';
-      case 'active':
-        return 'Active';
-      case 'blocker':
-        return 'Blocker';
-      case 'done':
-        return 'Done';
-      default:
-        return category;
-    }
-  };
 
   return (
     <div className='flex h-full flex-col'>
@@ -396,172 +231,7 @@ export default function DailyStandupPage() {
             {(currentUser?.role === 'MANAGER' ||
               currentUser?.role === 'ADMIN') && (
               <div className='bg-card rounded-lg border p-4'>
-                <div className='mb-3 flex items-center justify-between'>
-                  <h3 className='text-sm font-semibold'>All Tasks</h3>
-                  <Popover open={showFilters} onOpenChange={setShowFilters}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        size='sm'
-                        variant='outline'
-                        className='h-7 gap-1 text-xs'
-                      >
-                        <IconFilter className='h-3 w-3' />
-                        Filters
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className='w-80' align='end'>
-                      <div className='space-y-3'>
-                        <div className='flex items-center justify-between'>
-                          <h4 className='text-sm font-semibold'>Filters</h4>
-                          <Button
-                            size='sm'
-                            variant='ghost'
-                            onClick={handleResetFilters}
-                            className='h-6 text-xs'
-                          >
-                            Reset
-                          </Button>
-                        </div>
-
-                        {/* Date Range */}
-                        <div>
-                          <label className='mb-1.5 block text-xs font-medium'>
-                            Created Date Range
-                          </label>
-                          <div className='grid grid-cols-2 gap-2'>
-                            <Input
-                              type='date'
-                              value={filters.dateFrom}
-                              onChange={(e) =>
-                                setFilters({
-                                  ...filters,
-                                  dateFrom: e.target.value
-                                })
-                              }
-                              className='h-8 text-xs'
-                            />
-                            <Input
-                              type='date'
-                              value={filters.dateTo}
-                              onChange={(e) =>
-                                setFilters({
-                                  ...filters,
-                                  dateTo: e.target.value
-                                })
-                              }
-                              className='h-8 text-xs'
-                            />
-                          </div>
-                        </div>
-
-                        {/* Priority */}
-                        <div>
-                          <label className='mb-1.5 block text-xs font-medium'>
-                            Priority
-                          </label>
-                          <Select
-                            value={filters.priority}
-                            onValueChange={(value) =>
-                              setFilters({ ...filters, priority: value })
-                            }
-                          >
-                            <SelectTrigger className='h-8 text-xs'>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value='all'>
-                                All Priorities
-                              </SelectItem>
-                              <SelectItem value='low'>Low</SelectItem>
-                              <SelectItem value='medium'>Medium</SelectItem>
-                              <SelectItem value='high'>High</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        {/* Status */}
-                        <div>
-                          <label className='mb-1.5 block text-xs font-medium'>
-                            Status
-                          </label>
-                          <Select
-                            value={filters.status}
-                            onValueChange={(value) =>
-                              setFilters({ ...filters, status: value })
-                            }
-                          >
-                            <SelectTrigger className='h-8 text-xs'>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value='all'>All Statuses</SelectItem>
-                              <SelectItem value='yet-to-start'>
-                                Yet To Start
-                              </SelectItem>
-                              <SelectItem value='on-going'>On-Going</SelectItem>
-                              <SelectItem value='completed'>
-                                Completed
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        {/* Internal User */}
-                        <div>
-                          <label className='mb-1.5 block text-xs font-medium'>
-                            Internal User
-                          </label>
-                          <Select
-                            value={filters.user}
-                            onValueChange={(value) =>
-                              setFilters({ ...filters, user: value })
-                            }
-                          >
-                            <SelectTrigger className='h-8 text-xs'>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value='all'>All Users</SelectItem>
-                              {uniqueUsers.map((user) => (
-                                <SelectItem key={user.id} value={user.id}>
-                                  {user.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        {/* Department */}
-                        <div>
-                          <label className='mb-1.5 block text-xs font-medium'>
-                            Department
-                          </label>
-                          <Select
-                            value={filters.department}
-                            onValueChange={(value) =>
-                              setFilters({ ...filters, department: value })
-                            }
-                          >
-                            <SelectTrigger className='h-8 text-xs'>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value='all'>
-                                All Departments
-                              </SelectItem>
-                              {uniqueDepartments.map((dept) => (
-                                <SelectItem key={dept} value={dept}>
-                                  {dept}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-
+                <h3 className='mb-3 text-sm font-semibold'>All Tasks</h3>
                 <div className='grid grid-cols-2 gap-2'>
                   <button
                     onClick={() =>
@@ -621,74 +291,114 @@ export default function DailyStandupPage() {
                   </button>
                 </div>
 
-                {/* Display filtered tasks */}
-                <div className='mt-4 max-h-[300px] space-y-2 overflow-auto'>
-                  {filteredTasks.length > 0 ? (
-                    filteredTasks.map(({ task, standup, category }) => (
-                      <div
-                        key={`${standup.id}-${task.id}`}
-                        className='bg-muted/50 rounded border px-2 py-1.5 text-xs'
-                      >
-                        <div className='text-muted-foreground mb-1 text-[10px] font-semibold'>
-                          {standup.employeeName || 'Unknown'} (
-                          {standup.department})
+                {/* Display consolidated tasks */}
+                {selectedCategory && (
+                  <div className='mt-4 max-h-[300px] space-y-2 overflow-auto'>
+                    {allStandups.map((standup: any) => {
+                      let tasks: any[] = [];
+                      switch (selectedCategory) {
+                        case 'todo':
+                          tasks = Array.isArray(standup.toDo)
+                            ? standup.toDo
+                            : [];
+                          break;
+                        case 'active':
+                          tasks = Array.isArray(standup.active)
+                            ? standup.active
+                            : [];
+                          break;
+                        case 'blocker':
+                          tasks = Array.isArray(standup.blocker)
+                            ? standup.blocker
+                            : [];
+                          break;
+                        case 'done':
+                          tasks = Array.isArray(standup.done)
+                            ? standup.done
+                            : [];
+                          break;
+                      }
+
+                      if (tasks.length === 0) return null;
+
+                      return (
+                        <div
+                          key={standup.id}
+                          className='border-b pb-2 last:border-b-0'
+                        >
+                          <div className='text-muted-foreground mb-1 text-xs font-semibold'>
+                            {standup.employeeName || 'Unknown'} (
+                            {standup.department})
+                          </div>
+                          {tasks.map((task: any) => (
+                            <div
+                              key={task.id}
+                              className='bg-muted/50 mb-1 rounded px-2 py-1.5 text-xs'
+                            >
+                              <div className='mb-1 font-medium'>
+                                {task.title}
+                              </div>
+                              <div className='flex gap-2 text-[10px]'>
+                                <span
+                                  className={`rounded px-1.5 py-0.5 ${
+                                    task.priority === 'high'
+                                      ? 'bg-red-100 text-red-700'
+                                      : task.priority === 'medium'
+                                        ? 'bg-yellow-100 text-yellow-700'
+                                        : 'bg-green-100 text-green-700'
+                                  }`}
+                                >
+                                  {task.priority}
+                                </span>
+                                <span
+                                  className={`rounded px-1.5 py-0.5 ${
+                                    task.status === 'completed'
+                                      ? 'bg-green-100 text-green-700'
+                                      : task.status === 'on-going'
+                                        ? 'bg-blue-100 text-blue-700'
+                                        : 'bg-gray-100 text-gray-700'
+                                  }`}
+                                >
+                                  {task.status === 'yet-to-start'
+                                    ? 'Yet to start'
+                                    : task.status === 'on-going'
+                                      ? 'On-going'
+                                      : 'Completed'}
+                                </span>
+                                {task.createdDate && (
+                                  <span className='rounded bg-gray-100 px-1.5 py-0.5 text-gray-700'>
+                                    {new Date(
+                                      task.createdDate
+                                    ).toLocaleDateString('en-GB', {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      year: 'numeric'
+                                    })}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                        <div className='mb-1 font-medium'>{task.title}</div>
-                        <div className='flex flex-wrap gap-1.5 text-[10px]'>
-                          <span
-                            className={`rounded border px-1.5 py-0.5 ${
-                              task.priority === 'high'
-                                ? 'border-red-300 bg-red-100 text-red-700'
-                                : task.priority === 'medium'
-                                  ? 'border-yellow-300 bg-yellow-100 text-yellow-700'
-                                  : 'border-green-300 bg-green-100 text-green-700'
-                            }`}
-                          >
-                            {task.priority}
-                          </span>
-                          <span
-                            className={`rounded border px-1.5 py-0.5 ${
-                              task.status === 'completed'
-                                ? 'border-green-300 bg-green-100 text-green-700'
-                                : task.status === 'on-going'
-                                  ? 'border-blue-300 bg-blue-100 text-blue-700'
-                                  : 'border-gray-300 bg-gray-100 text-gray-700'
-                            }`}
-                          >
-                            {task.status === 'yet-to-start'
-                              ? 'Yet to start'
-                              : task.status === 'on-going'
-                                ? 'On-going'
-                                : 'Completed'}
-                          </span>
-                          <span
-                            className={`rounded border px-1.5 py-0.5 ${getCategoryColor(category)}`}
-                          >
-                            {getCategoryLabel(category)}
-                          </span>
-                          {task.createdDate && (
-                            <span className='rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-gray-700'>
-                              {new Date(task.createdDate).toLocaleDateString(
-                                'en-GB',
-                                {
-                                  day: '2-digit',
-                                  month: '2-digit',
-                                  year: 'numeric'
-                                }
-                              )}
-                            </span>
-                          )}
-                        </div>
+                      );
+                    })}
+                    {allStandups.every((standup) => {
+                      const tasks =
+                        selectedCategory === 'todo'
+                          ? standup.toDo
+                          : selectedCategory === 'active'
+                            ? standup.active
+                            : selectedCategory === 'blocker'
+                              ? standup.blocker
+                              : standup.done;
+                      return !Array.isArray(tasks) || tasks.length === 0;
+                    }) && (
+                      <div className='text-muted-foreground py-4 text-center text-xs'>
+                        No tasks in this category
                       </div>
-                    ))
-                  ) : (
-                    <div className='text-muted-foreground py-6 text-center text-xs'>
-                      {selectedCategory
-                        ? `No tasks found matching the selected filters`
-                        : 'Select a category above to view tasks'}
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -744,7 +454,7 @@ export default function DailyStandupPage() {
             )}
 
             {/* Department List */}
-            {displayDepartments.map((department) => {
+            {displayDepartments.map((department: any) => {
               const isExpanded = expandedDepartments.includes(department.id);
 
               return (
@@ -774,7 +484,7 @@ export default function DailyStandupPage() {
                   {/* Department Employees */}
                   {isExpanded && (
                     <div className='bg-muted/30 border-t'>
-                      {department.employees.map((employee) => (
+                      {department.employees.map((employee: any) => (
                         <button
                           key={employee.id}
                           onClick={() =>

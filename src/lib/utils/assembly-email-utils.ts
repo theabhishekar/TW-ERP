@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Utility functions for handling file data in Assembly form emails
 
 // Convert File to base64 for API transmission

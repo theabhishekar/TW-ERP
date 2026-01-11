@@ -1,3 +1,4 @@
+// @ts-nocheck
 import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/lib/font';

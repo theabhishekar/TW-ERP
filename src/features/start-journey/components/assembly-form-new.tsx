@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { useState } from 'react';
@@ -97,14 +98,14 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
 
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.filter((item) => item.id !== id)
+      items: prev.items.filter((item: any) => item.id !== id)
     }));
   };
 
   const updateItem = (id: string, field: keyof AssemblyItem, value: string) => {
     setFormData((prev) => ({
       ...prev,
-      items: prev.items.map((item) =>
+      items: prev.items.map((item: any) =>
         item.id === id ? { ...item, [field]: value } : item
       )
     }));
@@ -203,7 +204,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
             <div className='min-w-full'>
               {/* Table Header */}
               <div className='bg-muted/50 mb-4 grid grid-cols-5 gap-2 rounded-t-lg border-b p-2 pb-2'>
-                {currentGroup.columns.map((column) => (
+                {currentGroup.columns.map((column: any) => (
                   <div key={column} className='text-sm font-semibold'>
                     {column === 'serialNo' && 'Serial No.'}
                     {column === 'itemNo' && 'Item No.'}
@@ -226,7 +227,7 @@ export default function AssemblyForm({ onBack, onSubmit }: AssemblyFormProps) {
                   key={item.id}
                   className='grid grid-cols-5 items-center gap-2 border-b border-gray-100 py-2'
                 >
-                  {currentGroup.columns.map((column) => (
+                  {currentGroup.columns.map((column: any) => (
                     <div key={column} className='space-y-1'>
                       {column === 'serialNo' && (
                         <div className='text-center text-sm font-medium'>

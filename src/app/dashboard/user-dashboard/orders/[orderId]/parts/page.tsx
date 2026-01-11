@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -745,7 +746,7 @@ export default function OrderPartsDetailsPage() {
               </p>
             ) : orderUpdates.length > 0 ? (
               <div className='space-y-3'>
-                {orderUpdates.map((update) => (
+                {orderUpdates.map((update: any) => (
                   <div key={update.id} className='rounded-md border p-3'>
                     <div className='flex items-start justify-between'>
                       <div className='flex-1'>

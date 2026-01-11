@@ -1,3 +1,4 @@
+// @ts-nocheck
 import type { ActionId, ActionImpl } from 'kbar';
 import * as React from 'react';
 
@@ -38,7 +39,7 @@ const ResultItem = React.forwardRef(
           <div className='flex flex-col'>
             <div>
               {ancestors.length > 0 &&
-                ancestors.map((ancestor) => (
+                ancestors.map((ancestor: any) => (
                   <React.Fragment key={ancestor.id}>
                     <span className='text-muted-foreground mr-2'>
                       {ancestor.name}

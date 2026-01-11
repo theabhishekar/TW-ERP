@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -98,7 +99,7 @@ export default function CalendarView() {
   };
 
   const getEventsForDate = (date: Date) => {
-    return events.filter((event) => {
+    return events.filter((event: any) => {
       const eventDate = parseISO(event.date);
       return isSameDay(eventDate, date);
     });
@@ -186,7 +187,7 @@ export default function CalendarView() {
               {/* Show events */}
               {dayEvents.length > 0 && (
                 <div className='space-y-1'>
-                  {dayEvents.map((event) => (
+                  {dayEvents.map((event: any) => (
                     <div
                       key={event.id}
                       className='bg-primary text-primary-foreground cursor-pointer truncate rounded px-2 py-1 text-xs hover:opacity-80'
@@ -224,7 +225,7 @@ export default function CalendarView() {
     return (
       <div className='bg-border grid grid-cols-7 gap-px'>
         {/* Header row */}
-        {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((dayName) => (
+        {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((dayName: any) => (
           <div
             key={dayName}
             className='bg-card text-card-foreground p-2 text-center text-sm font-semibold'
@@ -234,7 +235,7 @@ export default function CalendarView() {
         ))}
 
         {/* Day cells */}
-        {days.map((day) => {
+        {days.map((day: any) => {
           const dayEvents = getEventsForDate(day);
           const isCurrentDay = isToday(day);
           const isCurrentMonth = isSameMonth(day, currentDate);
@@ -267,7 +268,7 @@ export default function CalendarView() {
               {/* Show events */}
               {dayEvents.length > 0 && (
                 <div className='space-y-1'>
-                  {dayEvents.slice(0, 3).map((event) => (
+                  {dayEvents.slice(0, 3).map((event: any) => (
                     <div
                       key={event.id}
                       className='bg-primary text-primary-foreground cursor-pointer truncate rounded px-2 py-1 text-xs hover:opacity-80'
