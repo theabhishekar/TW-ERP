@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
@@ -8,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: tw_client_portal
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: pgadmin@321
     ports:
       - "5433:5432"
     volumes:
@@ -20,14 +18,19 @@ services:
       retries: 5
 
   app:
-    image: tw-client-portal-app
+    build: .
     container_name: tw-nextjs-app
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tw_client_portal
-      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-this}
+      DATABASE_URL: postgresql://postgres:pgadmin%40321@postgres:5432/tw_client_portal
+      JWT_SECRET: ${JWT_SECRET:-f23kj4h5kjh2k3jh4k2jh34kjh2kj34hkj23h4}
       NODE_ENV: production
       NEXT_SKIP_LINT: 1
+      EMAIL_USER: mekuvatesting@gmail.com
+      EMAIL_PASS: echv xjgf jjlr zhse
+      ZOHO_CLIENT_ID: 1000.Z34NFFEUJXSNYXH6COQNFODQKVLJYY
+      ZOHO_CLIENT_SECRET: ce6f7b59810e3d29368591b67378f74a6252718a32
+      ZOHO_REFRESH_TOKEN: 1000.c8936586afff4f32d3719ada5ecee686.6008099e039d9a4f374fc9b510423cdf
     command: ["npm", "start"]
     depends_on:
       postgres:
