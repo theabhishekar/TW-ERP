@@ -14,7 +14,14 @@ import {
   CardTitle
 } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, Mail, UserPlus, CheckCircle } from 'lucide-react';
+import {
+  Loader2,
+  Mail,
+  UserPlus,
+  CheckCircle,
+  Eye,
+  EyeOff
+} from 'lucide-react';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -25,6 +32,8 @@ export default function SignUpViewPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -249,40 +258,68 @@ export default function SignUpViewPage() {
 
                   <div className='space-y-2'>
                     <Label htmlFor='password'>Password</Label>
-                    <Input
-                      id='password'
-                      type='password'
-                      required
-                      value={formData.password}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          password: e.target.value
-                        }))
-                      }
-                      disabled={isLoading}
-                      placeholder='Enter a strong password'
-                      className='h-12'
-                    />
+                    <div className='relative'>
+                      <Input
+                        id='password'
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        value={formData.password}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            password: e.target.value
+                          }))
+                        }
+                        disabled={isLoading}
+                        placeholder='Enter a strong password'
+                        className='h-12 pr-10'
+                      />
+                      <button
+                        type='button'
+                        onClick={() => setShowPassword(!showPassword)}
+                        className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
+                      >
+                        {showPassword ? (
+                          <EyeOff className='h-4 w-4' />
+                        ) : (
+                          <Eye className='h-4 w-4' />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   <div className='space-y-2'>
                     <Label htmlFor='confirmPassword'>Confirm Password</Label>
-                    <Input
-                      id='confirmPassword'
-                      type='password'
-                      required
-                      value={formData.confirmPassword}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          confirmPassword: e.target.value
-                        }))
-                      }
-                      disabled={isLoading}
-                      placeholder='Confirm your password'
-                      className='h-12'
-                    />
+                    <div className='relative'>
+                      <Input
+                        id='confirmPassword'
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        required
+                        value={formData.confirmPassword}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            confirmPassword: e.target.value
+                          }))
+                        }
+                        disabled={isLoading}
+                        placeholder='Confirm your password'
+                        className='h-12 pr-10'
+                      />
+                      <button
+                        type='button'
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
+                        className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className='h-4 w-4' />
+                        ) : (
+                          <Eye className='h-4 w-4' />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   <Button
