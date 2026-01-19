@@ -11,7 +11,11 @@ import {
   IconChevronRight,
   IconUserCircle,
   IconSearch,
-  IconRefresh
+  IconRefresh,
+  IconEdit,
+  IconTrash,
+  IconCheck,
+  IconX
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -346,6 +350,14 @@ export default function DailyStandupClient() {
   const [newTaskPriority, setNewTaskPriority] = useState<
     'low' | 'medium' | 'high'
   >('medium');
+  const [editingTask, setEditingTask] = useState<{
+    taskId: string;
+    columnId: string;
+  } | null>(null);
+  const [editTaskText, setEditTaskText] = useState('');
+  const [editTaskPriority, setEditTaskPriority] = useState<
+    'low' | 'medium' | 'high'
+  >('medium');
 
   const handleAddTask = (columnId: string) => {
     if (!newTaskText.trim()) return;
@@ -380,6 +392,63 @@ export default function DailyStandupClient() {
     setNewTaskText('');
     setNewTaskPriority('medium');
     setAddingTaskTo(null);
+  };
+
+  const handleDeleteTask = (taskId: string, columnId: string) => {
+    if (!canEdit) return;
+
+    setColumns((prev) =>
+      prev.map((col: any) =>
+        col.id === columnId
+          ? {
+              ...col,
+              tasks: col.tasks.filter((task: any) => task.id !== taskId)
+            }
+          : col
+      )
+    );
+    toast.success('Task deleted');
+  };
+
+  const handleStartEditTask = (task: Task, columnId: string) => {
+    if (!canEdit) return;
+
+    setEditingTask({ taskId: task.id, columnId });
+    setEditTaskText(task.title);
+    setEditTaskPriority(task.priority);
+  };
+
+  const handleSaveEditTask = () => {
+    if (!editingTask || !editTaskText.trim()) return;
+
+    setColumns((prev) =>
+      prev.map((col: any) =>
+        col.id === editingTask.columnId
+          ? {
+              ...col,
+              tasks: col.tasks.map((task: any) =>
+                task.id === editingTask.taskId
+                  ? {
+                      ...task,
+                      title: editTaskText,
+                      priority: editTaskPriority
+                    }
+                  : task
+              )
+            }
+          : col
+      )
+    );
+    setEditingTask(null);
+    setEditTaskText('');
+    setEditTaskPriority('medium');
+    toast.success('Task updated');
+  };
+
+  const handleCancelEditTask = () => {
+    setEditingTask(null);
+    setEditTaskText('');
+    setEditTaskPriority('medium');
   };
 
   const getPriorityColor = (priority: 'low' | 'medium' | 'high') => {
@@ -646,65 +715,160 @@ export default function DailyStandupClient() {
                           key={task.id}
                           className='bg-background rounded-lg border p-3 shadow-sm transition-shadow hover:shadow-md'
                         >
-                          <p className='mb-3 text-sm break-words'>
-                            {task.title}
-                          </p>
-                          <div className='flex items-end gap-2'>
-                            <div className='flex-1'>
-                              <label className='text-muted-foreground mb-1 block text-xs'>
-                                Status
-                              </label>
-                              <Select
-                                value={task.status}
-                                onValueChange={(
-                                  value:
-                                    | 'yet-to-start'
-                                    | 'on-going'
-                                    | 'completed'
-                                ) =>
-                                  handleStatusChange(task.id, column.id, value)
+                          {editingTask?.taskId === task.id &&
+                          editingTask?.columnId === column.id ? (
+                            // Edit Mode
+                            <div className='space-y-2'>
+                              <Textarea
+                                value={editTaskText}
+                                onChange={(e) =>
+                                  setEditTaskText(e.target.value)
                                 }
-                                disabled={!canEdit}
-                              >
-                                <SelectTrigger
-                                  className={`h-7 text-xs ${getStatusColor(task.status)}`}
-                                >
-                                  <SelectValue>
-                                    {getStatusLabel(task.status)}
-                                  </SelectValue>
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value='yet-to-start'>
-                                    Yet To Start
-                                  </SelectItem>
-                                  <SelectItem value='on-going'>
-                                    On-Going
-                                  </SelectItem>
-                                  <SelectItem value='completed'>
-                                    Completed
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <span
-                              className={`flex h-7 items-center rounded border px-2 text-xs ${getPriorityColor(task.priority)}`}
-                            >
-                              {getPriorityLabel(task.priority)}
-                            </span>
-                          </div>
-                          {task.createdDate && (
-                            <div className='mt-2'>
-                              <span className='inline-flex h-7 items-center rounded border border-gray-300 bg-gray-100 px-2 text-xs text-gray-700'>
-                                {new Date(task.createdDate).toLocaleDateString(
-                                  'en-GB',
-                                  {
-                                    day: '2-digit',
-                                    month: '2-digit',
-                                    year: 'numeric'
+                                placeholder='Enter task description...'
+                                className='min-h-[60px] resize-none text-sm'
+                                autoFocus
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleSaveEditTask();
+                                  } else if (e.key === 'Escape') {
+                                    handleCancelEditTask();
                                   }
-                                )}
-                              </span>
+                                }}
+                              />
+                              <div>
+                                <label className='text-muted-foreground mb-1 block text-xs'>
+                                  Priority
+                                </label>
+                                <Select
+                                  value={editTaskPriority}
+                                  onValueChange={(
+                                    value: 'low' | 'medium' | 'high'
+                                  ) => setEditTaskPriority(value)}
+                                >
+                                  <SelectTrigger className='h-7 text-xs'>
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value='low'>Low</SelectItem>
+                                    <SelectItem value='medium'>
+                                      Medium
+                                    </SelectItem>
+                                    <SelectItem value='high'>High</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div className='flex gap-2'>
+                                <Button
+                                  size='sm'
+                                  onClick={handleSaveEditTask}
+                                  className='flex-1'
+                                >
+                                  <IconCheck className='mr-1 h-3 w-3' />
+                                  Save
+                                </Button>
+                                <Button
+                                  size='sm'
+                                  variant='outline'
+                                  onClick={handleCancelEditTask}
+                                  className='flex-1'
+                                >
+                                  <IconX className='mr-1 h-3 w-3' />
+                                  Cancel
+                                </Button>
+                              </div>
                             </div>
+                          ) : (
+                            // View Mode
+                            <>
+                              <div className='mb-3 flex items-start justify-between gap-2'>
+                                <p className='flex-1 text-sm break-words'>
+                                  {task.title}
+                                </p>
+                                {canEdit && (
+                                  <div className='flex gap-1'>
+                                    <button
+                                      onClick={() =>
+                                        handleStartEditTask(task, column.id)
+                                      }
+                                      className='rounded p-1 text-blue-600 transition-colors hover:bg-blue-100'
+                                      title='Edit task'
+                                    >
+                                      <IconEdit className='h-3.5 w-3.5' />
+                                    </button>
+                                    <button
+                                      onClick={() =>
+                                        handleDeleteTask(task.id, column.id)
+                                      }
+                                      className='rounded p-1 text-red-600 transition-colors hover:bg-red-100'
+                                      title='Delete task'
+                                    >
+                                      <IconTrash className='h-3.5 w-3.5' />
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                              <div className='flex items-end gap-2'>
+                                <div className='flex-1'>
+                                  <label className='text-muted-foreground mb-1 block text-xs'>
+                                    Status
+                                  </label>
+                                  <Select
+                                    value={task.status}
+                                    onValueChange={(
+                                      value:
+                                        | 'yet-to-start'
+                                        | 'on-going'
+                                        | 'completed'
+                                    ) =>
+                                      handleStatusChange(
+                                        task.id,
+                                        column.id,
+                                        value
+                                      )
+                                    }
+                                    disabled={!canEdit}
+                                  >
+                                    <SelectTrigger
+                                      className={`h-7 text-xs ${getStatusColor(task.status)}`}
+                                    >
+                                      <SelectValue>
+                                        {getStatusLabel(task.status)}
+                                      </SelectValue>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value='yet-to-start'>
+                                        Yet To Start
+                                      </SelectItem>
+                                      <SelectItem value='on-going'>
+                                        On-Going
+                                      </SelectItem>
+                                      <SelectItem value='completed'>
+                                        Completed
+                                      </SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <span
+                                  className={`flex h-7 items-center rounded border px-2 text-xs ${getPriorityColor(task.priority)}`}
+                                >
+                                  {getPriorityLabel(task.priority)}
+                                </span>
+                              </div>
+                              {task.createdDate && (
+                                <div className='mt-2'>
+                                  <span className='inline-flex h-7 items-center rounded border border-gray-300 bg-gray-100 px-2 text-xs text-gray-700'>
+                                    {new Date(
+                                      task.createdDate
+                                    ).toLocaleDateString('en-GB', {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      year: 'numeric'
+                                    })}
+                                  </span>
+                                </div>
+                              )}
+                            </>
                           )}
                         </div>
                       ))}
