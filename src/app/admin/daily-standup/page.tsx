@@ -101,7 +101,14 @@ export default function DailyStandupPage() {
           let globalIndex = 0;
 
           users.forEach((user: any) => {
-            const dept = user.department || 'Unassigned';
+            let dept = user.department;
+            if (!dept) {
+              if (user.role === 'MANAGER') {
+                dept = 'Manager';
+              } else {
+                dept = 'Unassigned';
+              }
+            }
             if (!departmentMap[dept]) {
               departmentMap[dept] = [];
             }

@@ -22,6 +22,7 @@ async function getUsers() {
       email: true,
       firstName: true,
       lastName: true,
+      department: true,
       role: true,
       isVerified: true,
       status: true,

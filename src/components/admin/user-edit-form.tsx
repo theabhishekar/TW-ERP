@@ -25,6 +25,7 @@ interface User {
   firstName: string | null;
   lastName: string | null;
   role: string;
+  department: string | null;
   crmIntake: {
     id: string;
     fullName: string;
@@ -46,11 +47,25 @@ interface UserEditFormProps {
 }
 
 export function UserEditForm({ user }: UserEditFormProps) {
+  const departments = [
+    'ARP',
+    'Laser',
+    'Metal',
+    'Wood',
+    'Textile',
+    'Ceramics',
+    '3DP',
+    'PCB',
+    'Sensor Lab',
+    'Electronics Lab'
+  ];
+
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     firstName: user.firstName || '',
     lastName: user.lastName || '',
+    department: user.department || '',
     fullName: user.crmIntake?.fullName || '',
     email: user.crmIntake?.email || user.email,
     phone: user.crmIntake?.phone || '',
@@ -138,6 +153,32 @@ export function UserEditForm({ user }: UserEditFormProps) {
                 />
               </div>
             </div>
+
+            {(user.role === 'INTERNAL_USER' || user.role === 'MANAGER') && (
+              <div>
+                <Label htmlFor='department'>
+                  Department {user.role === 'MANAGER' && '(Optional)'}
+                </Label>
+                <Select
+                  value={formData.department}
+                  onValueChange={(value) =>
+                    handleInputChange('department', value)
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder='Select department' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {departments.map((dept) => (
+                      <SelectItem key={dept} value={dept}>
+                        {dept}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             <div>
               <Label htmlFor='fullName'>Full Name (CRM)</Label>
               <Input

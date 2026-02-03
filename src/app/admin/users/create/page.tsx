@@ -81,8 +81,9 @@ export default function CreateUserPage() {
     setFormData((prev) => ({
       ...prev,
       role: value,
-      // Clear department if not Internal User
-      department: value === 'INTERNAL_USER' ? prev.department : ''
+      // Clear department if not Internal User or Manager
+      department:
+        value === 'INTERNAL_USER' || value === 'MANAGER' ? prev.department : ''
     }));
   };
 
@@ -242,10 +243,16 @@ export default function CreateUserPage() {
                 </Select>
               </div>
 
-              {formData.role === 'INTERNAL_USER' && (
+              {(formData.role === 'INTERNAL_USER' ||
+                formData.role === 'MANAGER') && (
                 <div className='space-y-2'>
-                  <Label htmlFor='department'>Department</Label>
-                  <Select onValueChange={handleDepartmentChange} required>
+                  <Label htmlFor='department'>
+                    Department {formData.role === 'MANAGER' && '(Optional)'}
+                  </Label>
+                  <Select
+                    onValueChange={handleDepartmentChange}
+                    required={formData.role === 'INTERNAL_USER'}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder='Select department' />
                     </SelectTrigger>

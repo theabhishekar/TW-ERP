@@ -40,6 +40,13 @@ import {
   UserCheck,
   Trash2
 } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
 import { showToast } from '@/lib/toast';
 
 interface User {
@@ -57,6 +64,7 @@ interface User {
     projects: number;
     orders: number;
   };
+  department?: string | null;
 }
 
 interface CurrentUser {
@@ -75,6 +83,47 @@ interface UsersTableProps {
 export function UsersTable({ users, currentUser }: UsersTableProps) {
   const [loading, setLoading] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+
+  const departments = [
+    'ARP',
+    'Laser',
+    'Metal',
+    'Wood',
+    'Textile',
+    'Ceramics',
+    '3DP',
+    'PCB',
+    'Sensor Lab',
+    'Electronics Lab'
+  ];
+
+  const handleUpdateDepartment = async (
+    userId: string,
+    newDepartment: string
+  ) => {
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/edit`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ department: newDepartment })
+      });
+
+      if (response.ok) {
+        showToast.success('Department updated successfully');
+        window.location.reload();
+      } else {
+        const error = await response.json();
+        showToast.error(
+          'Failed to update department',
+          error.error || 'Please try again later.'
+        );
+      }
+    } catch (error) {
+      showToast.error('Error updating department');
+    }
+  };
 
   const filteredUsers = useMemo(() => {
     if (!searchTerm) return users;
@@ -327,6 +376,7 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
               <TableHead>Client ID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
+              <TableHead>Department</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Projects</TableHead>
@@ -352,6 +402,34 @@ export function UsersTable({ users, currentUser }: UsersTableProps) {
                   </Link>
                 </TableCell>
                 <TableCell>{user.email}</TableCell>
+                <TableCell>
+                  {user.role === 'CLIENT' ? (
+                    'non'
+                  ) : currentUser?.role === 'ADMIN' ? (
+                    <Select
+                      defaultValue={user.department || undefined}
+                      onValueChange={(value) =>
+                        handleUpdateDepartment(user.id, value)
+                      }
+                    >
+                      <SelectTrigger className='h-8 w-[140px]'>
+                        <SelectValue placeholder='Select' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {user.role === 'MANAGER' && (
+                          <SelectItem value=' '>No Department</SelectItem>
+                        )}
+                        {departments.map((dept) => (
+                          <SelectItem key={dept} value={dept}>
+                            {dept}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    user.department || '-'
+                  )}
+                </TableCell>
                 <TableCell>
                   <Badge
                     variant='outline'

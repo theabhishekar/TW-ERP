@@ -20,6 +20,7 @@ export async function PATCH(
     const {
       firstName,
       lastName,
+      department,
       fullName,
       email,
       phone,
@@ -38,51 +39,72 @@ export async function PATCH(
       where: { id },
       data: {
         firstName,
-        lastName
+        lastName,
+        department
       }
     });
 
-    // Update or create CRM intake
-    const existingCrmIntake = await db.cRMIntake.findUnique({
-      where: { userId: id }
-    });
+    // Only update/create CRM intake if related fields are present
+    if (
+      fullName ||
+      email ||
+      phone ||
+      organizationName ||
+      shippingAddress ||
+      billingAddress ||
+      userType ||
+      projectDescription ||
+      discoverySource
+    ) {
+      // Update or create CRM intake
+      const existingCrmIntake = await db.cRMIntake.findUnique({
+        where: { userId: id }
+      });
 
-    if (existingCrmIntake) {
-      await db.cRMIntake.update({
-        where: { userId: id },
-        data: {
-          fullName,
-          email,
-          phone,
-          organizationName,
-          shippingAddress,
-          billingAddress,
-          userType,
-          otherUserType,
-          projectDescription,
-          discoverySource,
-          otherSource
+      if (existingCrmIntake) {
+        await db.cRMIntake.update({
+          where: { userId: id },
+          data: {
+            fullName,
+            email,
+            phone,
+            organizationName,
+            shippingAddress,
+            billingAddress,
+            userType,
+            otherUserType,
+            projectDescription,
+            discoverySource,
+            otherSource
+          }
+        });
+      } else {
+        // Ensure required fields for creation are present
+        if (!fullName || !email || !phone || !projectDescription) {
+          console.warn(
+            'Skipping CRM Intake creation: Missing required fields (fullName, email, phone, or projectDescription)'
+          );
+        } else {
+          await db.cRMIntake.create({
+            data: {
+              userId: id,
+              fullName,
+              email,
+              phone,
+              organizationName: organizationName || '',
+              shippingAddress: shippingAddress || '',
+              billingAddress: billingAddress || '',
+              userType: userType || 'INDIVIDUAL',
+              otherUserType,
+              projectDescription,
+              discoverySource: discoverySource || 'WEBSITE',
+              otherSource,
+              disclaimerAgreed: true,
+              agreedAt: new Date()
+            }
+          });
         }
-      });
-    } else {
-      await db.cRMIntake.create({
-        data: {
-          userId: id,
-          fullName,
-          email,
-          phone,
-          organizationName,
-          shippingAddress,
-          billingAddress,
-          userType,
-          otherUserType,
-          projectDescription,
-          discoverySource,
-          otherSource,
-          disclaimerAgreed: true,
-          agreedAt: new Date()
-        }
-      });
+      }
     }
 
     return NextResponse.json({ success: true });

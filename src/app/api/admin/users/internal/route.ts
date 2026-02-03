@@ -11,7 +11,7 @@ export async function GET() {
     // Fetch all internal users with their department
     const users = await db.user.findMany({
       where: {
-        role: 'INTERNAL_USER',
+        role: { in: ['INTERNAL_USER', 'MANAGER'] },
         status: 'ACTIVE'
       },
       select: {
@@ -19,6 +19,7 @@ export async function GET() {
         firstName: true,
         lastName: true,
         email: true,
+        role: true,
         department: true
       },
       orderBy: [{ department: 'asc' }, { firstName: 'asc' }]
