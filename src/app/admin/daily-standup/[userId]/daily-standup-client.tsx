@@ -27,6 +27,15 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 
 interface Task {
@@ -35,6 +44,12 @@ interface Task {
   priority: 'low' | 'medium' | 'high';
   status: 'yet-to-start' | 'on-going' | 'completed';
   createdDate?: string;
+  history?: Array<{
+    action: string;
+    description: string;
+    by: string;
+    date: string;
+  }>;
 }
 
 interface Column {
@@ -297,7 +312,7 @@ export default function DailyStandupClient() {
     loadStandupData();
   }, [employeeId, selectedDate]);
 
-  const saveStandupData = async () => {
+  const saveStandupData = async (columnsToSave: Column[]) => {
     if (!employeeDepartment || !employee) {
       toast.error('Employee or department not found');
       return;
@@ -310,10 +325,10 @@ export default function DailyStandupClient() {
         department: employeeDepartment.name,
         employeeIdentifier: employeeId,
         employeeName: employee.name,
-        toDo: columns.find((c) => c.id === 'todo')?.tasks || [],
-        active: columns.find((c) => c.id === 'active')?.tasks || [],
-        blocker: columns.find((c) => c.id === 'blocker')?.tasks || [],
-        done: columns.find((c) => c.id === 'done')?.tasks || []
+        toDo: columnsToSave.find((c) => c.id === 'todo')?.tasks || [],
+        active: columnsToSave.find((c) => c.id === 'active')?.tasks || [],
+        blocker: columnsToSave.find((c) => c.id === 'blocker')?.tasks || [],
+        done: columnsToSave.find((c) => c.id === 'done')?.tasks || []
       };
 
       console.log('Saving standup data:', standupData);
@@ -327,7 +342,7 @@ export default function DailyStandupClient() {
       });
 
       if (response.ok) {
-        toast.success('Standup data saved successfully');
+        toast.success('Standup data saved');
       } else {
         const errorData = await response
           .json()
@@ -358,31 +373,69 @@ export default function DailyStandupClient() {
   const [editTaskPriority, setEditTaskPriority] = useState<
     'low' | 'medium' | 'high'
   >('medium');
+  const [selectedTaskForDetails, setSelectedTaskForDetails] =
+    useState<Task | null>(null);
+
+  const addToHistory = (
+    task: Task,
+    action: string,
+    description: string
+  ): Task => {
+    const userName =
+      currentUser?.firstName && currentUser?.lastName
+        ? `${currentUser.firstName} ${currentUser.lastName}`
+        : currentUser?.email || 'Unknown';
+
+    return {
+      ...task,
+      history: [
+        ...(task.history || []),
+        {
+          action,
+          description,
+          by: userName,
+          date: new Date().toISOString()
+        }
+      ]
+    };
+  };
 
   const handleAddTask = (columnId: string) => {
     if (!newTaskText.trim()) return;
 
     const today = new Date().toISOString().split('T')[0];
+    const userName =
+      currentUser?.firstName && currentUser?.lastName
+        ? `${currentUser.firstName} ${currentUser.lastName}`
+        : currentUser?.email || 'Unknown';
 
-    setColumns((prev) =>
-      prev.map((col: any) =>
-        col.id === columnId
-          ? {
-              ...col,
-              tasks: [
-                ...col.tasks,
-                {
-                  id: `task-${Date.now()}`,
-                  title: newTaskText,
-                  priority: newTaskPriority,
-                  status: 'yet-to-start' as const,
-                  createdDate: today
-                }
-              ]
-            }
-          : col
-      )
+    const newTask: Task = {
+      id: `task-${Date.now()}`,
+      title: newTaskText,
+      priority: newTaskPriority,
+      status: 'yet-to-start' as const,
+      createdDate: today,
+      history: [
+        {
+          action: 'created',
+          description: 'Task created',
+          by: userName,
+          date: new Date().toISOString()
+        }
+      ]
+    };
+
+    const newColumns = columns.map((col: any) =>
+      col.id === columnId
+        ? {
+            ...col,
+            tasks: [...col.tasks, newTask]
+          }
+        : col
     );
+
+    setColumns(newColumns);
+    saveStandupData(newColumns);
     setNewTaskText('');
     setNewTaskPriority('medium');
     setAddingTaskTo(null);
@@ -397,16 +450,17 @@ export default function DailyStandupClient() {
   const handleDeleteTask = (taskId: string, columnId: string) => {
     if (!canEdit) return;
 
-    setColumns((prev) =>
-      prev.map((col: any) =>
-        col.id === columnId
-          ? {
-              ...col,
-              tasks: col.tasks.filter((task: any) => task.id !== taskId)
-            }
-          : col
-      )
+    const newColumns = columns.map((col: any) =>
+      col.id === columnId
+        ? {
+            ...col,
+            tasks: col.tasks.filter((task: any) => task.id !== taskId)
+          }
+        : col
     );
+
+    setColumns(newColumns);
+    saveStandupData(newColumns);
     toast.success('Task deleted');
   };
 
@@ -421,24 +475,31 @@ export default function DailyStandupClient() {
   const handleSaveEditTask = () => {
     if (!editingTask || !editTaskText.trim()) return;
 
-    setColumns((prev) =>
-      prev.map((col: any) =>
-        col.id === editingTask.columnId
-          ? {
-              ...col,
-              tasks: col.tasks.map((task: any) =>
-                task.id === editingTask.taskId
-                  ? {
-                      ...task,
-                      title: editTaskText,
-                      priority: editTaskPriority
-                    }
-                  : task
-              )
-            }
-          : col
-      )
+    const newColumns = columns.map((col: any) =>
+      col.id === editingTask.columnId
+        ? {
+            ...col,
+            tasks: col.tasks.map((task: any) => {
+              if (task.id === editingTask.taskId) {
+                const updatedTask = {
+                  ...task,
+                  title: editTaskText,
+                  priority: editTaskPriority
+                };
+                return addToHistory(
+                  updatedTask,
+                  'updated',
+                  `Task details updated`
+                );
+              }
+              return task;
+            })
+          }
+        : col
     );
+
+    setColumns(newColumns);
+    saveStandupData(newColumns);
     setEditingTask(null);
     setEditTaskText('');
     setEditTaskPriority('medium');
@@ -471,18 +532,87 @@ export default function DailyStandupClient() {
     columnId: string,
     newStatus: 'yet-to-start' | 'on-going' | 'completed'
   ) => {
-    setColumns((prev) =>
-      prev.map((col: any) =>
+    let newColumns = [...columns];
+
+    // If marking as completed and not already in Done column, move to Done
+    if (newStatus === 'completed' && columnId !== 'done') {
+      const sourceCol = newColumns.find((c) => c.id === columnId);
+      const task = sourceCol?.tasks.find((t) => t.id === taskId);
+
+      if (task) {
+        newColumns = newColumns.map((col) => {
+          if (col.id === columnId) {
+            return {
+              ...col,
+              tasks: col.tasks.filter((t) => t.id !== taskId)
+            };
+          }
+          if (col.id === 'done') {
+            const updatedTask = addToHistory(
+              { ...task, status: newStatus },
+              'status_changed',
+              `Status changed to ${getStatusLabel(newStatus)}`
+            );
+            return {
+              ...col,
+              tasks: [...col.tasks, updatedTask]
+            };
+          }
+          return col;
+        });
+      }
+    }
+    // If un-completing from Done column, move back to Active
+    else if (newStatus !== 'completed' && columnId === 'done') {
+      const sourceCol = newColumns.find((c) => c.id === 'done');
+      const task = sourceCol?.tasks.find((t) => t.id === taskId);
+
+      if (task) {
+        newColumns = newColumns.map((col) => {
+          if (col.id === 'done') {
+            return {
+              ...col,
+              tasks: col.tasks.filter((t) => t.id !== taskId)
+            };
+          }
+          if (col.id === 'active') {
+            const updatedTask = addToHistory(
+              { ...task, status: newStatus },
+              'status_changed',
+              `Status changed to ${getStatusLabel(newStatus)}`
+            );
+            return {
+              ...col,
+              tasks: [...col.tasks, updatedTask]
+            };
+          }
+          return col;
+        });
+      }
+    }
+    // Otherwise just update status in place
+    else {
+      newColumns = newColumns.map((col: any) =>
         col.id === columnId
           ? {
               ...col,
-              tasks: col.tasks.map((task: any) =>
-                task.id === taskId ? { ...task, status: newStatus } : task
-              )
+              tasks: col.tasks.map((task: any) => {
+                if (task.id === taskId) {
+                  return addToHistory(
+                    { ...task, status: newStatus },
+                    'status_changed',
+                    `Status changed to ${getStatusLabel(newStatus)}`
+                  );
+                }
+                return task;
+              })
             }
           : col
-      )
-    );
+      );
+    }
+
+    setColumns(newColumns);
+    saveStandupData(newColumns);
   };
 
   const getStatusColor = (
@@ -560,16 +690,7 @@ export default function DailyStandupClient() {
               />
               Refresh
             </Button>
-            {canEdit && (
-              <Button
-                size='sm'
-                className='bg-green-600 hover:bg-green-700'
-                onClick={saveStandupData}
-                disabled={isSaving || isLoading}
-              >
-                {isSaving ? 'Saving...' : 'Save'}
-              </Button>
-            )}
+            {/* Save Button Removed - Auto Save Enabled */}
           </div>
         </div>
       </div>
@@ -780,13 +901,19 @@ export default function DailyStandupClient() {
                             </div>
                           ) : (
                             // View Mode
-                            <>
+                            <div
+                              className='cursor-pointer'
+                              onClick={() => setSelectedTaskForDetails(task)}
+                            >
                               <div className='mb-3 flex items-start justify-between gap-2'>
-                                <p className='flex-1 text-sm break-words'>
+                                <p className='flex-1 text-sm break-words hover:underline'>
                                   {task.title}
                                 </p>
                                 {canEdit && (
-                                  <div className='flex gap-1'>
+                                  <div
+                                    className='flex gap-1'
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
                                     <button
                                       onClick={() =>
                                         handleStartEditTask(task, column.id)
@@ -809,7 +936,10 @@ export default function DailyStandupClient() {
                                 )}
                               </div>
                               <div className='flex items-end gap-2'>
-                                <div className='flex-1'>
+                                <div
+                                  className='flex-1'
+                                  onClick={(e) => e.stopPropagation()}
+                                >
                                   <label className='text-muted-foreground mb-1 block text-xs'>
                                     Status
                                   </label>
@@ -868,10 +998,107 @@ export default function DailyStandupClient() {
                                   </span>
                                 </div>
                               )}
-                            </>
+                            </div>
                           )}
                         </div>
                       ))}
+
+                      {selectedTaskForDetails && (
+                        <Dialog
+                          open={!!selectedTaskForDetails}
+                          onOpenChange={(open) => {
+                            if (!open) setSelectedTaskForDetails(null);
+                          }}
+                        >
+                          <DialogContent className='!border-gray-200 !bg-white !text-black sm:max-w-[425px]'>
+                            <DialogHeader>
+                              <DialogTitle className='!text-black'>
+                                Task Details
+                              </DialogTitle>
+                              <DialogDescription className='!text-gray-600'>
+                                Detailed timeline and information for this task.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className='space-y-4'>
+                              <div>
+                                <h4 className='mb-1 text-sm font-medium !text-black'>
+                                  Title
+                                </h4>
+                                <p className='text-sm font-medium !text-black'>
+                                  {selectedTaskForDetails.title}
+                                </p>
+                              </div>
+                              <div className='flex gap-4'>
+                                <div>
+                                  <h4 className='mb-1 text-sm font-medium !text-black'>
+                                    Priority
+                                  </h4>
+                                  <span
+                                    className={`inline-flex rounded border px-2 py-1 text-xs ${getPriorityColor(selectedTaskForDetails.priority)}`}
+                                  >
+                                    {getPriorityLabel(
+                                      selectedTaskForDetails.priority
+                                    )}
+                                  </span>
+                                </div>
+                                <div>
+                                  <h4 className='mb-1 text-sm font-medium !text-black'>
+                                    Status
+                                  </h4>
+                                  <span
+                                    className={`inline-flex rounded border px-2 py-1 text-xs ${getStatusColor(selectedTaskForDetails.status)}`}
+                                  >
+                                    {getStatusLabel(
+                                      selectedTaskForDetails.status
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <Separator className='!bg-gray-200' />
+
+                              <div>
+                                <h4 className='mb-2 text-sm font-medium !text-black'>
+                                  History
+                                </h4>
+                                <ScrollArea className='h-[200px] w-full rounded-md border !border-gray-200 !bg-white p-4'>
+                                  <div className='relative ml-2 space-y-4 border-l !border-gray-200 pl-4'>
+                                    {selectedTaskForDetails.history &&
+                                    selectedTaskForDetails.history.length >
+                                      0 ? (
+                                      [...selectedTaskForDetails.history]
+                                        .reverse()
+                                        .map((event, index) => (
+                                          <div
+                                            key={index}
+                                            className='relative text-xs'
+                                          >
+                                            <div className='bg-primary absolute top-1.5 -left-[21px] h-2.5 w-2.5 rounded-full border !border-white'></div>
+                                            <p className='font-medium !text-black'>
+                                              {event.description}
+                                            </p>
+                                            <p className='font-medium !text-black'>
+                                              by {event.by}
+                                            </p>
+                                            <p className='text-[10px] !text-gray-500'>
+                                              {new Date(
+                                                event.date
+                                              ).toLocaleString()}
+                                            </p>
+                                          </div>
+                                        ))
+                                    ) : (
+                                      <div className='text-xs !text-gray-500'>
+                                        No history available for this task.
+                                      </div>
+                                    )}
+                                  </div>
+                                </ScrollArea>
+                              </div>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      )}
 
                       {/* Add Task Button or Input */}
                       {canEdit &&
