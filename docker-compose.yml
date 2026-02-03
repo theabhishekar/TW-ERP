@@ -36,6 +36,21 @@ services:
       postgres:
         condition: service_healthy
 
+  studio:
+    build: .
+    container_name: tw-prisma-studio
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      DATABASE_URL: postgresql://postgres:pgadmin%40321@postgres:5432/tw_client_portal
+      NODE_ENV: development
+    command: npx prisma studio --browser none
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "5555"
+
   nginx:
     image: nginx:alpine
     container_name: tw-nginx
@@ -51,20 +66,6 @@ services:
       - app
       - studio
 
-  studio:
-    build: .
-    container_name: tw-prisma-studio
-    restart: unless-stopped
-    user: "0:0"
-    environment:
-      DATABASE_URL: postgresql://postgres:pgadmin%40321@postgres:5432/tw_client_portal
-      NODE_ENV: development
-    command: npx prisma studio --browser none
-    depends_on:
-      postgres:
-        condition: service_healthy
-    expose:
-      - "5555"
 volumes:
   postgres_data:
   prisma_engines:
