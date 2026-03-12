@@ -299,6 +299,18 @@ export default function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip='Quotation Preparation'
+                  isActive={pathname.startsWith('/admin/quotations')}
+                >
+                  <Link href='/admin/quotations'>
+                    <Icons.billing />
+                    <span>Quotation Preparation</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         )}
